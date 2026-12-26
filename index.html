@@ -3288,8 +3288,8 @@ input[type="time"].form-value-input:focus { background: rgba(0, 122, 255, 0.10);
   justify-content: flex-end;
   gap: 6px;
 }
-.form-datetime input[type="date"].form-value-input { flex: 1 1 auto; min-width: 0; }
-.form-datetime input[type="time"].form-value-input { flex: 0 0 82px; width: 82px; }
+.form-datetime input[type="date"].form-value-input { flex: 0 1 140px; width: 140px; min-width: 0; }
+.form-datetime input[type="time"].form-value-input { flex: 0 0 100px; width: 100px; min-width: 100px; }
 
 .form-select-wrap {
   position: relative;
@@ -3668,7 +3668,8 @@ html[data-theme="retro"] input[type="time"].form-value-input {
   text-shadow: none;
 }
 html[data-theme="retro"] .form-datetime { gap: 5px; }
-html[data-theme="retro"] .form-datetime input[type="time"].form-value-input { flex-basis: 78px; width: 78px; }
+html[data-theme="retro"] .form-datetime input[type="date"].form-value-input { flex: 0 1 136px; width: 136px; min-width: 0; }
+html[data-theme="retro"] .form-datetime input[type="time"].form-value-input { flex: 0 0 100px; width: 100px; min-width: 100px; }
 html[data-theme="retro"] input[type="date"].form-value-input:focus,
 html[data-theme="retro"] input[type="time"].form-value-input:focus {
   background: #ffffff;
@@ -3730,7 +3731,8 @@ html[data-theme="retro"] .toggle::before,
 html[data-theme="retro"] .ios-switch::before {
   content: "OFF";
   position: absolute;
-  left: 9px;
+  left: auto;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
   font-family: var(--font);
@@ -3744,8 +3746,8 @@ html[data-theme="retro"] .ios-switch::before {
 html[data-theme="retro"] .toggle.on::before,
 html[data-theme="retro"] .ios-switch.on::before {
   content: "ON";
-  left: auto;
-  right: 10px;
+  left: 10px;
+  right: auto;
   color: #ffffff;
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
@@ -3889,6 +3891,17 @@ html[data-theme="retro"] .sheet .sheet-head .icon-btn {
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
 }
 html[data-theme="retro"] .sheet .sheet-head .icon-btn svg { width: 15px; height: 15px; }
+html[data-theme="retro"] .sheet .sheet-head .trash-empty-btn {
+  height: 30px;
+  border-radius: 5px;
+  border: 1px solid #7a1a16;
+  background: linear-gradient(180deg, #ff8a80 0%, #e8564f 50%, #d43b34 51%, #b92c26 100%);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 1px rgba(0, 0, 0, 0.3);
+}
 html[data-theme="retro"] .sheet-handle { display: none; }
 html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
 
