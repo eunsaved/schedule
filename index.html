@@ -7053,6 +7053,17 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     scopes: GOOGLE_SCOPES,
     hasScope: hasGoogleSyncScope,
     grant: () => localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER),
+    ungrant: () => localStorage.removeItem("cfg:googleScopeVer"),
+    dump: () => ({
+      events: readPrefix("ev:").map(({ key, data }) => ({ key, ...data })),
+      todos: readPrefix("todo:").map(({ key, data }) => ({ key, ...data })),
+      trashCount: readPrefix("trash:").length,
+      connected: localStorage.getItem("cfg:gdriveConnected") === "1",
+      scopeGranted: hasGoogleSyncScope(),
+      gcalOn: isGcalSyncOn(),
+      gtasksOn: isGtasksSyncOn(),
+      tokenValid: !!getGoogleBgToken()
+    }),
     buildGcalPayload,
     buildGtaskPayload,
     mapEvent: mapGoogleEventToLocal,
