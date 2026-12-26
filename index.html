@@ -3028,6 +3028,870 @@ html[data-theme="retro"] .toggle::after {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 #fff;
 }
 
+
+/* =====================================================================
+   v2.0.6 — Whole-app haptic coverage + authentic editor sheets
+   Liquid Glass (iOS 26/27) is the default; `html[data-theme="retro"]`
+   overrides below turn every sheet into classic iOS 6 skeuomorphism.
+   ===================================================================== */
+
+/* --- Scroll-safe haptic overlays ---
+   While a finger drags (>8px), html.is-scrolling switches every native-switch overlay off so a
+   switch under a scrolling finger can never toggle; calendar tiles only pan vertically. */
+html.is-scrolling .haptic-overlay { pointer-events: none !important; }
+.day-cell, .week-day-tile { touch-action: pan-y; }
+/* inner tools painted above the parent card's overlay */
+.diary-entry-card .diary-more-btn { position: relative; z-index: 7; }
+
+/* ---------- Editor sheet shell (Liquid Glass) ---------- */
+.sheet-backdrop.editor-backdrop { padding: 16px 0 0; }
+@media (min-width: 640px) {
+  .sheet-backdrop.editor-backdrop { padding: 16px 12px; align-items: center; }
+}
+.sheet.sheet-editor {
+  max-width: 480px;
+  max-height: 90dvh;
+  padding: 8px 16px calc(env(safe-area-inset-bottom) + 16px);
+  border-radius: 34px 34px 0 0;
+  background: rgba(244, 247, 252, 0.82);
+  -webkit-backdrop-filter: blur(44px) saturate(200%);
+  backdrop-filter: blur(44px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-bottom: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 -12px 48px rgba(15, 23, 42, 0.16);
+}
+@media (min-width: 640px) {
+  .sheet.sheet-editor {
+    border-radius: 32px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+    padding-bottom: 20px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 60px rgba(15, 23, 42, 0.22);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .sheet.sheet-editor { background: rgba(32, 34, 40, 0.82); border-color: rgba(255, 255, 255, 0.16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 -12px 48px rgba(0, 0, 0, 0.5); }
+  .form-group-card { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); }
+  .form-row + .form-row::before { background: rgba(255, 255, 255, 0.12); }
+  .form-row-chips .cat-chip, .tint-opt { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.10); }
+  input[type="date"].form-value-input, input[type="time"].form-value-input, .subtask-add-row .form-flush-input { background: rgba(255, 255, 255, 0.10); }
+}
+.sheet-editor .sheet-handle {
+  width: 36px;
+  height: 5px;
+  margin: 2px auto 8px;
+  background: rgba(15, 23, 42, 0.18);
+}
+
+/* Navbar — cancel / centered title / save */
+.sheet-navbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0 14px;
+}
+.sheet-navbar .sheet-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 56vw;
+}
+.sheet-nav-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  font-family: var(--font);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s var(--spring), filter 0.14s ease;
+}
+.sheet-nav-btn:active { transform: scale(0.93); }
+.sheet-nav-btn.cancel {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  color: #1c2330;
+  font-size: 13px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px rgba(15, 23, 42, 0.10), 0 0 0 0.5px rgba(15, 23, 42, 0.07);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.sheet-nav-btn.cancel .nav-x { font-size: 13px; line-height: 1; font-weight: 700; }
+.sheet-nav-btn .nav-txt-retro { display: none; }
+.sheet-nav-btn.save {
+  justify-self: end;
+  height: 34px;
+  padding: 0 17px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #45a8ff 0%, #0a84ff 48%, #0071e8 100%);
+  border: 1px solid rgba(0, 80, 185, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 60, 140, 0.25), 0 4px 14px rgba(0, 122, 255, 0.38);
+  text-shadow: 0 -1px 0 rgba(0, 60, 140, 0.35);
+}
+.sheet-nav-btn.save:active { filter: brightness(0.92); }
+
+/* ---------- Grouped inset form cards (Liquid Glass) ---------- */
+.form-group-card {
+  background: rgba(255, 255, 255, 0.68);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 22px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.form-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 16px;
+  min-width: 0;
+}
+.form-row + .form-row::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: rgba(15, 23, 42, 0.075);
+  transform: scaleY(0.7);
+  transform-origin: top;
+}
+.form-row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 3px;
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+.form-label {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+}
+.form-label-block {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+}
+.form-flush-input,
+.form-flush-textarea {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.45;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  box-shadow: none;
+  -webkit-appearance: none;
+  appearance: none;
+  resize: none;
+}
+.form-title-input {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  padding: 2px 0;
+}
+.form-flush-textarea { min-height: 44px; }
+.form-notes-input { min-height: 40px; }
+.form-note-body { min-height: 150px; font-weight: 500; }
+.form-diary-body { min-height: 152px; }
+.form-flush-input::placeholder,
+.form-flush-textarea::placeholder,
+.form-value-input::placeholder { color: var(--text-muted); opacity: 0.8; font-weight: 600; }
+
+.form-value-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: right;
+  padding: 6px 0;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="date"].form-value-input,
+input[type="time"].form-value-input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 1 auto;
+  width: auto;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.055);
+  box-shadow: inset 0 0 0 0.5px rgba(15, 23, 42, 0.05);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: normal;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+input[type="date"].form-value-input::-webkit-date-and-time-value,
+input[type="time"].form-value-input::-webkit-date-and-time-value { text-align: center; }
+input[type="date"].form-value-input:focus,
+input[type="time"].form-value-input:focus { background: rgba(0, 122, 255, 0.10); box-shadow: inset 0 0 0 1.5px rgba(0, 122, 255, 0.55); }
+.form-datetime {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.form-datetime input[type="date"].form-value-input { flex: 1 1 auto; min-width: 0; }
+.form-datetime input[type="time"].form-value-input { flex: 0 0 82px; width: 82px; }
+
+.form-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 64%;
+}
+.form-select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  border-radius: 1px;
+  transform: translateY(-68%) rotate(45deg);
+  pointer-events: none;
+  opacity: 0.8;
+}
+.form-select {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: right;
+  padding: 8px 18px 8px 4px;
+  outline: none;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+/* Chips (Liquid glass pills) */
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.form-row-chips { flex-wrap: wrap; row-gap: 8px; padding-top: 9px; padding-bottom: 9px; }
+.form-row-chips .chip-row { flex: 1 1 auto; justify-content: flex-end; min-width: 0; }
+.cat-chip {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  background: rgba(15, 23, 42, 0.055);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s var(--spring), background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.cat-chip:active { transform: scale(0.94); }
+.cat-chip.selected {
+  background: linear-gradient(180deg, #45a8ff 0%, #0a84ff 55%, #0071e8 100%);
+  border-color: rgba(0, 80, 185, 0.45);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 10px rgba(0, 122, 255, 0.30);
+  text-shadow: 0 -1px 0 rgba(0, 60, 140, 0.30);
+}
+
+/* Tint dots */
+.tint-row { gap: 12px; }
+.tint-opt {
+  width: 30px;
+  height: 30px;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 0.5px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.tint-opt.selected {
+  transform: scale(1.12);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--accent), 0 3px 9px rgba(0, 122, 255, 0.32);
+}
+
+/* Toggle switches (iOS 26/27 glass capsule) */
+.toggle, .ios-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 51px;
+  height: 31px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(120, 128, 140, 0.30);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14), inset 0 0 0 0.5px rgba(15, 23, 42, 0.06);
+  transition: background 0.24s ease, box-shadow 0.24s ease, transform 0.18s var(--spring);
+  -webkit-tap-highlight-color: transparent;
+}
+.toggle::after, .ios-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f4f8 100%);
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.24), 0 0.5px 1px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
+  transition: transform 0.26s var(--spring), width 0.18s ease;
+}
+.toggle.on, .ios-switch.on {
+  background: linear-gradient(180deg, #54e06c 0%, #34c759 58%, #2ab14b 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 60, 20, 0.18), 0 0 0 0.5px rgba(0, 90, 30, 0.28);
+}
+.toggle.on::after, .ios-switch.on::after { transform: translateX(20px); }
+.toggle:active::after, .ios-switch:active::after { width: 30px; }
+.toggle.on:active::after, .ios-switch.on:active::after { transform: translateX(17px); }
+
+/* Destructive row at the bottom */
+.sheet-delete-btn {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 59, 48, 0.16);
+  background: rgba(255, 59, 48, 0.09);
+  color: #ff3b30;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: transform 0.18s var(--spring), background 0.16s ease;
+}
+.sheet-delete-btn:active { transform: scale(0.97); background: rgba(255, 59, 48, 0.17); }
+
+/* Subtasks */
+.subtask-list { display: flex; flex-direction: column; }
+.subtask-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px 9px 16px;
+}
+.subtask-row + .subtask-row::before {
+  content: "";
+  position: absolute;
+  left: 16px; right: 0; top: 0; height: 1px;
+  background: rgba(15, 23, 42, 0.075);
+  transform: scaleY(0.7);
+}
+.subtask-check { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
+.subtask-title { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: var(--text-primary); word-break: break-word; }
+.subtask-row.done .subtask-title { text-decoration: line-through; opacity: 0.55; }
+.subtask-del {
+  border: 0; background: transparent; color: var(--text-muted);
+  font-size: 14px; font-weight: 700; padding: 4px 8px; cursor: pointer; border-radius: 8px;
+}
+.subtask-del:active { background: rgba(15, 23, 42, 0.08); }
+.subtask-add-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 10px 14px;
+}
+.subtask-add-row::before {
+  content: "";
+  position: absolute;
+  left: 14px; right: 0; top: 0; height: 1px;
+  background: rgba(15, 23, 42, 0.075);
+  transform: scaleY(0.7);
+}
+.subtask-add-row .form-flush-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.055);
+  font-size: 14px;
+}
+.subtask-add-btn {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: transform 0.16s var(--spring);
+}
+.subtask-add-btn:active { transform: scale(0.94); }
+
+/* Diary inline editor (Liquid) */
+.diary-card { padding: 16px 14px 16px; }
+.diary-card .form-group-card { margin-bottom: 12px; }
+.diary-actions { gap: 10px; }
+.diary-actions .secondary-btn, .diary-actions .primary-btn { min-height: 46px; }
+.diary-delete-btn { margin-top: 10px; }
+.diary-card .diary-date-input {
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.055);
+  border-color: transparent;
+  height: 36px;
+  padding: 0 12px;
+}
+
+/* Generic sheets (계정·백업 / 휴지통 / 일기 메뉴) header polish (Liquid) */
+.sheet-head .icon-btn {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 8px rgba(15, 23, 42, 0.10), 0 0 0 0.5px rgba(15, 23, 42, 0.07);
+}
+
+/* =====================================================================
+   RETRO — authentic 2011 iOS 6 skeuomorphic sheets
+   ===================================================================== */
+html[data-theme="retro"] .sheet-backdrop.editor-backdrop { padding: 16px 0 0; }
+@media (min-width: 640px) {
+  html[data-theme="retro"] .sheet-backdrop.editor-backdrop { padding: 16px 12px; align-items: center; }
+}
+html[data-theme="retro"] .sheet.sheet-editor {
+  padding: 0 0 calc(env(safe-area-inset-bottom) + 14px);
+  border-radius: 10px 10px 0 0 !important;
+  border: 1px solid #6e7884 !important;
+  border-bottom: 0 !important;
+  background: repeating-linear-gradient(90deg, #d6dbe2 0px, #d6dbe2 2px, #cfd5dd 2px, #cfd5dd 4px) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 -4px 14px rgba(0, 0, 0, 0.28) !important;
+  max-height: 92dvh;
+}
+@media (min-width: 640px) {
+  html[data-theme="retro"] .sheet.sheet-editor {
+    border-radius: 10px !important;
+    border-bottom: 1px solid #6e7884 !important;
+    padding-bottom: 14px;
+  }
+}
+html[data-theme="retro"] .sheet-editor .sheet-handle { display: none; }
+
+/* Classic glossy iOS 6 slate-blue navigation bar */
+html[data-theme="retro"] .sheet-navbar {
+  margin: 0 0 14px;
+  padding: 7px 8px;
+  gap: 6px;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(180deg, #b0bccd 0%, #889bb3 50%, #788ca7 51%, #6d84a2 100%);
+  border-bottom: 1px solid #2d3642;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+html[data-theme="retro"] .sheet-navbar .sheet-title {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+  max-width: 58vw;
+}
+html[data-theme="retro"] .sheet-nav-btn {
+  display: inline-flex;
+  height: 30px;
+  min-width: 52px;
+  padding: 0 10px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+  border: 1px solid #2e3d4f;
+  background: linear-gradient(180deg, #9aabc0 0%, #6d8199 50%, #5b7189 51%, #4a617a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 1px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="retro"] .sheet-nav-btn.cancel {
+  width: auto;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  background: linear-gradient(180deg, #9aabc0 0%, #6d8199 50%, #5b7189 51%, #4a617a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+html[data-theme="retro"] .sheet-nav-btn.cancel .nav-x { display: none; }
+html[data-theme="retro"] .sheet-nav-btn.cancel .nav-txt-retro { display: inline; }
+html[data-theme="retro"] .sheet-nav-btn.save {
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%);
+  border: 1px solid #124079;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 1px rgba(0, 0, 0, 0.3);
+}
+html[data-theme="retro"] .sheet-nav-btn.save .nav-txt-liquid { display: none; }
+html[data-theme="retro"] .sheet-nav-btn.save .nav-txt-retro { display: inline; }
+html[data-theme="retro"] .sheet-nav-btn:active { transform: none; filter: brightness(0.88); }
+html[data-theme="retro"] .sheet-btn.save:focus { outline: none; }
+
+/* iOS 6 grouped table views */
+html[data-theme="retro"] .sheet-editor .form-group-card {
+  margin: 0 10px 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fb 100%);
+  border: 1px solid #a1a9b3;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(255, 255, 255, 0.65), 0 1px 2px rgba(0, 0, 0, 0.10);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="retro"] .sheet-editor .note-box { margin: 0 10px 12px; border-radius: 8px; }
+html[data-theme="retro"] .form-row { min-height: 46px; padding: 7px 12px; }
+html[data-theme="retro"] .form-row + .form-row::before {
+  left: 12px;
+  right: 0;
+  background: #c8ced6;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform: none;
+}
+html[data-theme="retro"] .form-label {
+  color: #1c2430;
+  font-size: 15px;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html[data-theme="retro"] .form-label-block {
+  color: #5a6878;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html[data-theme="retro"] .form-flush-input,
+html[data-theme="retro"] .form-flush-textarea {
+  color: #1c2430;
+  font-size: 15px;
+  font-weight: 600;
+  text-shadow: none;
+}
+html[data-theme="retro"] .form-title-input { font-size: 17px; font-weight: 800; color: #1c2430; }
+html[data-theme="retro"] .form-flush-input::placeholder,
+html[data-theme="retro"] .form-flush-textarea::placeholder,
+html[data-theme="retro"] .form-value-input::placeholder { color: #8e98a5; opacity: 1; text-shadow: none; }
+html[data-theme="retro"] .form-value-input {
+  color: #385487;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html[data-theme="retro"] input[type="date"].form-value-input,
+html[data-theme="retro"] input[type="time"].form-value-input {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid #a4acb6;
+  background: #ffffff;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14);
+  color: #1c2430;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-shadow: none;
+}
+html[data-theme="retro"] .form-datetime { gap: 5px; }
+html[data-theme="retro"] .form-datetime input[type="time"].form-value-input { flex-basis: 78px; width: 78px; }
+html[data-theme="retro"] input[type="date"].form-value-input:focus,
+html[data-theme="retro"] input[type="time"].form-value-input:focus {
+  background: #ffffff;
+  border-color: #1c6ad0;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 2px rgba(28, 106, 208, 0.22);
+}
+html[data-theme="retro"] .form-select {
+  color: #385487;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html[data-theme="retro"] .form-select-wrap::after { border-color: #7c8794; opacity: 1; }
+
+/* iOS 6 beveled mini-pills */
+html[data-theme="retro"] .cat-chip {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid #7f8a97;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f5f7 49%, #e0e5ea 51%, #cbd2da 100%);
+  color: #2a3543;
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+html[data-theme="retro"] .cat-chip.selected {
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%);
+  border: 1px solid #124079;
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+html[data-theme="retro"] .cat-chip:active { transform: none; filter: brightness(0.9); }
+
+/* iOS 6 tint dots */
+html[data-theme="retro"] .tint-opt {
+  width: 29px;
+  height: 29px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px #8f99a5, inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+html[data-theme="retro"] .tint-opt.selected {
+  transform: none;
+  box-shadow: 0 0 0 2px #1c6ad0, inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* iOS 6 toggle switches: metallic silver OFF / glossy blue ON, with ON / OFF labels */
+html[data-theme="retro"] .toggle,
+html[data-theme="retro"] .ios-switch {
+  width: 79px;
+  height: 31px;
+  border-radius: 16px;
+  border: 1px solid #7d8793 !important;
+  background: linear-gradient(180deg, #b9c1cb 0%, #d6dce3 45%, #eef1f4 55%, #ffffff 100%) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+html[data-theme="retro"] .toggle::before,
+html[data-theme="retro"] .ios-switch::before {
+  content: "OFF";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #6a7686;
+  text-shadow: 0 1px 0 #ffffff;
+  pointer-events: none;
+}
+html[data-theme="retro"] .toggle.on::before,
+html[data-theme="retro"] .ios-switch.on::before {
+  content: "ON";
+  left: auto;
+  right: 10px;
+  color: #ffffff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+html[data-theme="retro"] .toggle::after,
+html[data-theme="retro"] .ios-switch::after {
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, #ffffff 0%, #eef1f5 55%, #cfd6de 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 1px 0 #ffffff, inset 0 -1px 2px rgba(0, 0, 0, 0.12);
+}
+html[data-theme="retro"] .toggle.on::after,
+html[data-theme="retro"] .ios-switch.on::after { transform: translateX(48px); }
+html[data-theme="retro"] .toggle:active::after,
+html[data-theme="retro"] .ios-switch:active::after { width: 27px; }
+html[data-theme="retro"] .toggle.on:active::after,
+html[data-theme="retro"] .ios-switch.on:active::after { transform: translateX(48px); }
+html[data-theme="retro"] .toggle.on,
+html[data-theme="retro"] .ios-switch.on {
+  border-color: #14549f !important;
+  background: linear-gradient(180deg, #4f9ff5 0%, #2a7fe0 49%, #1d6fd0 51%, #1a5dbb 100%) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+
+/* iOS 6 grouped red destructive button */
+html[data-theme="retro"] .sheet-delete-btn {
+  width: calc(100% - 20px);
+  margin: 6px 10px 0;
+  min-height: 46px;
+  border-radius: 9px;
+  border: 1px solid #8f211c;
+  background: linear-gradient(180deg, #ff8a80 0%, #e8564f 50%, #d43b34 51%, #b92c26 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 2px rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: filter 0.12s ease;
+}
+html[data-theme="retro"] .sheet-delete-btn:active { transform: none; filter: brightness(0.9); background: linear-gradient(180deg, #ff8a80 0%, #e8564f 50%, #d43b34 51%, #b92c26 100%); }
+
+/* iOS 6 subtasks */
+html[data-theme="retro"] .subtask-row { padding: 8px 12px; }
+html[data-theme="retro"] .subtask-row + .subtask-row::before { left: 12px; background: #c8ced6; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9); transform: none; }
+html[data-theme="retro"] .subtask-title { color: #1c2430; font-size: 14px; }
+html[data-theme="retro"] .subtask-del { color: #7c8794; }
+html[data-theme="retro"] .subtask-add-row { padding: 8px 10px 10px 10px; }
+html[data-theme="retro"] .subtask-add-row::before { left: 12px; background: #c8ced6; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9); transform: none; }
+html[data-theme="retro"] .subtask-add-row .form-flush-input {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #a4acb6;
+  background: #ffffff;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+html[data-theme="retro"] .subtask-add-btn {
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid #7f8a97;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f5f7 49%, #e0e5ea 51%, #cbd2da 100%);
+  color: #1f2a38;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+html[data-theme="retro"] .subtask-add-btn:active { transform: none; filter: brightness(0.9); }
+
+/* Retro diary inline editor: keep the white iOS 6 card, flush grouped fields inside */
+html[data-theme="retro"] .diary-card .form-group-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0 0 10px;
+  overflow: hidden;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="retro"] .diary-card .form-group-card .form-row { padding: 6px 2px; min-height: 40px; }
+html[data-theme="retro"] .diary-card .form-group-card .form-row + .form-row::before {
+  left: 2px; right: 2px;
+  background: #d4d9df;
+  box-shadow: 0 1px 0 #ffffff;
+  transform: none;
+}
+html[data-theme="retro"] .diary-card .form-group-card .field-input,
+html[data-theme="retro"] .diary-card .form-group-card .field-textarea {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 9px 2px !important;
+  color: #1c2430 !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+}
+html[data-theme="retro"] .diary-card .form-group-card .form-title-input { font-size: 17px !important; font-weight: 800 !important; }
+html[data-theme="retro"] .diary-card .form-group-card .field-input::placeholder,
+html[data-theme="retro"] .diary-card .form-group-card .field-textarea::placeholder { color: #8e98a5 !important; opacity: 1; }
+html[data-theme="retro"] .diary-card .form-group-card .field-input:focus,
+html[data-theme="retro"] .diary-card .form-group-card .field-textarea:focus {
+  border: 0 !important;
+  box-shadow: inset 0 0 0 2px rgba(28, 106, 208, 0.28) !important;
+  background: rgba(25, 128, 230, 0.05) !important;
+}
+html[data-theme="retro"] .diary-actions { gap: 8px; margin-top: 2px; }
+html[data-theme="retro"] .diary-actions .secondary-btn,
+html[data-theme="retro"] .diary-actions .primary-btn { min-height: 42px; }
+html[data-theme="retro"] .diary-card .sheet-delete-btn { width: 100%; margin: 10px 0 0; }
+html[data-theme="retro"] .diary-card .diary-date-input { border-radius: 6px; }
+
+/* Retro headers of the generic sheets (계정·백업 / 휴지통 / 일기 메뉴) */
+html[data-theme="retro"] .sheet .sheet-head {
+  margin: -18px -18px 14px;
+  padding: 9px 10px;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(180deg, #b0bccd 0%, #889bb3 50%, #788ca7 51%, #6d84a2 100%);
+  border-bottom: 1px solid #2d3642;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+html[data-theme="retro"] .sheet .sheet-head .sheet-title {
+  color: #ffffff;
+  font-size: 16px;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+  padding-left: 2px;
+}
+html[data-theme="retro"] .sheet .sheet-head .icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  border: 1px solid #2e3d4f;
+  background: linear-gradient(180deg, #9aabc0 0%, #6d8199 50%, #5b7189 51%, #4a617a 100%);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 1px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+html[data-theme="retro"] .sheet .sheet-head .icon-btn svg { width: 15px; height: 15px; }
+html[data-theme="retro"] .sheet-handle { display: none; }
+html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
+
 </style>
 </head>
 <body>
@@ -3038,7 +3902,7 @@ html[data-theme="retro"] .toggle::after {
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.0.5</span>
+        <span class="version-pill" id="versionPill">v2.0.6</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -3134,24 +3998,26 @@ html[data-theme="retro"] .toggle::after {
     <div class="diary-editor-wrap" id="diaryEditorWrap" hidden>
       <div class="diary-card glass">
         <div class="diary-date-row">
-          <input type="date" class="diary-date-input" id="diaryDateInput">
+          <input type="date" class="diary-date-input" id="diaryDateInput" aria-label="일기 날짜">
           <button type="button" class="today-pill" id="diaryTodayBtn">오늘</button>
         </div>
         <div class="mood-pill-wrap"><div class="mood-row" id="moodRow"></div></div>
-        <div class="field-group">
-          <input type="text" class="field-input" id="diaryTitleInput" placeholder="오늘의 한 줄 제목">
+        <div class="form-group-card diary-group">
+          <div class="form-row form-row-stack">
+            <input type="text" class="field-input form-flush-input form-title-input" id="diaryTitleInput" placeholder="오늘의 한 줄 제목" aria-label="제목">
+          </div>
+          <div class="form-row form-row-stack">
+            <textarea class="field-textarea form-flush-textarea form-diary-body" id="diaryBodyInput" placeholder="오늘 있었던 일, 생각, 기분을 편하게 적어 보세요…" aria-label="내용"></textarea>
+          </div>
+          <div class="form-row form-row-stack">
+            <input type="text" class="field-input form-flush-input form-tags-input" id="diaryTagsInput" placeholder="태그 (쉼표로 구분, 예: 시험, 외출)" aria-label="태그">
+          </div>
         </div>
-        <div class="field-group">
-          <textarea class="field-textarea" id="diaryBodyInput" placeholder="오늘 있었던 일, 생각, 기분을 편하게 적어 보세요…"></textarea>
-        </div>
-        <div class="field-group">
-          <input type="text" class="field-input" id="diaryTagsInput" placeholder="태그 (쉼표로 구분, 예: 시험, 외출)">
-        </div>
-        <div class="row-2">
+        <div class="row-2 diary-actions">
           <button type="button" class="secondary-btn" id="diaryCancelBtn">취소</button>
           <button type="button" class="primary-btn" id="diarySaveBtn">일기 저장</button>
         </div>
-        <button type="button" class="danger-btn" id="diaryDeleteBtn" style="display:none;">일기 삭제</button>
+        <button type="button" class="sheet-delete-btn diary-delete-btn" id="diaryDeleteBtn" style="display:none;">일기 삭제</button>
       </div>
     </div>
 
@@ -3200,7 +4066,7 @@ html[data-theme="retro"] .toggle::after {
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.5</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.6</span>
       </div>
     </div>
   </section>
@@ -3222,187 +4088,213 @@ html[data-theme="retro"] .toggle::after {
 </nav>
 
 <!-- Event Editor Sheet -->
-<div class="sheet-backdrop" id="eventSheet">
-  <div class="sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="eventSheetTitle">
-    <div class="sheet-handle"></div>
-    <div class="sheet-head">
+<div class="sheet-backdrop editor-backdrop" id="eventSheet">
+  <div class="sheet sheet-editor glass-strong" role="dialog" aria-modal="true" aria-labelledby="eventSheetTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-navbar">
+      <button type="button" class="sheet-nav-btn cancel" data-close="eventSheet" aria-label="취소">
+        <span class="nav-txt-retro">취소</span><span class="nav-x" aria-hidden="true">✕</span>
+      </button>
       <h2 class="sheet-title" id="eventSheetTitle">새 일정</h2>
-      <button type="button" class="icon-btn" data-close="eventSheet" aria-label="닫기"></button>
+      <button type="button" class="sheet-nav-btn save" id="evSaveBtn">
+        <span class="nav-txt-retro">저장</span><span class="nav-txt-liquid">완료</span>
+      </button>
     </div>
     <div id="eventReadonlyBanner" class="note-box" style="display:none;">
       애플 기본 캘린더에서 실시간으로 불러온 일정이에요. 수정을 원하시면 아래 버튼으로 요청해 주세요.
     </div>
-    <div class="field-group">
-      <label class="field-label" for="evTitle">제목</label>
-      <input type="text" class="field-input" id="evTitle" placeholder="일정 제목">
-    </div>
-    <div class="switch-row">
-      <span>하루 종일</span>
-      <button type="button" class="toggle" id="evAllDayToggle" aria-pressed="false"></button>
-    </div>
-    <div class="row-2 field-group">
-      <div>
-        <label class="field-label" for="evStartDate">시작 날짜</label>
-        <input type="date" class="field-input" id="evStartDate">
+
+    <div class="form-group-card">
+      <div class="form-row form-row-stack">
+        <input type="text" class="form-flush-input form-title-input" id="evTitle" placeholder="제목" aria-label="제목">
       </div>
-      <div>
-        <label class="field-label" for="evEndDate">종료 날짜</label>
-        <input type="date" class="field-input" id="evEndDate">
+      <div class="form-row">
+        <label class="form-label" for="evLocation">장소</label>
+        <input type="text" class="form-value-input" id="evLocation" placeholder="선택 사항" aria-label="장소">
       </div>
     </div>
-    <div class="row-2 field-group" id="evTimeRow">
-      <div>
-        <label class="field-label" for="evStartTime">시작 시간</label>
-        <input type="time" class="field-input" id="evStartTime" value="10:00">
+
+    <div class="form-group-card">
+      <div class="form-row">
+        <span class="form-label" id="evAllDayLabel">하루 종일</span>
+        <button type="button" class="toggle" id="evAllDayToggle" aria-pressed="false" aria-labelledby="evAllDayLabel"></button>
       </div>
-      <div>
-        <label class="field-label" for="evEndTime">종료 시간</label>
-        <input type="time" class="field-input" id="evEndTime" value="11:00">
+      <div class="form-row">
+        <label class="form-label" for="evStartDate">시작</label>
+        <div class="form-datetime">
+          <input type="date" class="form-value-input" id="evStartDate" aria-label="시작 날짜">
+          <input type="time" class="form-value-input" id="evStartTime" value="10:00" aria-label="시작 시간">
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="evEndDate">종료</label>
+        <div class="form-datetime">
+          <input type="date" class="form-value-input" id="evEndDate" aria-label="종료 날짜">
+          <input type="time" class="form-value-input" id="evEndTime" value="11:00" aria-label="종료 시간">
+        </div>
       </div>
     </div>
-    <div class="field-group">
-      <label class="field-label" for="evCategory">분류</label>
-      <select class="field-select" id="evCategory">
-        <option value="내 일정">내 일정</option>
-        <option value="개인">개인</option>
-        <option value="공식">공식</option>
-        <option value="여가">여가</option>
-      </select>
+
+    <div class="form-group-card">
+      <div class="form-row">
+        <label class="form-label" for="evCategory">분류</label>
+        <div class="form-select-wrap">
+          <select class="form-select" id="evCategory">
+            <option value="내 일정">내 일정</option>
+            <option value="개인">개인</option>
+            <option value="공식">공식</option>
+            <option value="여가">여가</option>
+          </select>
+        </div>
+      </div>
     </div>
-    <div class="field-group">
-      <label class="field-label" for="evLocation">장소</label>
-      <input type="text" class="field-input" id="evLocation" placeholder="선택 사항">
+
+    <div class="form-group-card">
+      <div class="form-row form-row-stack">
+        <label class="form-label form-label-block" for="evNotes">메모</label>
+        <textarea class="form-flush-textarea" id="evNotes" placeholder="메모나 준비물"></textarea>
+      </div>
     </div>
-    <div class="field-group">
-      <label class="field-label" for="evNotes">메모</label>
-      <textarea class="field-textarea" id="evNotes" style="min-height:80px;" placeholder="메모나 준비물"></textarea>
-    </div>
-    <div class="btn-stack" id="evActions">
-      <button type="button" class="primary-btn" id="evSaveBtn">저장</button>
-      <button type="button" class="danger-btn" id="evDeleteBtn" style="display:none;">삭제</button>
+
+    <div class="sheet-actions" id="evActions">
+      <button type="button" class="sheet-delete-btn" id="evDeleteBtn" style="display:none;">삭제</button>
       <a class="secondary-btn" id="evApplePrompt" href="#" style="display:none !important;"></a>
     </div>
   </div>
 </div>
 
 <!-- Note Editor Sheet -->
-<div class="sheet-backdrop" id="noteSheet">
-  <div class="sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="noteSheetTitle">
-    <div class="sheet-handle"></div>
-    <div class="sheet-head">
+<div class="sheet-backdrop editor-backdrop" id="noteSheet">
+  <div class="sheet sheet-editor glass-strong" role="dialog" aria-modal="true" aria-labelledby="noteSheetTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-navbar">
+      <button type="button" class="sheet-nav-btn cancel" data-close="noteSheet" aria-label="취소">
+        <span class="nav-txt-retro">취소</span><span class="nav-x" aria-hidden="true">✕</span>
+      </button>
       <h2 class="sheet-title" id="noteSheetTitle">새 메모</h2>
-      <button type="button" class="icon-btn" data-close="noteSheet" aria-label="닫기"></button>
+      <button type="button" class="sheet-nav-btn save" id="ntSaveBtn">
+        <span class="nav-txt-retro">저장</span><span class="nav-txt-liquid">완료</span>
+      </button>
     </div>
-    <div class="field-group">
-      <label class="field-label" for="ntTitle">제목</label>
-      <input type="text" class="field-input" id="ntTitle" placeholder="메모 제목">
+
+    <div class="form-group-card">
+      <div class="form-row form-row-stack">
+        <input type="text" class="form-flush-input form-title-input" id="ntTitle" placeholder="제목" aria-label="제목">
+      </div>
+      <div class="form-row form-row-stack">
+        <textarea class="form-flush-textarea form-note-body" id="ntBody" placeholder="자유롭게 적어 보세요…" aria-label="내용"></textarea>
+      </div>
     </div>
-    <div class="field-group">
-      <label class="field-label" for="ntBody">내용</label>
-      <textarea class="field-textarea" id="ntBody" style="min-height:170px;" placeholder="자유롭게 적어 보세요…"></textarea>
+
+    <div class="form-group-card">
+      <div class="form-row">
+        <span class="form-label">색상 포인트</span>
+        <div class="tint-row" id="noteTintRow"></div>
+      </div>
+      <div class="form-row">
+        <span class="form-label" id="ntPinLabel">상단 고정</span>
+        <button type="button" class="toggle" id="ntPinToggle" aria-pressed="false" aria-labelledby="ntPinLabel"></button>
+      </div>
     </div>
-    <div class="field-group">
-      <span class="field-label">색상 포인트</span>
-      <div class="tint-row" id="noteTintRow"></div>
-    </div>
-    <div class="switch-row">
-      <span>상단 고정</span>
-      <button type="button" class="toggle" id="ntPinToggle" aria-pressed="false"></button>
-    </div>
-    <div class="btn-stack">
-      <button type="button" class="primary-btn" id="ntSaveBtn">저장</button>
-      <button type="button" class="danger-btn" id="ntDeleteBtn" style="display:none;">삭제</button>
-    </div>
+
+    <button type="button" class="sheet-delete-btn" id="ntDeleteBtn" style="display:none;">삭제</button>
   </div>
 </div>
 
 <!-- Todo Sheet (Apple Reminders style) -->
-<div class="sheet-backdrop" id="todoSheet">
-  <div class="sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="todoSheetTitle">
-    <div class="sheet-handle"></div>
-    <div class="sheet-head">
+<div class="sheet-backdrop editor-backdrop" id="todoSheet">
+  <div class="sheet sheet-editor glass-strong" role="dialog" aria-modal="true" aria-labelledby="todoSheetTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-navbar">
+      <button type="button" class="sheet-nav-btn cancel" data-close="todoSheet" aria-label="취소">
+        <span class="nav-txt-retro">취소</span><span class="nav-x" aria-hidden="true">✕</span>
+      </button>
       <h2 class="sheet-title" id="todoSheetTitle">새 미리알림</h2>
-      <button type="button" class="icon-btn" data-close="todoSheet" aria-label="닫기"></button>
+      <button type="button" class="sheet-nav-btn save" id="saveTodoBtn">
+        <span class="nav-txt-retro">저장</span><span class="nav-txt-liquid">완료</span>
+      </button>
     </div>
 
-    <div class="field-group">
-      <label class="field-label" for="tdTitle">제목</label>
-      <input type="text" class="field-input" id="tdTitle" placeholder="예: 치과 예약하기">
-    </div>
-
-    <div class="field-group">
-      <label class="field-label" for="tdNotes">메모</label>
-      <textarea class="field-textarea" id="tdNotes" rows="2" placeholder="세부 내용이나 링크 (선택)" style="min-height:66px;"></textarea>
-    </div>
-
-    <div class="field-group">
-      <label class="field-label">마감 날짜</label>
-      <div class="chip-row" id="tdDateChips" style="margin-bottom:8px;">
-        <button type="button" class="cat-chip" data-duechip="today">오늘</button>
-        <button type="button" class="cat-chip" data-duechip="tomorrow">내일</button>
-        <button type="button" class="cat-chip" data-duechip="week">다음 주</button>
-        <button type="button" class="cat-chip" data-duechip="none">없음</button>
+    <div class="form-group-card">
+      <div class="form-row form-row-stack">
+        <input type="text" class="form-flush-input form-title-input" id="tdTitle" placeholder="제목" aria-label="제목">
       </div>
-      <div class="row-2">
-        <div class="field-group" style="margin-bottom:0;">
-          <input type="date" class="field-input" id="tdDueDate">
-        </div>
-        <div class="field-group" style="margin-bottom:0;">
-          <input type="time" class="field-input" id="tdDueTime">
+      <div class="form-row form-row-stack">
+        <textarea class="form-flush-textarea form-notes-input" id="tdNotes" rows="2" placeholder="메모 (선택)" aria-label="메모"></textarea>
+      </div>
+    </div>
+
+    <div class="form-group-card">
+      <div class="form-row form-row-chips">
+        <span class="form-label">마감 날짜</span>
+        <div class="chip-row" id="tdDateChips">
+          <button type="button" class="cat-chip" data-duechip="today">오늘</button>
+          <button type="button" class="cat-chip" data-duechip="tomorrow">내일</button>
+          <button type="button" class="cat-chip" data-duechip="week">다음 주</button>
+          <button type="button" class="cat-chip" data-duechip="none">없음</button>
         </div>
       </div>
-    </div>
-
-    <div class="field-group">
-      <label class="field-label">목록</label>
-      <div class="chip-row" id="tdListChips">
-        <button type="button" class="cat-chip selected" data-tdlist="개인">개인</button>
-        <button type="button" class="cat-chip" data-tdlist="공식">공식</button>
-        <button type="button" class="cat-chip" data-tdlist="여가">여가</button>
-        <button type="button" class="cat-chip" data-tdlist="장보기">장보기</button>
-        <button type="button" class="cat-chip" data-tdlist="중요">중요</button>
+      <div class="form-row">
+        <label class="form-label" for="tdDueDate">날짜</label>
+        <input type="date" class="form-value-input" id="tdDueDate">
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="tdDueTime">시간</label>
+        <input type="time" class="form-value-input" id="tdDueTime">
       </div>
     </div>
 
-    <div class="row-2">
-      <div class="field-group">
-        <label class="field-label" for="tdPrio">우선순위</label>
-        <select class="field-input" id="tdPrio">
-          <option value="none">없음</option>
-          <option value="low">낮음 (!)</option>
-          <option value="mid" selected>보통 (!!)</option>
-          <option value="high">높음 (!!!)</option>
-        </select>
+    <div class="form-group-card">
+      <div class="form-row form-row-chips">
+        <span class="form-label">목록</span>
+        <div class="chip-row" id="tdListChips">
+          <button type="button" class="cat-chip selected" data-tdlist="개인">개인</button>
+          <button type="button" class="cat-chip" data-tdlist="공식">공식</button>
+          <button type="button" class="cat-chip" data-tdlist="여가">여가</button>
+          <button type="button" class="cat-chip" data-tdlist="장보기">장보기</button>
+          <button type="button" class="cat-chip" data-tdlist="중요">중요</button>
+        </div>
       </div>
-      <div class="field-group">
-        <label class="field-label" for="tdRepeat">반복</label>
-        <select class="field-input" id="tdRepeat">
-          <option value="none">안 함</option>
-          <option value="daily">매일</option>
-          <option value="weekly">매주</option>
-          <option value="monthly">매월</option>
-        </select>
+      <div class="form-row">
+        <label class="form-label" for="tdPrio">우선순위</label>
+        <div class="form-select-wrap">
+          <select class="form-select" id="tdPrio">
+            <option value="none">없음</option>
+            <option value="low">낮음 (!)</option>
+            <option value="mid" selected>보통 (!!)</option>
+            <option value="high">높음 (!!!)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label" for="tdRepeat">반복</label>
+        <div class="form-select-wrap">
+          <select class="form-select" id="tdRepeat">
+            <option value="none">안 함</option>
+            <option value="daily">매일</option>
+            <option value="weekly">매주</option>
+            <option value="monthly">매월</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <span class="form-label" id="tdFlagLabel">깃발 표시</span>
+        <button type="button" class="ios-switch" id="tdFlagSwitch" role="switch" aria-checked="false" aria-labelledby="tdFlagLabel"></button>
       </div>
     </div>
 
-    <div class="toggle-row">
-      <span class="toggle-label">깃발 표시</span>
-      <button type="button" class="ios-switch" id="tdFlagSwitch" role="switch" aria-checked="false"></button>
-    </div>
-
-    <div class="field-group" style="margin-top:8px;">
-      <label class="field-label">하위 항목</label>
-      <div id="tdSubtaskList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;"></div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input type="text" class="field-input" id="tdSubtaskInput" placeholder="하위 항목 추가…" style="flex:1;padding:10px 12px;font-size:13.5px;">
-        <button type="button" class="secondary-btn" id="tdSubtaskAddBtn" style="width:auto;min-height:42px;padding:0 14px;flex-shrink:0;">추가</button>
+    <div class="form-group-card form-group-subtasks">
+      <div class="form-row form-row-stack form-row-section-label">
+        <span class="form-label form-label-block">하위 항목</span>
+      </div>
+      <div id="tdSubtaskList" class="subtask-list"></div>
+      <div class="subtask-add-row">
+        <input type="text" class="form-flush-input" id="tdSubtaskInput" placeholder="하위 항목 추가…" aria-label="하위 항목">
+        <button type="button" class="subtask-add-btn" id="tdSubtaskAddBtn">추가</button>
       </div>
     </div>
 
-    <div class="btn-stack" style="margin-top:12px;">
-      <button type="button" class="primary-btn" id="saveTodoBtn">저장</button>
-      <button type="button" class="danger-btn" id="deleteTodoBtn" style="display:none;">삭제</button>
-    </div>
+    <button type="button" class="sheet-delete-btn" id="deleteTodoBtn" style="display:none;">삭제</button>
   </div>
 </div>
 
@@ -3870,18 +4762,20 @@ html[data-theme="retro"] .toggle::after {
   // On iOS we lay an invisible native switch (label.haptic-overlay) over every tappable control;
   // the tap toggles the switch (haptic) and the click bubbles to the control exactly once.
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  // v2.0.5: ONLY stationary buttons receive the native-switch haptic overlay.
-  // Scrollable grid tiles (.day-cell, .week-day-tile) and card containers were removed because iOS
-  // Safari can toggle a native switch (and fire a synthetic click on release) while the finger is
-  // actually scrolling across it — which made scrolling accidentally select dates. Tap-only date
-  // selection is now enforced by the movement guard below, not by the switch overlay.
+  // v2.0.6: full Taptic coverage again — calendar dates, cards and every control get the native-switch
+  // overlay; scroll gestures can never toggle them because html.is-scrolling switches overlay
+  // pointer-events off mid-drag and the capture blockers below reject any trailing synthetic click.
+  // (Text/date/select inputs still never receive an overlay so typing and pickers stay usable.)
   const HAPTIC_OVERLAY_SELECTOR = [
     ".dock-btn", ".fab", ".primary-btn", ".secondary-btn", ".danger-btn", ".sync-btn", ".icon-btn",
+    ".sheet-nav-btn", ".sheet-delete-btn", ".subtask-add-btn", ".subtask-del", ".link-btn",
     ".cal-view-btn", ".today-pill", ".seg-btn", ".add-circle-btn", ".diary-write-toggle",
     ".diary-more-btn", ".diary-menu-item", ".confirm-danger-btn", ".trash-restore-btn",
     ".trash-purge-btn", ".trash-empty-btn", ".check-ring", ".mini-del-btn", ".theme-card",
     ".mood-btn", "button.settings-row", ".sec-add-btn", ".cat-chip", ".tint-opt", ".toggle",
-    ".prio-cycle-btn"
+    ".ios-switch", ".prio-cycle-btn",
+    ".day-cell", ".week-day-tile", ".dday-card", ".event-card", ".todo-body", ".note-card",
+    ".diary-entry-card", ".tl-card"
   ].join(",");
 
   let lastHapticAt = 0;
@@ -4011,6 +4905,69 @@ html[data-theme="retro"] .toggle::after {
 
   ["calGrid", "twoWeekGrid", "weekStrip"].forEach((id) => bindTapOnlyGuard(document.getElementById(id)));
 
+  // ===== v2.0.6: Global touch-scroll guard for every haptic overlay =====
+  // Any finger movement beyond 8px marks the page as scrolling (html.is-scrolling), and the CSS rule
+  // `html.is-scrolling .haptic-overlay { pointer-events: none !important }` switches every native
+  // switch off while the finger drags. The flag stays for 140ms after lift so a trailing synthetic
+  // click from the same gesture is swallowed by the capture listeners below.
+  const SCROLL_SLOP_PX = 8;
+  const SCROLL_RELEASE_MS = 140;
+  let scrollGuardStart = null;
+  let scrollGuardTimer = 0;
+  function isScrollingNow() {
+    return document.documentElement.classList.contains("is-scrolling");
+  }
+  function clearScrollGuardSoon(ms) {
+    clearTimeout(scrollGuardTimer);
+    scrollGuardTimer = setTimeout(() => document.documentElement.classList.remove("is-scrolling"), ms);
+  }
+  document.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    scrollGuardStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    clearTimeout(scrollGuardTimer);
+    document.documentElement.classList.remove("is-scrolling");
+  }, { passive: true, capture: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!scrollGuardStart || !e.touches || e.touches.length !== 1) return;
+    if (!isScrollingNow() && Math.hypot(e.touches[0].clientX - scrollGuardStart.x, e.touches[0].clientY - scrollGuardStart.y) > SCROLL_SLOP_PX) {
+      document.documentElement.classList.add("is-scrolling");
+    }
+  }, { passive: true, capture: true });
+  document.addEventListener("touchend", () => {
+    scrollGuardStart = null;
+    if (isScrollingNow()) clearScrollGuardSoon(SCROLL_RELEASE_MS);
+  }, { passive: true, capture: true });
+  document.addEventListener("touchcancel", () => {
+    scrollGuardStart = null;
+    document.documentElement.classList.add("is-scrolling");
+    clearScrollGuardSoon(SCROLL_RELEASE_MS + 60);
+  }, { passive: true, capture: true });
+
+  function isOverlayGestureBlocked(e) {
+    if (isScrollingNow()) return true;
+    const ov = e.target && e.target.closest ? e.target.closest(".haptic-overlay") : null;
+    const host = ov && ov.parentElement;
+    if (host && host.closest && host.closest("#calGrid, #twoWeekGrid, #weekStrip")) return isTapGuardBlocking();
+    return false;
+  }
+  // Capture phase: runs before any card/cell/button handler, so a scroll-released switch click dies here.
+  document.addEventListener("click", (e) => {
+    if (!e.target || !e.target.closest || !e.target.closest(".haptic-overlay")) return;
+    if (isOverlayGestureBlocked(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+  document.addEventListener("change", (e) => {
+    if (!e.target || !e.target.closest || !e.target.closest(".haptic-overlay")) return;
+    if (isOverlayGestureBlocked(e)) {
+      e.target.checked = !e.target.checked;
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
   // Global micro-haptic on interactive taps (Android vibrate; iOS haptic comes from the direct-tap switch)
   document.addEventListener("click", (e) => {
     if (!e.target || !e.target.closest) return;
@@ -4020,7 +4977,25 @@ html[data-theme="retro"] .toggle::after {
   });
 
   // Test hook (desktop verification of the iOS overlay path + Drive connection badge)
-  window.__scheduleHaptics = { isIOS, refresh: refreshHapticOverlays, selector: HAPTIC_OVERLAY_SELECTOR, setGdrive: setGdriveConnected, markBackup: markGdriveBackup };
+  window.__scheduleHaptics = { isIOS, refresh: refreshHapticOverlays, selector: HAPTIC_OVERLAY_SELECTOR, setGdrive: setGdriveConnected, markBackup: markGdriveBackup, isScrolling: isScrollingNow };
+  window.__scheduleScrollGuard = {
+    isScrolling: isScrollingNow,
+    slopPx: SCROLL_SLOP_PX,
+    releaseMs: SCROLL_RELEASE_MS,
+    // Desktop verification helper: starts a drag, feeds a move, and reports the flag state.
+    simulateDrag: (dx, dy) => {
+      document.documentElement.classList.remove("is-scrolling");
+      scrollGuardStart = { x: 100, y: 100 };
+      const far = Math.hypot(dx || 0, dy || 0) > SCROLL_SLOP_PX;
+      if (far) document.documentElement.classList.add("is-scrolling");
+      return { moved: far, scrolling: isScrollingNow() };
+    },
+    release: () => {
+      scrollGuardStart = null;
+      if (isScrollingNow()) clearScrollGuardSoon(SCROLL_RELEASE_MS);
+      return { scrolling: isScrollingNow() };
+    }
+  };
   window.__scheduleTapGuard = {
     isBlocking: isTapGuardBlocking,
     state: tapGuard,
@@ -4476,7 +5451,15 @@ html[data-theme="retro"] .toggle::after {
     const t = document.getElementById("evAllDayToggle");
     t.classList.toggle("on", evAllDay);
     t.setAttribute("aria-pressed", String(evAllDay));
-    document.getElementById("evTimeRow").style.display = evAllDay ? "none" : "grid";
+    // v2.0.6: 시작/종료 rows now hold date + time together, so hide only the time capsules.
+    const sheet = document.getElementById("eventSheet");
+    if (sheet) sheet.classList.toggle("is-allday", evAllDay);
+    const st = document.getElementById("evStartTime");
+    const et = document.getElementById("evEndTime");
+    if (st) st.style.display = evAllDay ? "none" : "";
+    if (et) et.style.display = evAllDay ? "none" : "";
+    const tr = document.getElementById("evTimeRow");
+    if (tr) tr.style.display = evAllDay ? "none" : "grid";
   }
 
   document.getElementById("evAllDayToggle").addEventListener("click", () => setAllDay(!evAllDay));
@@ -4503,7 +5486,7 @@ html[data-theme="retro"] .toggle::after {
       document.getElementById(id).disabled = !!isApple;
     });
     document.getElementById("evAllDayToggle").disabled = !!isApple;
-    document.getElementById("evSaveBtn").style.display = isApple ? "none" : "block";
+    document.getElementById("evSaveBtn").style.display = isApple ? "none" : "";
     document.getElementById("evDeleteBtn").style.display = editingEventId ? "block" : "none";
 
     const promptLink = document.getElementById("evApplePrompt");
@@ -4603,10 +5586,10 @@ html[data-theme="retro"] .toggle::after {
     const wrap = document.getElementById("tdSubtaskList");
     if (!wrap) return;
     wrap.innerHTML = tdSubtasks.map((st, idx) => `
-      <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:var(--chip-bg);">
-        <input type="checkbox" ${st.done ? "checked" : ""} data-stcheck="${idx}" style="width:18px;height:18px;accent-color:var(--accent);">
-        <span style="flex:1;font-size:13.5px;${st.done ? "text-decoration:line-through;opacity:0.55;" : ""}">${esc(st.title)}</span>
-        <button type="button" data-stdel="${idx}" style="border:0;background:transparent;color:var(--text-muted);font-size:15px;cursor:pointer;padding:2px 6px;">✕</button>
+      <div class="subtask-row ${st.done ? "done" : ""}">
+        <input type="checkbox" class="subtask-check" ${st.done ? "checked" : ""} data-stcheck="${idx}">
+        <span class="subtask-title">${esc(st.title)}</span>
+        <button type="button" class="subtask-del" data-stdel="${idx}" aria-label="하위 항목 삭제">✕</button>
       </div>
     `).join("");
     wrap.querySelectorAll("[data-stcheck]").forEach((cb) => {
@@ -4621,6 +5604,7 @@ html[data-theme="retro"] .toggle::after {
         renderSubtasksInSheet();
       });
     });
+    refreshHapticOverlays();
   }
 
   function openTodoSheet(id) {
@@ -4647,6 +5631,7 @@ html[data-theme="retro"] .toggle::after {
     document.querySelectorAll("#tdListChips .cat-chip").forEach((c) => c.classList.toggle("selected", c.dataset.tdlist === tdList));
     document.getElementById("tdSubtaskInput").value = "";
     renderSubtasksInSheet();
+    syncDueDateChips();
     document.getElementById("todoSheet").classList.add("open");
     triggerHaptic(8);
     refreshHapticOverlays();
@@ -4666,6 +5651,17 @@ html[data-theme="retro"] .toggle::after {
     });
   });
 
+  function syncDueDateChips() {
+    const inp = document.getElementById("tdDueDate");
+    const v = inp ? inp.value : "";
+    const map = { today: todayKey, tomorrow: addDaysKey(todayKey, 1), week: addDaysKey(todayKey, 7), none: "" };
+    let matched = null;
+    Object.keys(map).forEach((k) => { if (map[k] === v) matched = k; });
+    document.querySelectorAll("#tdDateChips .cat-chip").forEach((c) => c.classList.toggle("selected", c.dataset.duechip === matched));
+  }
+  const tdDueDateInput = document.getElementById("tdDueDate");
+  if (tdDueDateInput) tdDueDateInput.addEventListener("change", syncDueDateChips);
+
   document.querySelectorAll("#tdDateChips .cat-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
       const k = chip.dataset.duechip;
@@ -4674,6 +5670,7 @@ html[data-theme="retro"] .toggle::after {
       else if (k === "tomorrow") inp.value = addDaysKey(todayKey, 1);
       else if (k === "week") inp.value = addDaysKey(todayKey, 7);
       else inp.value = "";
+      syncDueDateChips();
       triggerHaptic(8);
     });
   });
