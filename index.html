@@ -163,14 +163,15 @@ body {
   padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 108px);
 }
 
-/* Liquid Glass primitives (liquidglass.onemorethink.dev v4.0) */
+/* Liquid Glass primitives (liquidglass.onemorethink.dev v4.0, GPU-optimized v2.0.1) */
 .glass {
   position: relative;
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--glass-shadow);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  contain: layout style;
 }
 
 .glass-strong {
@@ -178,53 +179,59 @@ body {
   background: var(--glass-bg-strong);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--glass-shadow-lg);
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  transform: translateZ(0);
 }
 
-/* Pointer-origin optical press light bloom */
-.glass::after, .dock::after, .sync-btn::after {
+/* Pointer-origin optical press light bloom (dock & sync-btn only to avoid per-card repaints) */
+.dock::after, .sync-btn::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
   opacity: var(--bloom, 0);
-  background: radial-gradient(220px circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.52), transparent 68%);
-  transition: opacity 0.34s var(--ease);
+  background: radial-gradient(160px circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.45), transparent 68%);
+  transition: opacity 0.24s var(--ease);
+  will-change: opacity;
 }
 
 @media (prefers-color-scheme: dark) {
-  .glass::after, .dock::after, .sync-btn::after {
-    background: radial-gradient(220px circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.16), transparent 68%);
+  .dock::after, .sync-btn::after {
+    background: radial-gradient(160px circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.16), transparent 68%);
   }
 }
 
 .sync-btn:active {
-  transform: scale(1.035);
+  transform: scale(1.035) translateZ(0);
 }
 
 .fab:active {
-  transform: scale(1.045);
+  transform: scale(1.045) translateZ(0);
 }
 
 .dock-wrap {
   will-change: transform;
+  transform: translateZ(0);
 }
 
 .dock-btn {
-  transition: transform 0.28s var(--spring), color 0.22s ease;
+  transition: transform 0.26s var(--spring), color 0.18s ease;
+  will-change: transform;
 }
 
 .dock-btn.active {
-  transform: scale(1.07);
+  transform: scale(1.06) translateZ(0);
 }
 
 .dock-lens {
   background: var(--dock-lens) !important;
   box-shadow: var(--dock-lens-shadow) !important;
   border: 0.5px solid rgba(255, 255, 255, 0.65);
-  transition: transform 0.44s var(--spring) !important;
+  transition: transform 0.36s var(--spring) !important;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1254,8 +1261,9 @@ input[type="time"].field-input {
   background: var(--dock-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--glass-shadow-lg);
-  backdrop-filter: blur(34px) saturate(210%);
-  -webkit-backdrop-filter: blur(34px) saturate(210%);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  transform: translateZ(0);
 }
 
 .dock-lens {
@@ -1268,7 +1276,8 @@ input[type="time"].field-input {
   background: var(--dock-lens);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), 0 4px 12px rgba(31, 52, 92, 0.12);
-  transition: transform 0.38s var(--spring);
+  transition: transform 0.34s var(--spring);
+  will-change: transform;
 }
 
 .dock-btn {
@@ -1303,8 +1312,8 @@ input[type="time"].field-input {
   inset: 0;
   z-index: 60;
   background: var(--sheet-overlay);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   display: none;
   align-items: flex-end;
   justify-content: center;
@@ -1314,7 +1323,7 @@ input[type="time"].field-input {
 
 .sheet-backdrop.open {
   display: flex;
-  animation: fadeIn 0.2s ease;
+  animation: fadeIn 0.18s ease;
 }
 
 @media (min-width: 640px) {
@@ -1332,13 +1341,15 @@ input[type="time"].field-input {
   overscroll-behavior: contain;
   border-radius: 30px;
   padding: 18px 18px 20px;
-  animation: sheetUp 0.32s var(--spring);
+  animation: sheetUp 0.28s var(--spring);
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
 }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sheetUp {
-  from { opacity: 0; transform: translateY(28px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.975); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .sheet-handle {
@@ -1502,37 +1513,39 @@ svg.ic {
 }
 
 @keyframes calSlideFromRight {
-  0% { opacity: 0; transform: translateX(26px) scale(0.985); }
-  100% { opacity: 1; transform: translateX(0) scale(1); }
+  0% { opacity: 0; transform: translate3d(24px, 0, 0) scale(0.99); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes calSlideFromLeft {
-  0% { opacity: 0; transform: translateX(-26px) scale(0.985); }
-  100% { opacity: 1; transform: translateX(0) scale(1); }
+  0% { opacity: 0; transform: translate3d(-24px, 0, 0) scale(0.99); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes monthOdometer {
-  0% { opacity: 0; transform: translateY(8px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0; transform: translate3d(0, 7px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes cardSpringIn {
-  0% { opacity: 0; transform: translateY(10px) scale(0.975); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes checkPop {
-  0% { transform: scale(0.75); }
-  55% { transform: scale(1.18); }
-  100% { transform: scale(1); }
+  0% { transform: scale3d(0.78, 0.78, 1); }
+  55% { transform: scale3d(1.16, 1.16, 1); }
+  100% { transform: scale3d(1, 1, 1); }
 }
 
-.cal-grid.slide-next { animation: calSlideFromRight 0.34s var(--spring-motion); }
-.cal-grid.slide-prev { animation: calSlideFromLeft 0.34s var(--spring-motion); }
-.cal-month-title.pop { animation: monthOdometer 0.28s var(--spring-soft); }
+.cal-grid { will-change: transform, opacity; }
+.cal-grid.slide-next { animation: calSlideFromRight 0.28s var(--spring-soft); }
+.cal-grid.slide-prev { animation: calSlideFromLeft 0.28s var(--spring-soft); }
+.cal-month-title.pop { animation: monthOdometer 0.22s var(--spring-soft); will-change: transform, opacity; }
 
 .event-card, .todo-card, .note-card, .diary-entry {
-  animation: cardSpringIn 0.38s var(--spring-motion) both;
-  animation-delay: calc(var(--i, 0) * 28ms);
+  animation: cardSpringIn 0.3s var(--spring-soft) both;
+  animation-delay: calc(var(--i, 0) * 20ms);
+  transform: translate3d(0, 0, 0);
 }
 
-.todo-check.checked { animation: checkPop 0.32s var(--spring-motion); }
+.todo-check.checked { animation: checkPop 0.28s var(--spring-motion); }
 
 .backup-box {
   background: var(--glass-bg-soft);
@@ -1998,7 +2011,7 @@ html[data-theme="retro"] .fab {
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill">v2.0.0</span>
+        <span class="version-pill">v2.0.1</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -2141,7 +2154,7 @@ html[data-theme="retro"] .fab {
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.0</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.1</span>
       </div>
     </div>
   </section>
