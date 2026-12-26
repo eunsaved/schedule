@@ -2654,6 +2654,18 @@ html[data-theme="retro"] .diary-write-toggle.open {
 .gdrive-auto-title { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
 .gdrive-auto-sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--text-muted); line-height: 1.35; word-break: keep-all; }
 .gdrive-auto-row .toggle { flex-shrink: 0; }
+/* v2.0.7: Google 캘린더·Tasks 연동 rows + 지금 동기화 button (shared by Liquid Glass & Retro) */
+#googlePullSyncBtn {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+#googleScopeHint {
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
 
 /* ===== 3) Retro (2011 iOS 6 skeuomorphic) redesign — Diary / Todo / Settings / Dock ===== */
 /* Keep Liquid Glass theme untouched: every rule below is scoped to html[data-theme="retro"]. */
@@ -3915,7 +3927,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.0.6</span>
+        <span class="version-pill" id="versionPill">v2.0.7</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -4079,7 +4091,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.6</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.7</span>
       </div>
     </div>
   </section>
@@ -4327,7 +4339,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
 
     <div class="backup-box gdrive-card" style="margin-bottom:12px;">
       <div class="box-head">
-        <strong>Google Drive 백업</strong>
+        <strong>Google 연동 · 백업</strong>
         <span id="authBadge" class="conn-pill off"><span class="conn-dot"></span><span id="authBadgeText">미연결</span></span>
       </div>
       <div class="btn-stack" style="gap:8px;margin-top:10px;">
@@ -4341,6 +4353,22 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
         </div>
         <button type="button" class="toggle on" id="gdriveAutoToggle" aria-pressed="true" aria-label="Google Drive 자동 저장"></button>
       </div>
+      <div class="gdrive-auto-row">
+        <div class="gdrive-auto-text">
+          <strong class="gdrive-auto-title">Google 캘린더 연동</strong>
+          <span class="gdrive-auto-sub">일정 변경을 Google 캘린더에 자동으로 반영</span>
+        </div>
+        <button type="button" class="toggle on" id="gcalSyncToggle" aria-pressed="true" aria-label="Google 캘린더 연동"></button>
+      </div>
+      <div class="gdrive-auto-row">
+        <div class="gdrive-auto-text">
+          <strong class="gdrive-auto-title">Google Tasks 연동</strong>
+          <span class="gdrive-auto-sub">할 일 변경을 Google Tasks에 자동으로 반영</span>
+        </div>
+        <button type="button" class="toggle on" id="gtasksSyncToggle" aria-pressed="true" aria-label="Google Tasks 연동"></button>
+      </div>
+      <button type="button" class="primary-btn" id="googlePullSyncBtn">지금 동기화</button>
+      <div id="googleScopeHint" class="gdrive-status" style="display:none;">캘린더·할 일 권한을 추가하려면 '지금 동기화'를 눌러 주세요</div>
       <div id="gdriveLastBackup" class="gdrive-last" style="display:none;"></div>
       <div id="gdriveStatus" class="gdrive-status"></div>
       <button type="button" id="gdriveUnlinkBtn" class="link-btn" style="display:none;">연결 해제</button>
@@ -4655,6 +4683,24 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     if (!/^(ev|todo|diary|note):/.test(item.origKey)) return;
     localStorage.setItem(item.origKey, item.rawValue);
     localStorage.removeItem(`trash:${id}`);
+    // v2.0.7: restored events/todos come back as brand-new Google items — clear the old remote id and push a create
+    if (item.origKey.startsWith("ev:")) {
+      try {
+        const ev = JSON.parse(localStorage.getItem(item.origKey) || "null");
+        if (ev && typeof ev === "object") {
+          if (ev.gcalId) { delete ev.gcalId; localStorage.setItem(item.origKey, JSON.stringify(ev)); }
+          syncEventToGoogle(item.origKey.slice(3));
+        }
+      } catch (_) {}
+    } else if (item.origKey.startsWith("todo:")) {
+      try {
+        const td = JSON.parse(localStorage.getItem(item.origKey) || "null");
+        if (td && typeof td === "object") {
+          if (td.gtaskId) { delete td.gtaskId; localStorage.setItem(item.origKey, JSON.stringify(td)); }
+          syncTodoToGoogle(item.origKey.slice(5));
+        }
+      } catch (_) {}
+    }
     refreshAllDataViews();
     purgeExpiredTrash();
     renderTrash();
@@ -5106,6 +5152,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     const unl = document.getElementById("gdriveUnlinkBtn");
     if (unl) unl.style.display = connected ? "block" : "none";
     updateGdriveAutoUI();
+    updateGoogleSyncUI(); // v2.0.7: Calendar / Tasks toggles + scope-upgrade hint
   }
 
   function setGdriveConnected(on) {
@@ -5114,6 +5161,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     } else {
       localStorage.removeItem("cfg:gdriveConnected");
       localStorage.removeItem("cfg:gdriveLastBackup");
+      localStorage.removeItem("cfg:googleScopeVer"); // v2.0.7: unlink also forgets the scope grant so next connect re-consents
       clearGdriveTokenCache(); // v2.0.5: disconnect also drops the cached access token
     }
     updateGdriveUI();
@@ -5516,6 +5564,10 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     let endDate = document.getElementById("evEndDate").value || startDate;
     if (endDate < startDate) endDate = startDate;
     const id = editingEventId || uid("ev");
+    let prevEvent = null;
+    if (editingEventId) {
+      try { prevEvent = JSON.parse(localStorage.getItem(`ev:${id}`) || "null"); } catch (_) {}
+    }
     const obj = {
       title,
       startDate,
@@ -5528,8 +5580,10 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
       notes: document.getElementById("evNotes").value.trim(),
       syncToApple: "pending"
     };
+    if (prevEvent && prevEvent.gcalId) obj.gcalId = prevEvent.gcalId; // v2.0.7: keep the Google Calendar link on edit
     localStorage.setItem(`ev:${id}`, JSON.stringify(obj));
     scheduleAutoGdriveBackup(); // v2.0.5: event saved
+    syncEventToGoogle(id); // v2.0.7: push to Google Calendar (silent unless a scoped cached token exists)
     selectedDateKey = startDate;
     const [y, m] = startDate.split("-").map(Number);
     viewYear = y;
@@ -5544,8 +5598,10 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     if (!editingEventId) return;
     const key = `ev:${editingEventId}`;
     let title = "";
-    try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
+    let gcalId = "";
+    try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gcalId = old.gcalId || ""; } catch (_) {}
     moveToTrash(key, "event", title);
+    if (gcalId) deleteEventFromGoogle(gcalId); // v2.0.7: moving to trash also deletes it in Google Calendar
     closeSheet("eventSheet");
     renderCalendarAll();
     updateApplePendingBanner();
@@ -5707,14 +5763,16 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     const id = editingTodoId || uid("todo");
     let prevDone = false;
     let prevCreated = Date.now();
+    let prevGtaskId = "";
     if (editingTodoId) {
       try {
         const old = JSON.parse(localStorage.getItem(`todo:${id}`) || "{}");
         prevDone = !!old.done;
         prevCreated = old.createdAt || prevCreated;
+        prevGtaskId = old.gtaskId || ""; // v2.0.7: keep the Google Tasks link on edit
       } catch (_) {}
     }
-    localStorage.setItem(`todo:${id}`, JSON.stringify({
+    const todoObj = {
       title,
       notes: document.getElementById("tdNotes").value.trim(),
       due: document.getElementById("tdDueDate").value,
@@ -5726,8 +5784,11 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
       subtasks: tdSubtasks,
       done: prevDone,
       createdAt: prevCreated
-    }));
+    };
+    if (prevGtaskId) todoObj.gtaskId = prevGtaskId;
+    localStorage.setItem(`todo:${id}`, JSON.stringify(todoObj));
     scheduleAutoGdriveBackup(); // v2.0.5: todo saved
+    syncTodoToGoogle(id); // v2.0.7: push to Google Tasks (silent unless a scoped cached token exists)
     closeSheet("todoSheet");
     renderTodos();
     triggerHaptic(14);
@@ -5738,8 +5799,10 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     if (!editingTodoId) return;
     const key = `todo:${editingTodoId}`;
     let title = "";
-    try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
+    let gtaskId = "";
+    try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gtaskId = old.gtaskId || ""; } catch (_) {}
     moveToTrash(key, "todo", title);
+    if (gtaskId) deleteTodoFromGoogle(gtaskId); // v2.0.7: moving to trash also deletes it in Google Tasks
     closeSheet("todoSheet");
     renderTodos();
     triggerHaptic(12);
@@ -5804,19 +5867,25 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
         try {
           const item = JSON.parse(localStorage.getItem(k));
           item.done = !item.done;
+          let newRepeatId = "";
           if (item.done && item.repeat && item.repeat !== "none") {
             const base = item.due || todayKey;
             const nextDue = item.repeat === "daily" ? addDaysKey(base, 1)
               : item.repeat === "weekly" ? addDaysKey(base, 7)
               : addMonthsKey(base, 1);
-            localStorage.setItem(`todo:${uid("todo")}`, JSON.stringify({
+            newRepeatId = uid("todo");
+            const nextItem = {
               ...item, done: false, due: nextDue, createdAt: Date.now(),
               subtasks: (item.subtasks || []).map((s) => ({ ...s, done: false }))
-            }));
+            };
+            delete nextItem.gtaskId; // v2.0.7: the next repeat is a fresh task in Google Tasks
+            localStorage.setItem(`todo:${newRepeatId}`, JSON.stringify(nextItem));
             showToast(`다음 반복 일정(${formatKoreanDate(nextDue)})을 만들었어요`);
           }
           localStorage.setItem(k, JSON.stringify(item));
           scheduleAutoGdriveBackup(); // v2.0.5: todo completion toggled
+          syncTodoToGoogle(btn.dataset.toggle); // v2.0.7: done toggle → PATCH
+          if (newRepeatId) syncTodoToGoogle(newRepeatId);
           triggerHaptic(12);
           renderTodos();
         } catch (_) {}
@@ -5833,8 +5902,10 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
       btn.addEventListener("click", () => {
         const key = `todo:${btn.dataset.deltodo}`;
         let title = "";
-        try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
+        let gtaskId = "";
+        try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gtaskId = old.gtaskId || ""; } catch (_) {}
         moveToTrash(key, "todo", title);
+        if (gtaskId) deleteTodoFromGoogle(gtaskId); // v2.0.7: moving to trash also deletes it in Google Tasks
         renderTodos();
         triggerHaptic(10);
         showToast("할 일을 삭제했어요");
@@ -5866,6 +5937,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
       createdAt: Date.now()
     }));
     scheduleAutoGdriveBackup(); // v2.0.5: quick todo added
+    syncTodoToGoogle(id); // v2.0.7: push to Google Tasks (silent unless a scoped cached token exists)
     inp.value = "";
     renderTodos();
     triggerHaptic(12);
@@ -6282,6 +6354,10 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
   let gdriveAutoSaving = false;
   let gdriveAutoSaveAgain = false;
 
+  // v2.0.7: combined Google scope (Drive appdata + Calendar events + Tasks) and the grant version flag
+  const GOOGLE_SCOPES = "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/tasks";
+  const GOOGLE_SCOPE_VER = "cal-tasks-v1";
+
   function gUnauthorizedError() {
     const e = new Error("Google 로그인이 만료됐어요. 다시 시도해 주세요.");
     e.unauthorized = true;
@@ -6299,7 +6375,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     gdriveToken = accessToken;
     gdriveTokenExpiresAt = Date.now() + ttlSec * 1000;
     try {
-      localStorage.setItem(GDRIVE_TOKEN_CACHE_KEY, JSON.stringify({ access_token: accessToken, expires_at: gdriveTokenExpiresAt }));
+      localStorage.setItem(GDRIVE_TOKEN_CACHE_KEY, JSON.stringify({ access_token: accessToken, expires_at: gdriveTokenExpiresAt, scope_ver: GOOGLE_SCOPE_VER }));
     } catch (_) {}
   }
 
@@ -6309,7 +6385,9 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
       const raw = localStorage.getItem(GDRIVE_TOKEN_CACHE_KEY);
       if (!raw) return null;
       const cached = JSON.parse(raw);
-      if (!cached || typeof cached.access_token !== "string" || typeof cached.expires_at !== "number") {
+      // v2.0.7: tokens cached by an older build (Drive-only scope) are invalidated until the user
+      // grants Calendar + Tasks once through an explicit click.
+      if (!cached || typeof cached.access_token !== "string" || typeof cached.expires_at !== "number" || cached.scope_ver !== GOOGLE_SCOPE_VER || !hasGoogleSyncScope()) {
         localStorage.removeItem(GDRIVE_TOKEN_CACHE_KEY);
         return null;
       }
@@ -6327,6 +6405,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
   }
 
   function getValidGdriveToken() {
+    if (!hasGoogleSyncScope()) return null; // v2.0.7: a token without the cal-tasks-v1 grant is never reused
     if (gdriveToken && gdriveTokenExpiresAt - GDRIVE_TOKEN_SAFETY_MS > Date.now()) return gdriveToken;
     return restoreGdriveTokenCache(); // try the localStorage cache; drops expired entries
   }
@@ -6356,7 +6435,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
   }
 
   async function ensureGdriveToken() {
-    // 1) A still-valid token (memory or localStorage cache) is reused without any popup.
+    // 1) A still-valid token (memory or localStorage cache) with the cal-tasks-v1 grant is reused without any popup.
     const cached = getValidGdriveToken();
     if (cached) return cached;
     // 2) Otherwise ask Google Identity Services. 기본 Client ID는 코드에 내장(공개 값). 사용자가 따로 저장한 값이 있으면 우선.
@@ -6366,11 +6445,12 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     }
     await loadGsiScript();
     const returning = localStorage.getItem("cfg:gdriveConnected") === "1";
+    const hasScopeVer = hasGoogleSyncScope();
     return new Promise((resolve, reject) => {
       let retried = false;
       const client = google.accounts.oauth2.initTokenClient({
         client_id: cid,
-        scope: "https://www.googleapis.com/auth/drive.appdata",
+        scope: GOOGLE_SCOPES,
         callback: (resp) => {
           if (resp.error) {
             // prompt:"" can fail with interaction_required when Google's session lapsed — retry once with consent UI.
@@ -6381,13 +6461,23 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
             }
             return reject(new Error(resp.error));
           }
+          // If Google reports the granted scopes, make sure both new scopes were actually approved.
+          if (typeof resp.scope === "string") {
+            const granted = resp.scope.split(/\s+/).filter(Boolean);
+            if (!granted.includes("https://www.googleapis.com/auth/calendar.events") || !granted.includes("https://www.googleapis.com/auth/tasks")) {
+              return reject(new Error("캘린더·할 일 권한을 모두 허용해야 동기화할 수 있어요"));
+            }
+          }
           cacheGdriveToken(resp.access_token, resp.expires_in);
-          setGdriveConnected(true); // 토큰 획득 = Google Drive 연결됨 (배지 즉시 갱신 + 저장)
+          localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER); // v2.0.7: Calendar + Tasks scope granted
+          setGdriveConnected(true); // 토큰 획득 = Google 연결됨 (배지 즉시 갱신 + 저장)
+          updateGdriveUI();
           resolve(resp.access_token);
         }
       });
-      // Returning/connected users skip the full consent screen; first-time users get consent.
-      client.requestAccessToken({ prompt: (gdriveToken || returning) ? "" : "consent" });
+      // v2.0.7: a user connected from an older build (no cal-tasks-v1 grant yet) always gets the consent screen
+      // once on this explicit click so Google can ask for Calendar + Tasks. Returning scoped users skip it.
+      client.requestAccessToken({ prompt: (!returning || !hasScopeVer) ? "consent" : "" });
     });
   }
 
@@ -6548,9 +6638,401 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     }
   });
 
+  // ===== v2.0.7: Google Calendar + Google Tasks sync =====
+  // Calendar API: primary calendar events (POST / PATCH / DELETE + list pull)
+  // Tasks API: @default task list (POST / PATCH / DELETE + list pull)
+  // Background pushes (create / edit / done toggle / delete) NEVER open a Google login popup: they only run
+  // while a valid cached token with the cal-tasks-v1 grant (Drive + calendar.events + tasks) exists.
+  // The explicit "지금 동기화" / Drive buttons call ensureGdriveToken(), which asks for consent once when the
+  // stored grant came from an older build (cfg:googleScopeVer !== "cal-tasks-v1").
+  const GCAL_API = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+  const GTASKS_API = "https://tasks.googleapis.com/tasks/v1/lists/@default/tasks";
+  const GCAL_TZ = "Asia/Seoul";
+
+  function hasGoogleSyncScope() {
+    return localStorage.getItem("cfg:googleScopeVer") === GOOGLE_SCOPE_VER;
+  }
+  function isGcalSyncOn() { return localStorage.getItem("cfg:gcalSync") !== "0"; } // default ON
+  function isGtasksSyncOn() { return localStorage.getItem("cfg:gtasksSync") !== "0"; } // default ON
+
+  // The only token source for background pushes (returns null instead of opening any login UI).
+  function getGoogleBgToken() {
+    if (!hasGoogleSyncScope()) return null;
+    return getValidGdriveToken();
+  }
+
+  function updateGoogleSyncUI() {
+    const gc = document.getElementById("gcalSyncToggle");
+    if (gc) { const on = isGcalSyncOn(); gc.classList.toggle("on", on); gc.setAttribute("aria-pressed", String(on)); }
+    const gt = document.getElementById("gtasksSyncToggle");
+    if (gt) { const on = isGtasksSyncOn(); gt.classList.toggle("on", on); gt.setAttribute("aria-pressed", String(on)); }
+    const hint = document.getElementById("googleScopeHint");
+    if (hint) {
+      const connected = localStorage.getItem("cfg:gdriveConnected") === "1";
+      hint.style.display = (connected && !hasGoogleSyncScope()) ? "block" : "none";
+    }
+  }
+
+  // ---- Payload builders ----
+  function buildGcalPayload(ev) {
+    const payload = {
+      summary: ev.title || "",
+      location: ev.location || "",
+      description: ev.notes || ""
+    };
+    if (ev.all_day) {
+      // All-day events use an EXCLUSIVE end date in Google Calendar (end = last day + 1).
+      payload.start = { date: ev.startDate };
+      payload.end = { date: addDaysKey(ev.endDate || ev.startDate, 1) };
+    } else {
+      payload.start = { dateTime: `${ev.startDate}T${ev.startTime || "10:00"}:00`, timeZone: GCAL_TZ };
+      payload.end = { dateTime: `${ev.endDate || ev.startDate}T${ev.endTime || "11:00"}:00`, timeZone: GCAL_TZ };
+    }
+    return payload;
+  }
+
+  function buildGtaskPayload(todo, forPatch) {
+    const payload = {
+      title: todo.title || "",
+      notes: todo.notes || "",
+      status: todo.done ? "completed" : "needsAction"
+    };
+    if (todo.due) payload.due = `${todo.due}T00:00:00.000Z`;
+    else if (forPatch) payload.due = null; // clearing a due date in Google Tasks requires null on PATCH
+    return payload;
+  }
+
+  // ---- Authenticated fetch (401 → drop the cached token) ----
+  async function googleApiFetch(token, url, opts = {}) {
+    const headers = Object.assign(
+      { Authorization: `Bearer ${token}` },
+      opts.body ? { "Content-Type": "application/json" } : {},
+      opts.headers || {}
+    );
+    const res = await fetch(url, { ...opts, headers });
+    if (res.status === 401) {
+      clearGdriveTokenCache();
+      throw gUnauthorizedError();
+    }
+    return res;
+  }
+
+  // ---- Google Calendar pushes ----
+  async function gcalCreateEvent(evId, token) {
+    const key = `ev:${evId}`;
+    let ev = null;
+    try { ev = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { ev = null; }
+    if (!ev) return false;
+    const res = await googleApiFetch(token, GCAL_API, { method: "POST", body: JSON.stringify(buildGcalPayload(ev)) });
+    if (!res.ok) { console.warn("[gcal] create failed", res.status); return false; }
+    const data = await res.json();
+    if (!data || !data.id) return false;
+    // Re-read before writing so an edit made while the request was in flight is not clobbered.
+    let latest = null;
+    try { latest = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { latest = null; }
+    const target = (latest && typeof latest === "object") ? latest : ev;
+    target.gcalId = data.id;
+    localStorage.setItem(key, JSON.stringify(target));
+    return true;
+  }
+
+  async function gcalPatchEvent(evId, token, gcalId) {
+    const key = `ev:${evId}`;
+    let ev = null;
+    try { ev = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { ev = null; }
+    if (!ev) return false;
+    const res = await googleApiFetch(token, `${GCAL_API}/${encodeURIComponent(gcalId)}`, { method: "PATCH", body: JSON.stringify(buildGcalPayload(ev)) });
+    if (res.status === 404 || res.status === 410) return gcalCreateEvent(evId, token); // gone in Google → re-create
+    if (!res.ok) { console.warn("[gcal] patch failed", res.status); return false; }
+    return true;
+  }
+
+  async function syncEventToGoogle(evId) {
+    if (!isGcalSyncOn()) return false;
+    const token = getGoogleBgToken();
+    if (!token) return false;
+    try {
+      let ev = null;
+      try { ev = JSON.parse(localStorage.getItem(`ev:${evId}`) || "null"); } catch (_) { ev = null; }
+      if (!ev) return false;
+      if (ev.gcalId) return await gcalPatchEvent(evId, token, ev.gcalId);
+      return await gcalCreateEvent(evId, token);
+    } catch (_) {
+      return false; // silent in the background (401 already dropped the cached token)
+    }
+  }
+
+  async function deleteEventFromGoogle(gcalId) {
+    if (!gcalId || !isGcalSyncOn()) return false;
+    const token = getGoogleBgToken();
+    if (!token) return false;
+    try {
+      const res = await googleApiFetch(token, `${GCAL_API}/${encodeURIComponent(gcalId)}`, { method: "DELETE" });
+      if (res.status === 404 || res.status === 410) return true; // already deleted in Google
+      if (!res.ok) { console.warn("[gcal] delete failed", res.status); return false; }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // ---- Google Tasks pushes ----
+  async function gtaskCreateTodo(todoId, token) {
+    const key = `todo:${todoId}`;
+    let todo = null;
+    try { todo = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { todo = null; }
+    if (!todo) return false;
+    const res = await googleApiFetch(token, GTASKS_API, { method: "POST", body: JSON.stringify(buildGtaskPayload(todo, false)) });
+    if (!res.ok) { console.warn("[gtasks] create failed", res.status); return false; }
+    const data = await res.json();
+    if (!data || !data.id) return false;
+    let latest = null;
+    try { latest = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { latest = null; }
+    const target = (latest && typeof latest === "object") ? latest : todo;
+    target.gtaskId = data.id;
+    localStorage.setItem(key, JSON.stringify(target));
+    return true;
+  }
+
+  async function gtaskPatchTodo(todoId, token, gtaskId) {
+    const key = `todo:${todoId}`;
+    let todo = null;
+    try { todo = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { todo = null; }
+    if (!todo) return false;
+    const res = await googleApiFetch(token, `${GTASKS_API}/${encodeURIComponent(gtaskId)}`, { method: "PATCH", body: JSON.stringify(buildGtaskPayload(todo, true)) });
+    if (res.status === 404 || res.status === 410) return gtaskCreateTodo(todoId, token); // gone in Google → re-create
+    if (!res.ok) { console.warn("[gtasks] patch failed", res.status); return false; }
+    return true;
+  }
+
+  async function syncTodoToGoogle(todoId) {
+    if (!isGtasksSyncOn()) return false;
+    const token = getGoogleBgToken();
+    if (!token) return false;
+    try {
+      let todo = null;
+      try { todo = JSON.parse(localStorage.getItem(`todo:${todoId}`) || "null"); } catch (_) { todo = null; }
+      if (!todo) return false;
+      if (todo.gtaskId) return await gtaskPatchTodo(todoId, token, todo.gtaskId);
+      return await gtaskCreateTodo(todoId, token);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function deleteTodoFromGoogle(gtaskId) {
+    if (!gtaskId || !isGtasksSyncOn()) return false;
+    const token = getGoogleBgToken();
+    if (!token) return false;
+    try {
+      const res = await googleApiFetch(token, `${GTASKS_API}/${encodeURIComponent(gtaskId)}`, { method: "DELETE" });
+      if (res.status === 404 || res.status === 410) return true;
+      if (!res.ok) { console.warn("[gtasks] delete failed", res.status); return false; }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // ---- Pull (Google → local upsert by gcalId / gtaskId, never duplicates) ----
+  // Google dateTime values may carry any offset; local events are always Asia/Seoul wall time.
+  function kstDateParts(isoStr) {
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return null;
+    const k = new Date(d.getTime() + 9 * 3600 * 1000);
+    return {
+      date: `${k.getUTCFullYear()}-${pad(k.getUTCMonth() + 1)}-${pad(k.getUTCDate())}`,
+      time: `${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())}`
+    };
+  }
+
+  function stableGoogleLocalId(prefix, remoteId) {
+    return prefix + String(remoteId).replace(/[^A-Za-z0-9_-]/g, "_");
+  }
+
+  function findLocalKeyByField(prefix, field, remoteId) {
+    const hit = readPrefix(prefix).find(({ data }) => data && data[field] === remoteId);
+    return hit ? hit.key : null;
+  }
+
+  function mapGoogleEventToLocal(g) {
+    const st = g.start || {};
+    const en = g.end || {};
+    if (st.date) {
+      const startDate = String(st.date).slice(0, 10);
+      let endDate = en.date ? addDaysKey(String(en.date).slice(0, 10), -1) : startDate; // Google end date is exclusive
+      if (endDate < startDate) endDate = startDate;
+      return { title: g.summary || "(제목 없음)", location: g.location || "", notes: g.description || "", all_day: true, startDate, endDate, startTime: "10:00", endTime: "11:00" };
+    }
+    if (!st.dateTime) return null;
+    const s = kstDateParts(st.dateTime);
+    if (!s) return null;
+    const e = en.dateTime ? kstDateParts(en.dateTime) : null;
+    let endDate = e ? e.date : s.date;
+    if (endDate < s.date) endDate = s.date;
+    return { title: g.summary || "(제목 없음)", location: g.location || "", notes: g.description || "", all_day: false, startDate: s.date, endDate, startTime: s.time, endTime: e ? e.time : s.time };
+  }
+
+  async function pullGoogleCalendarEvents(token) {
+    const nowMs = Date.now();
+    const timeMin = new Date(nowMs - 90 * 86400000).toISOString();
+    const timeMax = new Date(nowMs + 180 * 86400000).toISOString();
+    const url = `${GCAL_API}?singleEvents=true&maxResults=250&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}`;
+    const res = await googleApiFetch(token, url, { method: "GET" });
+    if (res.status === 403) throw new Error("Google 캘린더 권한이 부족해요. '지금 동기화'를 다시 눌러 권한을 허용해 주세요");
+    if (!res.ok) throw new Error(`Google 캘린더 불러오기 실패 (${res.status})`);
+    const data = await res.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    let count = 0;
+    items.forEach((g) => {
+      if (!g || g.status === "cancelled" || !g.id) return;
+      const mapped = mapGoogleEventToLocal(g);
+      if (!mapped) return;
+      const existingKey = findLocalKeyByField("ev:", "gcalId", g.id);
+      if (existingKey) {
+        let ex = null;
+        try { ex = JSON.parse(localStorage.getItem(existingKey) || "null"); } catch (_) { ex = null; }
+        const merged = { ...(ex || {}), ...mapped, calendar: (ex && ex.calendar) || "개인", gcalId: g.id };
+        localStorage.setItem(existingKey, JSON.stringify(merged));
+      } else {
+        const key = `ev:${stableGoogleLocalId("gc_", g.id)}`;
+        if (!localStorage.getItem(key)) { // never overwrite an unrelated local-only event that happens to share the key
+          localStorage.setItem(key, JSON.stringify({
+            title: mapped.title, location: mapped.location, notes: mapped.notes,
+            all_day: mapped.all_day, startDate: mapped.startDate, endDate: mapped.endDate,
+            startTime: mapped.startTime, endTime: mapped.endTime,
+            calendar: "개인", gcalId: g.id, createdAt: Date.now()
+          }));
+        }
+      }
+      count += 1;
+    });
+    return count;
+  }
+
+  async function pullGoogleTasks(token) {
+    const url = `${GTASKS_API}?showCompleted=true&showHidden=true&maxResults=100`;
+    const res = await googleApiFetch(token, url, { method: "GET" });
+    if (res.status === 403) throw new Error("Google Tasks 권한이 부족해요. '지금 동기화'를 다시 눌러 권한을 허용해 주세요");
+    if (!res.ok) throw new Error(`Google Tasks 불러오기 실패 (${res.status})`);
+    const data = await res.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    let count = 0;
+    items.forEach((t) => {
+      if (!t || !t.id || t.deleted) return;
+      const title = String(t.title || "").trim();
+      if (!title) return; // hidden / empty completed leftovers carry no title
+      const mapped = { title, notes: t.notes || "", due: t.due ? String(t.due).slice(0, 10) : "", done: t.status === "completed" };
+      const existingKey = findLocalKeyByField("todo:", "gtaskId", t.id);
+      if (existingKey) {
+        let ex = null;
+        try { ex = JSON.parse(localStorage.getItem(existingKey) || "null"); } catch (_) { ex = null; }
+        const merged = {
+          ...(ex || {}),
+          ...mapped,
+          // local-only fields stay as they are
+          list: (ex && ex.list) || "개인",
+          priority: (ex && ex.priority) || "mid",
+          flagged: !!(ex && ex.flagged),
+          subtasks: (ex && Array.isArray(ex.subtasks)) ? ex.subtasks : [],
+          repeat: (ex && ex.repeat) || "none",
+          dueTime: (ex && ex.dueTime) || "",
+          createdAt: (ex && ex.createdAt) || Date.now(),
+          gtaskId: t.id
+        };
+        localStorage.setItem(existingKey, JSON.stringify(merged));
+      } else {
+        const key = `todo:${stableGoogleLocalId("gt_", t.id)}`;
+        if (!localStorage.getItem(key)) {
+          localStorage.setItem(key, JSON.stringify({
+            ...mapped,
+            dueTime: "", list: "개인", priority: "mid", repeat: "none",
+            flagged: false, subtasks: [], createdAt: Date.now(), gtaskId: t.id
+          }));
+        }
+      }
+      count += 1;
+    });
+    return count;
+  }
+
+  async function pullGoogleSync(token) {
+    let cal = 0;
+    let tasks = 0;
+    const errors = [];
+    if (isGcalSyncOn()) {
+      try { cal = await pullGoogleCalendarEvents(token); }
+      catch (err) { if (err && err.unauthorized) throw err; errors.push(err.message || "캘린더 동기화에 실패했어요"); }
+    }
+    if (isGtasksSyncOn()) {
+      try { tasks = await pullGoogleTasks(token); }
+      catch (err) { if (err && err.unauthorized) throw err; errors.push(err.message || "할 일 동기화에 실패했어요"); }
+    }
+    renderCalendarAll();
+    renderTodos();
+    updateSyncUI();
+    return { cal, tasks, calOn: isGcalSyncOn(), tasksOn: isGtasksSyncOn(), errors };
+  }
+
+  // ---- Sync sheet controls (계정 · 백업) ----
+  const gcalSyncToggle = document.getElementById("gcalSyncToggle");
+  if (gcalSyncToggle) gcalSyncToggle.addEventListener("click", () => {
+    const next = !isGcalSyncOn();
+    localStorage.setItem("cfg:gcalSync", next ? "1" : "0");
+    updateGoogleSyncUI();
+    triggerHaptic(10);
+    gStatus(next ? "Google 캘린더 연동을 켰어요" : "Google 캘린더 연동을 껐어요");
+  });
+
+  const gtasksSyncToggle = document.getElementById("gtasksSyncToggle");
+  if (gtasksSyncToggle) gtasksSyncToggle.addEventListener("click", () => {
+    const next = !isGtasksSyncOn();
+    localStorage.setItem("cfg:gtasksSync", next ? "1" : "0");
+    updateGoogleSyncUI();
+    triggerHaptic(10);
+    gStatus(next ? "Google Tasks 연동을 켰어요" : "Google Tasks 연동을 껐어요");
+  });
+
+  const googlePullSyncBtn = document.getElementById("googlePullSyncBtn");
+  if (googlePullSyncBtn) googlePullSyncBtn.addEventListener("click", async () => {
+    if (googlePullSyncBtn.disabled) return;
+    googlePullSyncBtn.disabled = true;
+    try {
+      gStatus("Google 계정 확인 중…");
+      const token = await ensureGdriveToken(); // explicit click → may show consent once for the cal-tasks-v1 grant
+      updateGdriveUI();
+      gStatus("Google 동기화 중…");
+      const res = await pullGoogleSync(token);
+      let backedUp = false;
+      if (isGdriveAutoOn()) {
+        try { await uploadGdriveBackup(token); backedUp = true; } catch (_) {}
+      }
+      const calPart = res.calOn ? `캘린더 ${res.cal}건` : "캘린더 꺼짐";
+      const taskPart = res.tasksOn ? `할 일 ${res.tasks}건` : "Tasks 꺼짐";
+      if (res.errors.length) {
+        gStatus(`${calPart} · ${taskPart} — ${res.errors[0]}`);
+      } else {
+        gStatus(`${calPart} · ${taskPart} 동기화됨${backedUp ? " · Drive 백업 완료" : ""}`);
+        triggerHaptic(18);
+        showToast("Google 동기화를 마쳤어요");
+      }
+      updateGdriveUI();
+    } catch (err) {
+      if (err && err.unauthorized) {
+        clearGdriveTokenCache();
+        gStatus("Google 로그인이 만료됐어요. 다시 눌러 주세요.");
+      } else {
+        gStatus(err.message || "Google 동기화에 실패했어요");
+      }
+    } finally {
+      googlePullSyncBtn.disabled = false;
+    }
+  });
+
   // Restore a cached token on page load (so returning within ~1h keeps auto-saving seamlessly).
   restoreGdriveTokenCache();
   updateGdriveAutoUI();
+  updateGoogleSyncUI();
 
   // Test hook for the Drive auto-save path (desktop verification without a real Google account)
   window.__scheduleGdrive = {
@@ -6563,6 +7045,25 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     isAutoOn: isGdriveAutoOn,
     expiresAt: () => gdriveTokenExpiresAt,
     state: () => ({ timer: !!gdriveAutoTimer, saving: gdriveAutoSaving, again: gdriveAutoSaveAgain })
+  };
+
+  // Test hook for the v2.0.7 Google Calendar / Tasks sync path (verification without a real Google account)
+  window.__scheduleGoogleSync = {
+    scopeVer: GOOGLE_SCOPE_VER,
+    scopes: GOOGLE_SCOPES,
+    hasScope: hasGoogleSyncScope,
+    grant: () => localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER),
+    buildGcalPayload,
+    buildGtaskPayload,
+    mapEvent: mapGoogleEventToLocal,
+    syncEvent: syncEventToGoogle,
+    deleteEvent: deleteEventFromGoogle,
+    syncTodo: syncTodoToGoogle,
+    deleteTodo: deleteTodoFromGoogle,
+    pull: pullGoogleSync,
+    ensureToken: ensureGdriveToken,
+    isGcalOn: isGcalSyncOn,
+    isGtasksOn: isGtasksSyncOn
   };
 
   // Initial render
