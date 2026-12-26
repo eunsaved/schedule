@@ -3927,6 +3927,7 @@ html[data-theme="retro"] .toggle::after {
   const TAP_SLOP_PX = 8;
   const TAP_DRAG_IGNORE_MS = 350;
   const tapGuard = { active: false, startX: 0, startY: 0, moved: false, ignoreClickUntil: 0 };
+  let tapGuardTouchDriving = false;
 
   function tapGuardStart(x, y) {
     tapGuard.active = true;
@@ -3967,15 +3968,22 @@ html[data-theme="retro"] .toggle::after {
     if (!el || el.dataset.tapGuardBound === "1") return;
     el.dataset.tapGuardBound = "1";
     el.addEventListener("touchstart", (e) => {
-      if (e.touches && e.touches.length === 1 && !tapGuard.active) {
-        tapGuardStart(e.touches[0].clientX, e.touches[0].clientY);
+      if (e.touches && e.touches.length === 1) {
+        tapGuardTouchDriving = true;
+        if (!tapGuard.active) tapGuardStart(e.touches[0].clientX, e.touches[0].clientY);
       }
     }, { passive: true, capture: true });
     el.addEventListener("touchmove", (e) => {
       if (e.touches && e.touches.length === 1) tapGuardMove(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true, capture: true });
-    el.addEventListener("touchend", () => tapGuardEnd(), { passive: true, capture: true });
-    el.addEventListener("touchcancel", () => tapGuardAbort(), { passive: true, capture: true });
+    el.addEventListener("touchend", () => {
+      tapGuardTouchDriving = false;
+      tapGuardEnd(); // arms the 350ms ignore window right at finger lift (after long scrolls too)
+    }, { passive: true, capture: true });
+    el.addEventListener("touchcancel", () => {
+      tapGuardTouchDriving = false;
+      tapGuardAbort();
+    }, { passive: true, capture: true });
     // Pointer events mirror touch on Safari/Chrome; mouse pointers are excluded so desktop clicks work.
     el.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "mouse" || tapGuard.active) return;
@@ -3986,10 +3994,19 @@ html[data-theme="retro"] .toggle::after {
       tapGuardMove(e.clientX, e.clientY);
     }, { passive: true, capture: true });
     el.addEventListener("pointerup", (e) => {
-      if (e.pointerType === "mouse") return;
+      if (e.pointerType === "mouse" || tapGuardTouchDriving) return; // touch path closes on touchend
       tapGuardEnd();
     }, { passive: true, capture: true });
-    el.addEventListener("pointercancel", () => tapGuardAbort(), { passive: true, capture: true });
+    el.addEventListener("pointercancel", (e) => {
+      if (e.pointerType === "mouse") return;
+      if (tapGuardTouchDriving) {
+        // Safari cancels pointer events when scrolling starts, but touch events continue.
+        // Flag the gesture as a drag now and let touchend arm the ignore window at lift time.
+        if (tapGuard.active) tapGuard.moved = true;
+      } else {
+        tapGuardAbort();
+      }
+    }, { passive: true, capture: true });
   }
 
   ["calGrid", "twoWeekGrid", "weekStrip"].forEach((id) => bindTapOnlyGuard(document.getElementById(id)));
