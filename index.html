@@ -3999,7 +3999,26 @@ html[data-theme="retro"] .toggle::after {
 
   // Test hook (desktop verification of the iOS overlay path + Drive connection badge)
   window.__scheduleHaptics = { isIOS, refresh: refreshHapticOverlays, selector: HAPTIC_OVERLAY_SELECTOR, setGdrive: setGdriveConnected, markBackup: markGdriveBackup };
-  window.__scheduleTapGuard = { isBlocking: isTapGuardBlocking, state: tapGuard };
+  window.__scheduleTapGuard = {
+    isBlocking: isTapGuardBlocking,
+    state: tapGuard,
+    // Pure logic helpers for desktop verification (no DOM events dispatched): feed the guard a gesture.
+    simulateGesture: (dx, dy) => {
+      tapGuard.ignoreClickUntil = 0;
+      tapGuardStart(100, 100);
+      tapGuardMove(100 + (dx || 0), 100 + (dy || 0));
+      const moved = tapGuard.moved;
+      tapGuardEnd();
+      return { moved, blocking: isTapGuardBlocking(), ignoreWindowMs: Math.max(0, Math.round(tapGuard.ignoreClickUntil - performance.now())) };
+    },
+    simulateTap: () => {
+      tapGuard.ignoreClickUntil = 0;
+      tapGuardStart(100, 100);
+      tapGuardEnd();
+      return { blocking: isTapGuardBlocking(), ignoreWindowMs: Math.max(0, Math.round(tapGuard.ignoreClickUntil - performance.now())) };
+    },
+    reset: () => { tapGuard.active = false; tapGuard.moved = false; tapGuard.ignoreClickUntil = 0; }
+  };
   window.__scheduleDaySelectCheck = () => selectedDateKey;
   // Standalone Backup & Settings helpers (no Pickle/Apple copy)
   function getBackupPayload() {
