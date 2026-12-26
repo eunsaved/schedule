@@ -630,7 +630,8 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 8px 8px 14px;
+  min-height: 54px;
+  padding: 8px 8px 8px 16px;
   border-radius: 999px;
   margin-bottom: 12px;
 }
@@ -638,6 +639,12 @@ body {
 .quick-input {
   flex: 1;
   min-width: 0;
+  height: 38px;
+  line-height: 38px;
+  padding: 0;
+  margin: 0;
+  display: block;
+  align-self: center;
   border: none;
   outline: none;
   background: transparent;
@@ -645,9 +652,13 @@ body {
   font-family: var(--font);
   font-size: 14.5px;
   font-weight: 500;
+  -webkit-appearance: none;
 }
 
-.quick-input::placeholder { color: var(--text-muted); }
+.quick-input::placeholder {
+  color: var(--text-muted);
+  line-height: 38px;
+}
 
 .prio-cycle-btn {
   height: 34px;
@@ -1413,6 +1424,79 @@ svg.ic {
   display: block;
   flex-shrink: 0;
 }
+
+/* D3 Motion inspired damped spring physics & micro-interactions */
+:root {
+  --spring-motion: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --spring-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.calendar-card {
+  touch-action: pan-y;
+  overflow: hidden;
+}
+
+@keyframes calSlideFromRight {
+  0% { opacity: 0; transform: translateX(26px) scale(0.985); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes calSlideFromLeft {
+  0% { opacity: 0; transform: translateX(-26px) scale(0.985); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes monthOdometer {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes cardSpringIn {
+  0% { opacity: 0; transform: translateY(10px) scale(0.975); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes checkPop {
+  0% { transform: scale(0.75); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.cal-grid.slide-next { animation: calSlideFromRight 0.34s var(--spring-motion); }
+.cal-grid.slide-prev { animation: calSlideFromLeft 0.34s var(--spring-motion); }
+.cal-month-title.pop { animation: monthOdometer 0.28s var(--spring-soft); }
+
+.event-card, .todo-card, .note-card, .diary-entry {
+  animation: cardSpringIn 0.38s var(--spring-motion) both;
+  animation-delay: calc(var(--i, 0) * 28ms);
+}
+
+.todo-check.checked { animation: checkPop 0.32s var(--spring-motion); }
+
+.backup-box {
+  background: var(--glass-bg-soft);
+  border: 1px solid var(--glass-border-subtle);
+  border-radius: 16px;
+  padding: 13px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.backup-box strong { color: var(--text-primary); }
+
+.haptic-ios-wrap {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  left: -9999px;
+  top: -9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-grid.slide-next, .cal-grid.slide-prev, .cal-month-title.pop,
+  .event-card, .todo-card, .note-card, .diary-entry, .todo-check.checked {
+    animation: none !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -1423,13 +1507,13 @@ svg.ic {
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill">v1.0.2</span>
+        <span class="version-pill">v1.1.0</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
-    <button type="button" class="sync-btn" id="openSyncBtn" aria-label="애플 연동 및 동기화">
+    <button type="button" class="sync-btn" id="openSyncBtn" aria-label="백업 및 설정">
       <span class="sync-dot" id="syncDot"></span>
-      <span id="syncBtnLabel">연동됨</span>
+      <span id="syncBtnLabel">백업 · 설정</span>
     </button>
   </header>
 
@@ -1601,7 +1685,7 @@ svg.ic {
     <div class="btn-stack" id="evActions">
       <button type="button" class="primary-btn" id="evSaveBtn">저장</button>
       <button type="button" class="danger-btn" id="evDeleteBtn" style="display:none;">삭제</button>
-      <a class="secondary-btn" id="evApplePrompt" href="prompt:일정 공간에서 새 일정을 애플 기본 캘린더에도 추가해줘">애플 캘린더에 추가 요청</a>
+      <a class="secondary-btn" id="evApplePrompt" href="#" style="display:none !important;"></a>
     </div>
   </div>
 </div>
@@ -1637,53 +1721,45 @@ svg.ic {
   </div>
 </div>
 
-<!-- Sync & Info Sheet -->
+<!-- Backup & Settings Sheet -->
 <div class="sheet-backdrop" id="syncSheet">
   <div class="sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="syncSheetTitle">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
-      <h2 class="sheet-title" id="syncSheetTitle">애플 연동 · 정보</h2>
+      <h2 class="sheet-title" id="syncSheetTitle">백업 · 설정</h2>
       <button type="button" class="icon-btn" data-close="syncSheet" aria-label="닫기"></button>
     </div>
 
-    <div class="info-row">
-      <strong>애플 캘린더</strong>
-      <span id="infoCalStatus">연동됨</span>
-    </div>
-    <div class="info-row">
-      <strong>애플 미리알림</strong>
-      <span id="infoRemStatus">연동됨</span>
-    </div>
-    <div class="info-row">
-      <strong>마지막 동기화</strong>
-      <span id="infoSyncedAt">-</span>
+    <div class="backup-box">
+      <strong>내 데이터 요약</strong><br>
+      <span id="backupSummaryText">일정 0건 · 할 일 0건 · 일기 0건 · 메모 0건</span>
     </div>
 
-    <div class="note-box">
-      애플 기본 캘린더와 미리알림은 피클 앱이 열려 있을 때 자동으로 <strong>읽기 연동</strong>돼요.<br>
-      보안상 미니앱이 직접 애플 앱을 수정하진 못하고, 추가·변경은 아래 버튼으로 바로 요청하시면 제가 넣어 드려요.
+    <div class="btn-stack" style="margin-bottom:14px;">
+      <button type="button" class="primary-btn" id="exportBackupBtn">백업 파일 저장 (Google Drive · 파일)</button>
+      <button type="button" class="secondary-btn" id="importBackupBtn">백업 파일 불러오기 (복원)</button>
+      <input type="file" id="importBackupFile" accept="application/json,.json" style="display:none;">
     </div>
 
-    <div class="btn-stack">
-      <button type="button" class="primary-btn" id="manualSyncBtn">지금 다시 동기화</button>
-      <a class="secondary-btn" href="prompt:일정 공간 기준으로 애플 캘린더나 미리알림에 항목 추가해줘">애플 캘린더·미리알림에 추가 요청</a>
-    </div>
-
-    <div class="changelog">
-      <strong>v1.0.2</strong> (2026-12-26)<br>
-      • 일정 추가 시트가 좌우로 밀리며 잘리던 가로 스크롤 버그 수정<br>
-      • iOS에서 시작·종료 날짜/시간 블록이 서로 겹치던 현상 수정 (`minmax(0, 1fr)` 및 네이티브 높이/여백 정규화)<br><br>
-      <strong>v1.0.1</strong> (2026-12-26)<br>
-      • D-Day 카드 뒤 네모난 그림자 잘림 현상 수정 (여백 및 그림자 범위 조정)<br>
-      • + 버튼 위치·우선순위 조정 및 인라인 `+ 일정 추가` 버튼 추가<br>
-      • 새로 추가한 일정·할 일을 모아 한 번에 애플 캘린더·미리알림에 반영 요청하는 대기 배너 추가<br><br>
-      <strong>v1.0.0</strong> (2026-12-26)<br>
-      • iOS 27 리퀴드 글래스 UI 및 라이트·다크 모드<br>
-      • 애플 기본 캘린더·미리알림 실시간 읽기 연동 (SQLite 캐시 지원)<br>
-      • 일정 · 할 일 · 일기 · 메모 4개 탭 및 항목별 개별 저장<br>
-      • 시스템 이모지 없는 자체 유리 스타일 SVG 아이콘 적용
+    <div class="backup-box" style="margin-bottom:0;">
+      <strong>Google 계정 직접 백업</strong><br>
+      <span style="font-size:12px;">Google Cloud OAuth Client ID를 등록하면 Google Drive 앱 전용 폴더에 바로 업로드·복원할 수 있어요.</span>
+      <div class="field-group" style="margin:10px 0 8px;">
+        <input type="text" class="field-input" id="googleClientIdInput" placeholder="Google OAuth Client ID (선택)" style="font-size:12.5px;padding:10px 12px;">
+      </div>
+      <div class="btn-stack" style="gap:8px;">
+        <button type="button" class="secondary-btn" id="gdriveSaveBtn">Google Drive에 바로 백업</button>
+        <button type="button" class="secondary-btn" id="gdriveLoadBtn">Google Drive에서 불러오기</button>
+      </div>
+      <div id="gdriveStatus" style="margin-top:8px;font-size:11.5px;color:var(--text-muted);"></div>
     </div>
   </div>
+</div>
+
+<!-- iOS 18+ Taptic Engine haptic switch helper -->
+<div class="haptic-ios-wrap" aria-hidden="true">
+  <input type="checkbox" id="hapticSwitch" switch>
+  <label for="hapticSwitch" id="hapticLabel"></label>
 </div>
 
 <div class="toast glass-strong" id="toast"></div>
@@ -1708,15 +1784,15 @@ svg.ic {
 
   const MOODS = [
     {
-      id: "bright", label: "맑음", color: "#f59e0b",
-      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#f59e0b" fill-opacity="0.88"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5L17 7M7 17l-1.5 1.5" stroke="#f59e0b" stroke-width="1.9" stroke-linecap="round"/></svg>`
+      id: "happy", label: "기쁨", color: "#f59e0b",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="1.9"/><path d="M8.5 10.2c.4-.8 1.2-.8 1.6 0M13.9 10.2c.4-.8 1.2-.8 1.6 0" stroke="#f59e0b" stroke-width="1.9" stroke-linecap="round"/><path d="M8.3 13.7c.9 1.9 2.2 2.7 3.7 2.7s2.8-.8 3.7-2.7" stroke="#f59e0b" stroke-width="1.9" stroke-linecap="round"/></svg>`
     },
     {
       id: "calm", label: "평온", color: "#14b89a",
       svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="#14b89a" fill-opacity="0.18" stroke="#14b89a" stroke-width="1.9"/><path d="M8.5 10.6h.01M15.5 10.6h.01" stroke="#14b89a" stroke-width="2.6" stroke-linecap="round"/><path d="M8.8 14.3c1 1.2 2 1.7 3.2 1.7s2.2-.5 3.2-1.7" stroke="#14b89a" stroke-width="1.9" stroke-linecap="round"/></svg>`
     },
     {
-      id: "excited", label: "들뜸", color: "#ec4899",
+      id: "excited", label: "설렘", color: "#ec4899",
       svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3.2l2.1 5.6 5.9.5-4.5 3.8 1.4 5.8-4.9-3.1-4.9 3.1 1.4-5.8-4.5-3.8 5.9-.5L12 3.2z" fill="#ec4899" fill-opacity="0.24" stroke="#ec4899" stroke-width="1.8" stroke-linejoin="round"/></svg>`
     },
     {
@@ -1724,10 +1800,14 @@ svg.ic {
       svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M18.2 14.8A6.9 6.9 0 0 1 9.2 5.8a6.9 6.9 0 1 0 9 9z" fill="#7c5cff" fill-opacity="0.22" stroke="#7c5cff" stroke-width="1.85" stroke-linejoin="round"/></svg>`
     },
     {
-      id: "cloudy", label: "흐림", color: "#64748b",
-      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M7.5 17.5h9a3.5 3.5 0 0 0 .5-6.96 5 5 0 0 0-9.6-1.14A3.8 3.8 0 0 0 7.5 17.5z" fill="#64748b" fill-opacity="0.22" stroke="#64748b" stroke-width="1.85" stroke-linejoin="round"/></svg>`
+      id: "sad", label: "속상함", color: "#64748b",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="#64748b" fill-opacity="0.18" stroke="#64748b" stroke-width="1.9"/><path d="M8.6 10.6h.01M15.4 10.6h.01" stroke="#64748b" stroke-width="2.4" stroke-linecap="round"/><path d="M8.8 15.8c.9-1.3 2-1.9 3.2-1.9s2.3.6 3.2 1.9" stroke="#64748b" stroke-width="1.9" stroke-linecap="round"/><path d="M16.2 12.2c.6.8.9 1.3.9 1.7a.9.9 0 1 1-1.8 0c0-.4.3-.9.9-1.7z" fill="#64748b" fill-opacity="0.65"/></svg>`
     }
   ];
+
+  // Legacy mood mapping for older saved diary entries
+  const MOOD_ALIAS = { bright: "happy", cloudy: "sad" };
+  function normalizeMood(id) { return MOOD_ALIAS[id] || id || "calm"; }
 
   const NOTE_TINTS = [
     { id: "blue", color: "#2f7cf6" },
@@ -1884,50 +1964,72 @@ svg.ic {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  // Sync helpers
-  function updateSyncUI(busy = false) {
-    const dot = document.getElementById("syncDot");
-    const lbl = document.getElementById("syncBtnLabel");
-    dot.classList.remove("busy", "warn");
-    if (busy) {
-      dot.classList.add("busy");
-      lbl.textContent = "동기화 중";
-    } else if (appleData.calendarStatus === "device_unavailable" || appleData.remindersStatus === "device_unavailable") {
-      dot.classList.add("warn");
-      lbl.textContent = "캐시";
-    } else {
-      lbl.textContent = "애플 연동";
-    }
-
-    document.getElementById("infoCalStatus").textContent =
-      `${appleData.events.length}건 불러옴`;
-    document.getElementById("infoRemStatus").textContent =
-      `${appleData.reminders.length}건 불러옴`;
-    document.getElementById("infoSyncedAt").textContent =
-      appleData.calendarSyncedAt || "기록 없음";
+  // Haptic feedback (Android vibrate + iOS 18+ Safari Taptic Engine switch trick)
+  function triggerHaptic(pattern = 10) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (_) {}
+    try {
+      const lbl = document.getElementById("hapticLabel");
+      if (lbl) lbl.click();
+    } catch (_) {}
   }
 
-  async function syncApple(manual = false) {
-    const ts = Date.now();
-    if (!manual && ts - lastSyncAttempt < 15000) return;
-    lastSyncAttempt = ts;
-    updateSyncUI(true);
-    try {
-      const res = await fetch("api/sync", { method: "POST" });
-      if (res.ok) {
-        const data = await res.json();
-        appleData = { ...appleData, ...data };
-        renderCalendarAll();
-        renderTodos();
-        if (manual) {
-          if (data.calendarStatus === "ok") {
-            showToast(`애플 캘린더 ${data.events.length}건 동기화 완료`);
-          } else {
-            showToast("오프라인 상태라 저장된 일정을 유지했어요");
-          }
-        }
+  // Global micro-haptic on interactive taps
+  document.addEventListener("pointerdown", (e) => {
+    const t = e.target.closest("button, .cal-day, .dday-card, .event-card, .todo-card, .note-card, .mood-btn, .dock-btn");
+    if (t) triggerHaptic(8);
+  }, { passive: true });
+
+  // Standalone Backup & Settings helpers (no Pickle/Apple copy)
+  function getBackupPayload() {
+    const items = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && /^(ev|todo|diary|note):/.test(k)) {
+        items[k] = localStorage.getItem(k);
       }
-    } catch (_) {
+    }
+    return { app: "schedule", version: "1.1.0", exportedAt: new Date().toISOString(), items };
+  }
+
+  function applyBackupPayload(payload) {
+    if (!payload || typeof payload.items !== "object") throw new Error("잘못된 백업 파일이에요");
+    let count = 0;
+    Object.entries(payload.items).forEach(([k, v]) => {
+      if (/^(ev|todo|diary|note):/.test(k) && typeof v === "string") {
+        localStorage.setItem(k, v);
+        count++;
+      }
+    });
+    renderCalendarAll();
+    renderTodos();
+    loadDiaryDate(document.getElementById("diaryDateInput").value || todayKey);
+    renderDiary();
+    renderNotes();
+    updateSyncUI();
+    return count;
+  }
+
+  function updateSyncUI() {
+    const dot = document.getElementById("syncDot");
+    const lbl = document.getElementById("syncBtnLabel");
+    if (dot) dot.classList.remove("busy", "warn");
+    if (lbl) lbl.textContent = "백업 · 설정";
+    const evs = readPrefix("ev:").length;
+    const todos = readPrefix("todo:").length;
+    const diaries = readPrefix("diary:").length;
+    const notes = readPrefix("note:").length;
+    const sum = document.getElementById("backupSummaryText");
+    if (sum) sum.textContent = `일정 ${evs}건 · 할 일 ${todos}건 · 일기 ${diaries}건 · 메모 ${notes}건`;
+    const cidInput = document.getElementById("googleClientIdInput");
+    if (cidInput) cidInput.value = localStorage.getItem("cfg:googleClientId") || "";
+  }
+
+  async function syncApple() {
+    // Standalone GitHub Pages app runs offline-first using localStorage.
+    return;
+  }
       if (manual) showToast("지금은 동기화할 수 없어요");
     } finally {
       updateSyncUI(false);
@@ -2112,17 +2214,50 @@ svg.ic {
     });
   }
 
-  document.getElementById("prevMonthBtn").addEventListener("click", () => {
-    viewMonth -= 1;
+  function shiftMonth(delta) {
+    viewMonth += delta;
     if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
-    renderCalendarAll();
-  });
-
-  document.getElementById("nextMonthBtn").addEventListener("click", () => {
-    viewMonth += 1;
     if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
     renderCalendarAll();
-  });
+    const grid = document.getElementById("calGrid");
+    const title = document.getElementById("calMonthTitle");
+    if (grid) {
+      grid.classList.remove("slide-next", "slide-prev");
+      void grid.offsetWidth;
+      grid.classList.add(delta > 0 ? "slide-next" : "slide-prev");
+    }
+    if (title) {
+      title.classList.remove("pop");
+      void title.offsetWidth;
+      title.classList.add("pop");
+    }
+    triggerHaptic(12);
+  }
+
+  document.getElementById("prevMonthBtn").addEventListener("click", () => shiftMonth(-1));
+  document.getElementById("nextMonthBtn").addEventListener("click", () => shiftMonth(1));
+
+  // Horizontal swipe gesture on calendar card to change month
+  (function bindCalendarSwipe() {
+    const calCard = document.querySelector(".calendar-card");
+    if (!calCard) return;
+    let startX = 0, startY = 0, tracking = false;
+    calCard.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+    calCard.addEventListener("touchend", (e) => {
+      if (!tracking || e.changedTouches.length !== 1) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        shiftMonth(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  })();
 
   document.getElementById("goTodayBtn").addEventListener("click", () => {
     viewYear = now.getFullYear();
@@ -2367,7 +2502,7 @@ svg.ic {
     if (raw) {
       try {
         const d = JSON.parse(raw);
-        selectedMood = d.mood || "calm";
+        selectedMood = normalizeMood(d.mood);
         document.getElementById("diaryTitleInput").value = d.title || "";
         document.getElementById("diaryBodyInput").value = d.body || "";
         document.getElementById("diaryTagsInput").value = (d.tags || []).join(", ");
@@ -2579,15 +2714,145 @@ svg.ic {
   });
 
   document.getElementById("openSyncBtn").addEventListener("click", () => {
-    updateSyncUI(false);
+    updateSyncUI();
     document.getElementById("syncSheet").classList.add("open");
   });
 
-  document.getElementById("manualSyncBtn").addEventListener("click", () => syncApple(true));
+  // 1-tap JSON backup export (Safari Share Sheet -> Google Drive / Files)
+  document.getElementById("exportBackupBtn").addEventListener("click", () => {
+    const data = JSON.stringify(getBackupPayload(), null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const a = document.createElement("a");
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    a.href = URL.createObjectURL(blob);
+    a.download = `schedule-backup-${stamp}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    triggerHaptic(15);
+    showToast("백업 파일을 만들었어요! Google Drive나 파일 앱에 저장하세요");
+  });
 
-  // Visibility sync
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") syncApple(false);
+  document.getElementById("importBackupBtn").addEventListener("click", () => {
+    document.getElementById("importBackupFile").click();
+  });
+
+  document.getElementById("importBackupFile").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const count = applyBackupPayload(JSON.parse(String(reader.result || "{}")));
+        triggerHaptic(18);
+        showToast(`${count}개 항목을 복원했어요!`);
+      } catch (_) {
+        showToast("백업 파일을 읽을 수 없어요");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  // Google Drive direct backup (OAuth Client ID via Google Identity Services)
+  let gdriveToken = null;
+  function loadGsiScript() {
+    return new Promise((resolve, reject) => {
+      if (window.google?.accounts?.oauth2) return resolve();
+      const s = document.createElement("script");
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error("Google 로그인 스크립트를 불러오지 못했어요"));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureGdriveToken() {
+    const cid = document.getElementById("googleClientIdInput").value.trim();
+    if (!cid) {
+      throw new Error("먼저 Google OAuth Client ID를 입력해 주세요 (또는 위 백업 파일 저장을 바로 쓰실 수 있어요).");
+    }
+    localStorage.setItem("cfg:googleClientId", cid);
+    await loadGsiScript();
+    return new Promise((resolve, reject) => {
+      const client = google.accounts.oauth2.initTokenClient({
+        client_id: cid,
+        scope: "https://www.googleapis.com/auth/drive.appdata",
+        callback: (resp) => {
+          if (resp.error) return reject(new Error(resp.error));
+          gdriveToken = resp.access_token;
+          resolve(resp.access_token);
+        }
+      });
+      client.requestAccessToken({ prompt: gdriveToken ? "" : "consent" });
+    });
+  }
+
+  async function findGdriveBackupFile(token) {
+    const res = await fetch(
+      "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=" +
+      encodeURIComponent("name='schedule-backup.json' and trashed=false") + "&fields=files(id,name,modifiedTime)",
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    const data = await res.json();
+    return data.files?.[0] || null;
+  }
+
+  const gStatus = (msg) => {
+    const el = document.getElementById("gdriveStatus");
+    if (el) el.textContent = msg;
+  };
+
+  document.getElementById("gdriveSaveBtn").addEventListener("click", async () => {
+    try {
+      gStatus("Google 계정 확인 중…");
+      const token = await ensureGdriveToken();
+      const existing = await findGdriveBackupFile(token);
+      const body = JSON.stringify(getBackupPayload());
+      let res;
+      if (existing) {
+        res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=media`, {
+          method: "PATCH",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body
+        });
+      } else {
+        const meta = { name: "schedule-backup.json", parents: ["appDataFolder"] };
+        const form = new FormData();
+        form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
+        form.append("file", new Blob([body], { type: "application/json" }));
+        res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: form
+        });
+      }
+      if (!res.ok) throw new Error(`업로드 실패 (${res.status})`);
+      gStatus("Google Drive 백업 완료! " + new Date().toLocaleTimeString("ko-KR"));
+      triggerHaptic(18);
+      showToast("Google Drive에 백업했어요!");
+    } catch (err) {
+      gStatus(err.message || "Google Drive 백업에 실패했어요");
+    }
+  });
+
+  document.getElementById("gdriveLoadBtn").addEventListener("click", async () => {
+    try {
+      gStatus("Google Drive 백업 찾는 중…");
+      const token = await ensureGdriveToken();
+      const existing = await findGdriveBackupFile(token);
+      if (!existing) throw new Error("Google Drive에 저장된 백업이 아직 없어요");
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${existing.id}?alt=media`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error(`불러오기 실패 (${res.status})`);
+      const count = applyBackupPayload(await res.json());
+      gStatus(`복원 완료 (${count}개 항목)`);
+      triggerHaptic(18);
+      showToast(`Google Drive에서 ${count}개 항목을 복원했어요!`);
+    } catch (err) {
+      gStatus(err.message || "불러오기에 실패했어요");
+    }
   });
 
   // Initial render
