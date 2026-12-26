@@ -479,7 +479,7 @@ body {
 
 .weekdays {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   text-align: center;
   font-size: 11.5px;
   font-weight: 700;
@@ -492,12 +492,14 @@ body {
 
 .cal-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
 
 .day-cell {
   position: relative;
+  min-width: 0;
+  overflow: hidden;
   min-height: 48px;
   border: 1px solid transparent;
   background: transparent;
@@ -1561,12 +1563,14 @@ svg.ic {
 
 .haptic-ios-wrap {
   position: fixed;
+  left: 0;
+  bottom: 0;
   width: 1px;
   height: 1px;
-  opacity: 0;
+  opacity: 0.001;
+  overflow: hidden;
+  z-index: -1;
   pointer-events: none;
-  left: -9999px;
-  top: -9999px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1652,6 +1656,8 @@ svg.ic {
   box-shadow: 0 1px 4px rgba(0,0,0,0.08);
 }
 .day-cell {
+  min-width: 0 !important;
+  overflow: hidden !important;
   min-height: 62px !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -1662,17 +1668,23 @@ svg.ic {
   flex-direction: column;
   gap: 2px;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   margin-top: 2px;
   overflow: hidden;
 }
 .day-ev-pill {
   display: block;
   width: 100%;
-  font-size: 9px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: 9.5px;
   font-weight: 700;
   line-height: 1.25;
-  padding: 1.5px 3px;
-  border-radius: 4px;
+  padding: 2px 3px;
+  border-radius: 5px;
   color: #fff;
   white-space: nowrap;
   overflow: hidden;
@@ -1690,45 +1702,80 @@ svg.ic {
 /* Week Timeline View (IMG_0891) */
 .week-strip {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 14px;
 }
+/* v2.0.2: 선택된 날 타일을 두 단 미니 캘린더 카드로 (IMG_0898) — 상단 파란 띠 + 흰 본문 */
 .week-day-tile {
   border: 0;
-  border-radius: 16px;
-  padding: 8px 2px 10px;
-  background: var(--glass-bg-soft);
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(24, 34, 58, 0.06);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  align-items: stretch;
+  gap: 0;
   cursor: pointer;
   color: var(--text-primary);
   font-family: var(--font);
-  transition: transform 0.25s var(--spring), background 0.2s ease;
+  transition: transform 0.25s var(--spring), box-shadow 0.2s ease, background 0.2s ease;
 }
 .week-day-tile .wd-label {
+  display: block;
+  padding: 5px 0 3px;
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--text-muted);
+  line-height: 1.2;
+  text-align: center;
+  color: #7d8590;
+  background: transparent;
 }
 .week-day-tile .wd-num {
+  display: block;
+  padding: 4px 0 8px;
   font-size: 16px;
   font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
   font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  background: #fff;
 }
 .week-day-tile.sun .wd-num, .week-day-tile.sun .wd-label,
 .week-day-tile.sat .wd-num, .week-day-tile.sat .wd-label {
   color: #e5486d;
 }
 .week-day-tile.selected {
-  background: var(--glass-bg-strong);
-  box-shadow: 0 6px 16px rgba(0, 122, 255, 0.16), inset 0 3px 0 var(--accent);
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(47, 126, 247, 0.18);
   transform: translateY(-2px);
 }
+.week-day-tile.selected .wd-label {
+  background: #2f7ef7;
+  color: #fff !important;
+}
 .week-day-tile.selected .wd-num {
-  color: var(--accent);
+  background: #fff;
+  color: #2f7ef7 !important;
+}
+@media (prefers-color-scheme: dark) {
+  .week-day-tile {
+    background: var(--glass-bg-soft);
+    box-shadow: none;
+  }
+  .week-day-tile .wd-label { color: #9aa3ad; }
+  .week-day-tile .wd-num { background: transparent; color: var(--text-primary); }
+  .week-day-tile.sun .wd-num, .week-day-tile.sun .wd-label,
+  .week-day-tile.sat .wd-num, .week-day-tile.sat .wd-label { color: #ff6b85; }
+  .week-day-tile.selected {
+    background: var(--glass-bg-soft);
+    box-shadow: 0 4px 12px rgba(47, 126, 247, 0.28);
+  }
+  .week-day-tile.selected .wd-label { background: #2f7ef7; color: #fff !important; }
+  .week-day-tile.selected .wd-num { background: rgba(255, 255, 255, 0.06); color: #7fb4ff !important; }
 }
 .week-summary-head {
   margin-bottom: 12px;
@@ -1981,6 +2028,36 @@ html[data-theme="retro"] .day-cell.selected .day-num {
   box-shadow: none !important;
   text-shadow: 0 -1px 0 rgba(0,0,0,0.35);
 }
+html[data-theme="retro"] .week-day-tile {
+  border: 1px solid #9da6b0 !important;
+  border-radius: 4px !important;
+  background: #f4f6f8 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.85) !important;
+}
+html[data-theme="retro"] .week-day-tile .wd-label {
+  color: #5a6878 !important;
+  background: transparent !important;
+}
+html[data-theme="retro"] .week-day-tile .wd-num {
+  background: transparent !important;
+  color: #1c2430 !important;
+}
+html[data-theme="retro"] .week-day-tile.sat .wd-label, html[data-theme="retro"] .week-day-tile.sat .wd-num,
+html[data-theme="retro"] .week-day-tile.sun .wd-label, html[data-theme="retro"] .week-day-tile.sun .wd-num {
+  color: #e5486d !important;
+}
+html[data-theme="retro"] .week-day-tile.selected {
+  background: #fff !important;
+  box-shadow: 0 2px 6px rgba(25, 128, 230, 0.25) !important;
+}
+html[data-theme="retro"] .week-day-tile.selected .wd-label {
+  background: #2f7ef7 !important;
+  color: #fff !important;
+}
+html[data-theme="retro"] .week-day-tile.selected .wd-num {
+  background: #fff !important;
+  color: #1c5fc4 !important;
+}
 html[data-theme="retro"] .dock {
   border-radius: 8px !important;
   border: 1px solid #3c5068 !important;
@@ -2011,7 +2088,7 @@ html[data-theme="retro"] .fab {
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill">v2.0.1</span>
+        <span class="version-pill">v2.0.2</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -2154,7 +2231,7 @@ html[data-theme="retro"] .fab {
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.1</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.2</span>
       </div>
     </div>
   </section>
@@ -2391,7 +2468,7 @@ html[data-theme="retro"] .fab {
       </div>
       <div id="gdriveStatus" style="margin-top:8px;font-size:11.5px;color:var(--text-muted);line-height:1.45;"></div>
       <details style="margin-top:10px;">
-        <summary style="font-size:12px;color:var(--text-secondary);cursor:pointer;font-weight:600;">Google Client ID 설정</summary>
+        <summary style="font-size:12px;color:var(--text-secondary);cursor:pointer;font-weight:600;">Google Client ID 설정 <span style="font-weight:500;color:var(--text-muted);">· 기본 등록됨 (변경 시에만 입력)</span></summary>
         <div class="field-group" style="margin:8px 0 0;">
           <input type="text" class="field-input" id="googleClientIdInput" placeholder="xxx.apps.googleusercontent.com" style="font-size:12px;padding:10px 12px;">
         </div>
@@ -2416,6 +2493,8 @@ html[data-theme="retro"] .fab {
 
 <script>
 (() => {
+  // 일정 GitHub Pages 앱용 기본 Google OAuth Web Client ID (공개 값, 시크릿 아님)
+  const DEFAULT_GOOGLE_CLIENT_ID = "428527213730-9iinun2navv7qeotapf03dupfkbvu6nm.apps.googleusercontent.com";
   const ICONS = {
     calendar: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="4.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.8h17"/><circle cx="8.5" cy="14" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg>`,
     todo: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.4l2.4 2.4 4.8-5.1"/></svg>`,
@@ -2600,7 +2679,11 @@ html[data-theme="retro"] .fab {
   });
 
   // Haptic feedback (Android vibrate + iOS 18+ Safari Taptic Engine switch trick)
+  let lastHapticAt = 0;
   function triggerHaptic(pattern = 10) {
+    const now = Date.now();
+    if (now - lastHapticAt < 35) return; // 35ms 디바운스: 중복 호출로 스위치가 두 번 토글되지 않게
+    lastHapticAt = now;
     try {
       if (navigator.vibrate) navigator.vibrate(pattern);
     } catch (_) {}
@@ -2610,11 +2693,13 @@ html[data-theme="retro"] .fab {
     } catch (_) {}
   }
 
-  // Global micro-haptic on interactive taps
-  document.addEventListener("pointerdown", (e) => {
-    const t = e.target.closest("button, .cal-day, .dday-card, .event-card, .todo-card, .note-card, .mood-btn, .dock-btn");
+  // Global micro-haptic on interactive taps (click: iOS Safari는 실제 click/tap 활성화에서만 스위치 진동을 냄)
+  document.addEventListener("click", (e) => {
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest(".haptic-ios-wrap")) return; // 스위치 토글 자체가 새 click을 만들므로 무시
+    const t = e.target.closest("button, a, .day-cell, .week-day-tile, .dday-card, .event-card, .todo-card, .note-card, .mood-btn, .dock-btn, summary, input[type=\"checkbox\"]");
     if (t) triggerHaptic(8);
-  }, { passive: true });
+  });
 
   // Standalone Backup & Settings helpers (no Pickle/Apple copy)
   function getBackupPayload() {
@@ -2658,7 +2743,7 @@ html[data-theme="retro"] .fab {
     const sum = document.getElementById("backupSummaryText");
     if (sum) sum.textContent = `일정 ${evs}건 · 할 일 ${todos}건 · 일기 ${diaries}건 · 메모 ${notes}건`;
     const cidInput = document.getElementById("googleClientIdInput");
-    if (cidInput) cidInput.value = localStorage.getItem("cfg:googleClientId") || "";
+    if (cidInput) cidInput.value = localStorage.getItem("cfg:googleClientId") || DEFAULT_GOOGLE_CLIENT_ID;
   }
 
   async function syncApple() {
@@ -2781,7 +2866,7 @@ html[data-theme="retro"] .fab {
       ].filter(Boolean).join(" ");
       return `<button type="button" class="${cls}" data-date="${c.key}">
         <span class="day-num">${c.num}</span>
-        <span class="day-dots">${dots}</span>
+        <span class="day-pills">${dots}</span>
       </button>`;
     }).join("");
 
@@ -3596,11 +3681,15 @@ html[data-theme="retro"] .fab {
   }
 
   async function ensureGdriveToken() {
-    const cid = document.getElementById("googleClientIdInput").value.trim();
+    const cid = document.getElementById("googleClientIdInput").value.trim()
+      || localStorage.getItem("cfg:googleClientId")
+      || DEFAULT_GOOGLE_CLIENT_ID;
     if (!cid) {
       throw new Error("먼저 Google OAuth Client ID를 입력해 주세요 (또는 위 백업 파일 저장을 바로 쓰실 수 있어요).");
     }
-    localStorage.setItem("cfg:googleClientId", cid);
+    // 기본값과 같으면 localStorage에 따로 저장하지 않는다(향후 기본값이 갱신돼도 계속 적용되도록).
+    if (cid === DEFAULT_GOOGLE_CLIENT_ID) localStorage.removeItem("cfg:googleClientId");
+    else localStorage.setItem("cfg:googleClientId", cid);
     await loadGsiScript();
     return new Promise((resolve, reject) => {
       const client = google.accounts.oauth2.initTokenClient({
@@ -3785,7 +3874,6 @@ html[data-theme="retro"] .fab {
       const p = PASTEL_PALETTE[idx % PASTEL_PALETTE.length];
       const tRange = ev.all_day ? "하루 종일" : (ev.startTime && ev.endTime ? `${ev.startTime} - ${ev.endTime}` : (ev.startTime || "시간 미정"));
       const isNow = selectedDateKey === todayKey && !ev.all_day && ev.startTime && ev.endTime && nowHM >= ev.startTime && nowHM <= ev.endTime;
-      const initial = esc((ev.title || "일").trim().slice(0, 1));
       return `<div class="tl-row">
         <div class="tl-axis">
           <span class="tl-time">${esc(ev.all_day ? "종일" : (ev.startTime || "--:--"))}</span>
@@ -3797,7 +3885,6 @@ html[data-theme="retro"] .fab {
             <div class="tl-card-title">${esc(ev.title)}</div>
             <div class="tl-card-time">${esc(tRange)}${ev.location ? " · " + esc(ev.location) : ""}</div>
           </div>
-          <div class="tl-card-badge" style="background:${p.badge};">${initial}</div>
         </div>
       </div>`;
     }).join("");
