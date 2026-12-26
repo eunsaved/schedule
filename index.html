@@ -1594,6 +1594,13 @@ svg.ic {
   pointer-events: auto;
   -webkit-appearance: switch;
   appearance: auto;
+  outline: none;
+}
+/* v2.0.5: the invisible switch must never paint a focus ring after a scroll/drag release */
+.haptic-overlay input:focus,
+.haptic-overlay input:active {
+  outline: none;
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2621,6 +2628,401 @@ html[data-theme="retro"] .diary-write-toggle.open {
   .week-strip.slide-next, .week-strip.slide-prev, .timeline-list.slide-next, .timeline-list.slide-prev, .confirm-card { animation: none !important; }
 }
 
+/* ================= v2.0.5 ================= */
+/* 1) Scroll-safety: calendar grid tiles only handle vertical panning; a gesture that travels
+   more than 8px is treated as a scroll/drag by JS, so date selection is tap-only. */
+.day-cell, .week-day-tile {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 2) Google Drive 자동 저장 toggle row (계정 · 백업 sheet) */
+.gdrive-auto-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--glass-bg-soft);
+  border: 1px solid var(--glass-border-subtle);
+}
+.gdrive-auto-text { min-width: 0; }
+.gdrive-auto-title { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
+.gdrive-auto-sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--text-muted); line-height: 1.35; word-break: keep-all; }
+.gdrive-auto-row .toggle { flex-shrink: 0; }
+
+/* ===== 3) Retro (2011 iOS 6 skeuomorphic) redesign — Diary / Todo / Settings / Dock ===== */
+/* Keep Liquid Glass theme untouched: every rule below is scoped to html[data-theme="retro"]. */
+
+/* Sticky opaque topbar: scrolled content never bleeds behind the iOS status bar */
+html[data-theme="retro"] .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: linear-gradient(180deg, #c3cfe0 0%, #8ea3bd 49%, #7891ae 50%, #5f7a9b 100%);
+  border-bottom: 1px solid #2b3f56;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 5px rgba(0, 0, 0, 0.30);
+}
+
+/* ---------- Diary tab ---------- */
+html[data-theme="retro"] .diary-write-toggle,
+html[data-theme="retro"] .diary-write-toggle.open {
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f8 49%, #dde2e8 51%, #c6ced7 100%) !important;
+  border: 1px solid #8a94a0 !important;
+  color: #1f2a38 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.22) !important;
+  transition: none;
+}
+html[data-theme="retro"] .diary-write-toggle:active {
+  background: linear-gradient(180deg, #c6ced7 0%, #dde2e8 49%, #f4f6f8 51%, #ffffff 100%) !important;
+  transform: none !important;
+}
+
+/* Crisp iOS 6 grouped white cards */
+html[data-theme="retro"] .diary-card,
+html[data-theme="retro"] .diary-entry-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f7f8fa 100%) !important;
+  border-radius: 8px !important;
+  border: 1px solid #a1a9b3 !important;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.10) !important;
+  padding: 14px !important;
+}
+html[data-theme="retro"] .diary-entry-card:active { transform: none !important; background: linear-gradient(180deg, #e8edf3 0%, #dfe5ec 100%) !important; }
+
+/* Recessed iOS 6 input fields (date, title, body, tags) */
+html[data-theme="retro"] .diary-card .field-input,
+html[data-theme="retro"] .diary-card .field-textarea,
+html[data-theme="retro"] .diary-date-input {
+  background: #ffffff !important;
+  border-radius: 6px !important;
+  border: 1px solid #a4acb6 !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+  color: #1c2430 !important;
+  text-shadow: none;
+}
+html[data-theme="retro"] .diary-card .field-input::placeholder,
+html[data-theme="retro"] .diary-card .field-textarea::placeholder {
+  color: #8e98a5;
+}
+html[data-theme="retro"] .diary-card .field-input:focus,
+html[data-theme="retro"] .diary-card .field-textarea:focus,
+html[data-theme="retro"] .diary-date-input:focus {
+  border-color: #1c6ad0 !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 2px rgba(28, 106, 208, 0.22) !important;
+  outline: none;
+}
+
+/* Glossy light silver/blue iOS 6 beveled 오늘 button (calendar header + diary editor) */
+html[data-theme="retro"] .today-pill {
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #eaf3fd 49%, #d0e4fb 51%, #b9d7f7 100%) !important;
+  border: 1px solid #6d93c4 !important;
+  color: #174f96 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 1px rgba(0, 0, 0, 0.20) !important;
+}
+html[data-theme="retro"] .today-pill:active {
+  background: linear-gradient(180deg, #b9d7f7 0%, #d0e4fb 49%, #eaf3fd 51%, #ffffff 100%) !important;
+  transform: none !important;
+}
+
+/* Signal-light mood groove + glossy 3D glass orbs (no labels, 3 colors stay inline) */
+html[data-theme="retro"] .mood-row {
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #dde2e8 0%, #f1f3f6 100%) !important;
+  border: 1px solid #adb5bf !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+  padding: 11px 26px !important;
+  gap: 24px !important;
+  margin: 0 auto 14px !important;
+}
+html[data-theme="retro"] .mood-btn.traffic {
+  width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(20, 30, 44, 0.38) !important;
+  opacity: 0.52 !important;
+  transform: none !important;
+  background-image:
+    radial-gradient(ellipse 46% 34% at 50% 16%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.45) 55%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle at 50% 112%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 58%) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.75),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.22),
+    0 2px 3px rgba(0, 0, 0, 0.30) !important;
+  transition: transform 0.2s var(--spring), opacity 0.18s ease, box-shadow 0.2s ease;
+}
+html[data-theme="retro"] .mood-btn.traffic.selected {
+  opacity: 1 !important;
+  transform: scale(1.14) !important;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 4px rgba(52, 64, 82, 0.55),
+    0 4px 8px rgba(0, 0, 0, 0.32),
+    inset 0 1px 1px rgba(255, 255, 255, 0.80),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Classic iOS 6 glossy buttons — silver 취소 / mid-split glossy blue 일기 저장 (and all primary/secondary) */
+html[data-theme="retro"] .primary-btn {
+  border-radius: 7px !important;
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%) !important;
+  border: 1px solid #0f4488 !important;
+  color: #ffffff !important;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.40);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.30) !important;
+  transition: filter 0.12s ease;
+}
+html[data-theme="retro"] .secondary-btn {
+  border-radius: 7px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f5f7 49%, #e0e5ea 51%, #cbd2da 100%) !important;
+  border: 1px solid #7f8a97 !important;
+  color: #1f2a38 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.22) !important;
+  transition: filter 0.12s ease;
+}
+html[data-theme="retro"] .danger-btn {
+  border-radius: 7px !important;
+  background: linear-gradient(180deg, #ff8a80 0%, #e8564f 50%, #d43b34 51%, #b92c26 100%) !important;
+  border: 1px solid #8f211c !important;
+  color: #ffffff !important;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40), 0 1px 2px rgba(0, 0, 0, 0.28) !important;
+}
+html[data-theme="retro"] .primary-btn:active,
+html[data-theme="retro"] .secondary-btn:active,
+html[data-theme="retro"] .danger-btn:active {
+  filter: brightness(0.90);
+  transform: none !important;
+}
+
+/* ---------- Todo tab ---------- */
+/* Classic iOS 6 grouped quick-add bar + recessed input + beveled • 보통 chip + glossy blue round + */
+html[data-theme="retro"] .quick-bar {
+  border-radius: 8px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #eff2f5 49%, #dfe4ea 51%, #cfd6de 100%) !important;
+  border: 1px solid #a1a9b3 !important;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.14) !important;
+  padding: 6px 6px 6px 7px !important;
+  gap: 6px !important;
+}
+html[data-theme="retro"] .quick-input {
+  height: 38px;
+  line-height: 38px;
+  padding: 0 10px !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  border: 1px solid #a4acb6 !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+  color: #1c2430 !important;
+  -webkit-appearance: none;
+}
+html[data-theme="retro"] .quick-input::placeholder {
+  color: #8e98a5;
+  line-height: normal;
+}
+html[data-theme="retro"] .prio-cycle-btn {
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f4f7 49%, #e0e5ea 51%, #ccd3da 100%) !important;
+  border: 1px solid #7f8a97 !important;
+  color: #2a3543 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 1px rgba(0, 0, 0, 0.20) !important;
+}
+html[data-theme="retro"] .add-circle-btn {
+  border-radius: 50% !important;
+  background: radial-gradient(ellipse 70% 46% at 50% 0%, #a9d0fc 0%, #5ba4f5 55%, #2678d9 56%, #1a64bc 80%, #1659ab 100%) !important;
+  border: 1px solid #0f3f7d !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 2px rgba(0, 0, 0, 0.30) !important;
+}
+html[data-theme="retro"] .add-circle-btn:active {
+  background: linear-gradient(180deg, #1659ab 0%, #1a64bc 49%, #2678d9 51%, #5ba4f5 100%) !important;
+  transform: none !important;
+}
+
+/* Authentic iOS 6 inset segmented control (#todoFilter) */
+html[data-theme="retro"] #todoFilter {
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, #f7f8fa 0%, #e6eaee 49%, #d5dbe2 51%, #c7ced7 100%) !important;
+  border: 1px solid #8c96a2 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(0, 0, 0, 0.16) !important;
+  padding: 3px !important;
+  margin-bottom: 14px;
+}
+html[data-theme="retro"] #todoFilter .seg-thumb {
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 4);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%) !important;
+  border: 1px solid #1459a8 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 1px 1px rgba(0, 0, 0, 0.25) !important;
+  transition: transform 0.22s var(--ease);
+}
+html[data-theme="retro"] #todoFilter .seg-btn {
+  height: 34px;
+  border-radius: 4px !important;
+  color: #34404f !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+html[data-theme="retro"] #todoFilter .seg-btn + .seg-btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: #98a2ae;
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.55);
+}
+html[data-theme="retro"] #todoFilter .seg-btn.active {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.40);
+}
+html[data-theme="retro"] #todoFilter .seg-btn.active::before {
+  display: none;
+}
+
+/* Classic subtle iOS 6 etched/inset empty-state card */
+html[data-theme="retro"] .empty-state {
+  border-radius: 8px !important;
+  background: linear-gradient(180deg, #f3f5f7 0%, #e7ebef 100%) !important;
+  border: 1px solid #b3bac3 !important;
+  box-shadow: inset 0 1px 0 #fff, inset 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  color: #6a7686 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.90);
+  font-weight: 600;
+}
+
+/* ---------- Settings tab ---------- */
+/* Classic iOS 6 beveled theme cards + glossy blue selected border */
+html[data-theme="retro"] .theme-card {
+  border-radius: 8px !important;
+  border: 1px solid #a1a9b3 !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f4f7 49%, #e2e6eb 51%, #d5dbe2 100%) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.10) !important;
+  padding: 10px !important;
+}
+html[data-theme="retro"] .theme-card.selected,
+html[data-theme="retro"] .theme-card.active {
+  border: 2px solid #1c6ad0 !important;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 2px rgba(28, 106, 208, 0.22), 0 2px 5px rgba(28, 106, 208, 0.28) !important;
+}
+html[data-theme="retro"] .theme-swatch {
+  border-radius: 4px !important;
+  border: 1px solid #8f99a5 !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.20), 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Authentic iOS 6 grouped table view */
+html[data-theme="retro"] .settings-group {
+  border-radius: 10px !important;
+  border: 1px solid #a1a9b3 !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f7f8fa 100%) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.10) !important;
+}
+html[data-theme="retro"] .settings-group > div[style]:not(.settings-row) {
+  color: #4c5b7a !important;
+  text-shadow: 0 1px 0 #fff;
+}
+html[data-theme="retro"] .settings-row {
+  padding: 13px 14px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #1c2430 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html[data-theme="retro"] .settings-row + .settings-row {
+  border-top: 1px solid #d4d9df !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html[data-theme="retro"] .settings-row > span:last-child {
+  color: #4c5b7a !important;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme="retro"] .settings-row > span:last-child > span:last-child {
+  color: #7c8794 !important;
+  font-weight: 700;
+}
+html[data-theme="retro"] button.settings-row:active {
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%) !important;
+  color: #ffffff !important;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+html[data-theme="retro"] button.settings-row:active > span:last-child,
+html[data-theme="retro"] button.settings-row:active > span:last-child > span:last-child {
+  color: #ffffff !important;
+}
+
+/* ---------- Bottom dock (all retro tabs): dark slate-blue glossy bar with 50% sheen split ---------- */
+html[data-theme="retro"] .dock {
+  border-radius: 6px !important;
+  border: 1px solid #2b3f56 !important;
+  padding: 4px !important;
+  background: linear-gradient(180deg, #7f93ab 0%, #5c738e 49.5%, #4b637f 50.5%, #3a5069 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(0, 0, 0, 0.38), 0 3px 10px rgba(0, 0, 0, 0.35) !important;
+}
+html[data-theme="retro"] .dock-lens {
+  top: 4px !important;
+  bottom: 4px !important;
+  left: 4px !important;
+  width: calc((100% - 8px) / 5) !important;
+  border-radius: 5px !important;
+  background: linear-gradient(180deg, rgba(16, 30, 48, 0.55) 0%, rgba(24, 42, 64, 0.35) 49%, rgba(58, 86, 118, 0.25) 51%, rgba(104, 138, 178, 0.45) 100%) !important;
+  border: 1px solid #23384f !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+html[data-theme="retro"] .dock-btn {
+  border-radius: 5px;
+}
+html[data-theme="retro"] .dock-btn.active {
+  transform: none !important;
+  color: #ffffff !important;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.45), 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Sheets / backup cards in retro ---------- */
+html[data-theme="retro"] .backup-box {
+  border-radius: 8px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f8 100%) !important;
+  border: 1px solid #a1a9b3 !important;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.10) !important;
+  color: #3c4858;
+}
+html[data-theme="retro"] .backup-box strong { color: #1c2430; text-shadow: 0 1px 0 #fff; }
+html[data-theme="retro"] .gdrive-auto-row {
+  border-radius: 6px;
+  background: linear-gradient(180deg, #eef2f6 0%, #e2e8ef 100%);
+  border: 1px solid #b3bcc7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html[data-theme="retro"] .gdrive-auto-title { color: #1c2430; text-shadow: 0 1px 0 #fff; }
+html[data-theme="retro"] .gdrive-auto-sub { color: #5a6878; }
+html[data-theme="retro"] .toggle {
+  border: 1px solid #808b98 !important;
+  background: linear-gradient(180deg, #9aa5b3 0%, #c3ccd6 100%) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+}
+html[data-theme="retro"] .toggle.on {
+  border-color: #14549f !important;
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%) !important;
+}
+html[data-theme="retro"] .toggle::after {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 #fff;
+}
+
 </style>
 </head>
 <body>
@@ -2631,7 +3033,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.0.4</span>
+        <span class="version-pill" id="versionPill">v2.0.5</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -2793,7 +3195,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.4</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.5</span>
       </div>
     </div>
   </section>
@@ -3022,6 +3424,13 @@ html[data-theme="retro"] .diary-write-toggle.open {
         <button type="button" class="primary-btn" id="gdriveSaveBtn">Google Drive에 저장</button>
         <button type="button" class="secondary-btn" id="gdriveLoadBtn">Google Drive에서 불러오기</button>
       </div>
+      <div class="gdrive-auto-row">
+        <div class="gdrive-auto-text">
+          <strong class="gdrive-auto-title">자동 저장</strong>
+          <span class="gdrive-auto-sub">변경할 때마다 Google Drive에 자동 백업</span>
+        </div>
+        <button type="button" class="toggle on" id="gdriveAutoToggle" aria-pressed="true" aria-label="Google Drive 자동 저장"></button>
+      </div>
       <div id="gdriveLastBackup" class="gdrive-last" style="display:none;"></div>
       <div id="gdriveStatus" class="gdrive-status"></div>
       <button type="button" id="gdriveUnlinkBtn" class="link-btn" style="display:none;">연결 해제</button>
@@ -3225,6 +3634,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
     localStorage.setItem(`trash:${id}`, JSON.stringify(item));
     localStorage.removeItem(origKey);
     updateTrashBadge();
+    scheduleAutoGdriveBackup(); // v2.0.5: data mutated (deleted → trash)
     return item;
   }
 
@@ -3237,7 +3647,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
         removed += 1;
       }
     });
-    if (removed) updateTrashBadge();
+    if (removed) { updateTrashBadge(); scheduleAutoGdriveBackup(); }
     return removed;
   }
 
@@ -3307,6 +3717,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
             purgeExpiredTrash();
             renderTrash();
             updateTrashBadge();
+            scheduleAutoGdriveBackup(); // v2.0.5: trash permanently purged
             triggerHaptic(14);
             showToast("영구 삭제했어요");
           }
@@ -3338,6 +3749,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
     purgeExpiredTrash();
     renderTrash();
     updateTrashBadge();
+    scheduleAutoGdriveBackup(); // v2.0.5: restored from trash
     triggerHaptic(14);
     showToast("복원했어요");
   }
@@ -3453,14 +3865,18 @@ html[data-theme="retro"] .diary-write-toggle.open {
   // On iOS we lay an invisible native switch (label.haptic-overlay) over every tappable control;
   // the tap toggles the switch (haptic) and the click bubbles to the control exactly once.
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // v2.0.5: ONLY stationary buttons receive the native-switch haptic overlay.
+  // Scrollable grid tiles (.day-cell, .week-day-tile) and card containers were removed because iOS
+  // Safari can toggle a native switch (and fire a synthetic click on release) while the finger is
+  // actually scrolling across it — which made scrolling accidentally select dates. Tap-only date
+  // selection is now enforced by the movement guard below, not by the switch overlay.
   const HAPTIC_OVERLAY_SELECTOR = [
-    ".dock-btn", ".day-cell", ".week-day-tile", ".cal-view-btn", ".today-pill", ".icon-btn",
-    ".fab", ".primary-btn", ".secondary-btn", ".danger-btn", ".sync-btn", ".theme-card",
-    ".dday-card", ".mood-btn", ".event-card", ".todo-body", ".check-ring", ".mini-del-btn",
-    ".note-card", ".diary-entry-card", ".tl-card", "button.settings-row", ".sec-add-btn",
-    ".seg-btn", ".cat-chip", ".tint-opt", ".toggle", ".prio-cycle-btn", ".add-circle-btn",
-    ".diary-write-toggle", ".diary-more-btn", ".diary-menu-item", ".confirm-danger-btn",
-    ".trash-restore-btn", ".trash-purge-btn", ".trash-empty-btn"
+    ".dock-btn", ".fab", ".primary-btn", ".secondary-btn", ".danger-btn", ".sync-btn", ".icon-btn",
+    ".cal-view-btn", ".today-pill", ".seg-btn", ".add-circle-btn", ".diary-write-toggle",
+    ".diary-more-btn", ".diary-menu-item", ".confirm-danger-btn", ".trash-restore-btn",
+    ".trash-purge-btn", ".trash-empty-btn", ".check-ring", ".mini-del-btn", ".theme-card",
+    ".mood-btn", "button.settings-row", ".sec-add-btn", ".cat-chip", ".tint-opt", ".toggle",
+    ".prio-cycle-btn"
   ].join(",");
 
   let lastHapticAt = 0;
@@ -3498,6 +3914,81 @@ html[data-theme="retro"] .diary-write-toggle.open {
     document.querySelectorAll(HAPTIC_OVERLAY_SELECTOR).forEach(attachHapticOverlay);
   }
 
+  // ===== v2.0.5: Strict tap-only guard on calendar date grids =====
+  // A gesture that moves more than 8px is a scroll or swipe, never a date selection. We track the
+  // start point on touchstart/pointerdown, flag `moved` once past the slop, and after touchend/
+  // pointerup ignore any trailing synthetic click for 350ms. A fresh, stationary tap clears the
+  // ignore window at its own touchend, so rapid tap-after-scroll still works.
+  const TAP_SLOP_PX = 8;
+  const TAP_DRAG_IGNORE_MS = 350;
+  const tapGuard = { active: false, startX: 0, startY: 0, moved: false, ignoreClickUntil: 0 };
+
+  function tapGuardStart(x, y) {
+    tapGuard.active = true;
+    tapGuard.startX = x;
+    tapGuard.startY = y;
+    tapGuard.moved = false;
+  }
+
+  function tapGuardMove(x, y) {
+    if (!tapGuard.active || tapGuard.moved) return;
+    if (Math.hypot(x - tapGuard.startX, y - tapGuard.startY) > TAP_SLOP_PX) tapGuard.moved = true;
+  }
+
+  function tapGuardEnd() {
+    if (!tapGuard.active) return;
+    tapGuard.active = false;
+    if (tapGuard.moved) {
+      tapGuard.ignoreClickUntil = performance.now() + TAP_DRAG_IGNORE_MS;
+    } else {
+      tapGuard.ignoreClickUntil = 0; // clean tap: let its click through
+    }
+    tapGuard.moved = false;
+  }
+
+  function tapGuardAbort() {
+    // Browser took over the gesture (scroll started / pointercancelled) — suppress its trailing click.
+    tapGuard.active = false;
+    tapGuard.moved = false;
+    tapGuard.ignoreClickUntil = performance.now() + TAP_DRAG_IGNORE_MS;
+  }
+
+  function isTapGuardBlocking() {
+    if (tapGuard.active && tapGuard.moved) return true;
+    return performance.now() < tapGuard.ignoreClickUntil;
+  }
+
+  function bindTapOnlyGuard(el) {
+    if (!el || el.dataset.tapGuardBound === "1") return;
+    el.dataset.tapGuardBound = "1";
+    el.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length === 1 && !tapGuard.active) {
+        tapGuardStart(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true, capture: true });
+    el.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches.length === 1) tapGuardMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true, capture: true });
+    el.addEventListener("touchend", () => tapGuardEnd(), { passive: true, capture: true });
+    el.addEventListener("touchcancel", () => tapGuardAbort(), { passive: true, capture: true });
+    // Pointer events mirror touch on Safari/Chrome; mouse pointers are excluded so desktop clicks work.
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" || tapGuard.active) return;
+      tapGuardStart(e.clientX, e.clientY);
+    }, { passive: true, capture: true });
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse") return;
+      tapGuardMove(e.clientX, e.clientY);
+    }, { passive: true, capture: true });
+    el.addEventListener("pointerup", (e) => {
+      if (e.pointerType === "mouse") return;
+      tapGuardEnd();
+    }, { passive: true, capture: true });
+    el.addEventListener("pointercancel", () => tapGuardAbort(), { passive: true, capture: true });
+  }
+
+  ["calGrid", "twoWeekGrid", "weekStrip"].forEach((id) => bindTapOnlyGuard(document.getElementById(id)));
+
   // Global micro-haptic on interactive taps (Android vibrate; iOS haptic comes from the direct-tap switch)
   document.addEventListener("click", (e) => {
     if (!e.target || !e.target.closest) return;
@@ -3508,6 +3999,8 @@ html[data-theme="retro"] .diary-write-toggle.open {
 
   // Test hook (desktop verification of the iOS overlay path + Drive connection badge)
   window.__scheduleHaptics = { isIOS, refresh: refreshHapticOverlays, selector: HAPTIC_OVERLAY_SELECTOR, setGdrive: setGdriveConnected, markBackup: markGdriveBackup };
+  window.__scheduleTapGuard = { isBlocking: isTapGuardBlocking, state: tapGuard };
+  window.__scheduleDaySelectCheck = () => selectedDateKey;
   // Standalone Backup & Settings helpers (no Pickle/Apple copy)
   function getBackupPayload() {
     const items = {};
@@ -3583,6 +4076,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
     }
     const unl = document.getElementById("gdriveUnlinkBtn");
     if (unl) unl.style.display = connected ? "block" : "none";
+    updateGdriveAutoUI();
   }
 
   function setGdriveConnected(on) {
@@ -3591,6 +4085,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
     } else {
       localStorage.removeItem("cfg:gdriveConnected");
       localStorage.removeItem("cfg:gdriveLastBackup");
+      clearGdriveTokenCache(); // v2.0.5: disconnect also drops the cached access token
     }
     updateGdriveUI();
   }
@@ -3731,8 +4226,10 @@ html[data-theme="retro"] .diary-write-toggle.open {
   }
 
   function bindDayCellClicks(grid) {
+    bindTapOnlyGuard(grid);
     grid.querySelectorAll("[data-date]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (isTapGuardBlocking()) return; // v2.0.5: scroll/drag gestures never select a date
         selectedDateKey = btn.dataset.date;
         syncViewToSelected();
         renderCalendarAll();
@@ -3995,6 +4492,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
       syncToApple: "pending"
     };
     localStorage.setItem(`ev:${id}`, JSON.stringify(obj));
+    scheduleAutoGdriveBackup(); // v2.0.5: event saved
     selectedDateKey = startDate;
     const [y, m] = startDate.split("-").map(Number);
     viewYear = y;
@@ -4178,6 +4676,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
       done: prevDone,
       createdAt: prevCreated
     }));
+    scheduleAutoGdriveBackup(); // v2.0.5: todo saved
     closeSheet("todoSheet");
     renderTodos();
     triggerHaptic(14);
@@ -4266,6 +4765,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
             showToast(`다음 반복 일정(${formatKoreanDate(nextDue)})을 만들었어요`);
           }
           localStorage.setItem(k, JSON.stringify(item));
+          scheduleAutoGdriveBackup(); // v2.0.5: todo completion toggled
           triggerHaptic(12);
           renderTodos();
         } catch (_) {}
@@ -4314,6 +4814,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
       dueTime: "",
       createdAt: Date.now()
     }));
+    scheduleAutoGdriveBackup(); // v2.0.5: quick todo added
     inp.value = "";
     renderTodos();
     triggerHaptic(12);
@@ -4520,6 +5021,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
     localStorage.setItem(`diary:${dateKey}`, JSON.stringify({
       mood: selectedMood, title, body, tags, updatedAt: Date.now()
     }));
+    scheduleAutoGdriveBackup(); // v2.0.5: diary saved
     renderDiary();
     setDiaryEditorOpen(false);
     showToast("일기를 저장했어요");
@@ -4623,6 +5125,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
     localStorage.setItem(`note:${id}`, JSON.stringify({
       title, body, tint: selectedNoteTint, pinned: ntPinned, updatedAt: Date.now()
     }));
+    scheduleAutoGdriveBackup(); // v2.0.5: note saved
     closeSheet("noteSheet");
     renderNotes();
     showToast(editingNoteId ? "메모를 수정했어요" : "메모를 저장했어요");
@@ -4711,8 +5214,84 @@ html[data-theme="retro"] .diary-write-toggle.open {
     reader.readAsText(file);
   });
 
-  // Google Drive direct backup (OAuth Client ID via Google Identity Services)
+  // ===== v2.0.5: Google Drive backup + 자동 저장 (cached access token, silent debounced upload) =====
+  // Static-frontend-only GitHub Pages note:
+  // A browser-only PWA cannot hold an offline OAuth Refresh Token — exchanging one requires a server
+  // holding the client secret, so public frontend code only gets an access token (~1 hour from Google
+  // Identity Services). We cache { access_token, expires_at } in localStorage with a 60s safety margin
+  // and silently auto-save every change while that token is still valid. True multi-day background
+  // backup would need a tiny backend token-exchange proxy (e.g. Cloudflare Worker) plus calendar triggers.
+  const GDRIVE_TOKEN_CACHE_KEY = "cfg:gdriveTokenCache";
+  const GDRIVE_AUTO_KEY = "cfg:gdriveAutoBackup";
+  const GDRIVE_AUTO_DEBOUNCE_MS = 2500;
+  const GDRIVE_TOKEN_SAFETY_MS = 60 * 1000;
   let gdriveToken = null;
+  let gdriveTokenExpiresAt = 0;
+  let gdriveAutoTimer = null;
+  let gdriveAutoSaving = false;
+  let gdriveAutoSaveAgain = false;
+
+  function gUnauthorizedError() {
+    const e = new Error("Google 로그인이 만료됐어요. 다시 시도해 주세요.");
+    e.unauthorized = true;
+    return e;
+  }
+
+  function clearGdriveTokenCache() {
+    gdriveToken = null;
+    gdriveTokenExpiresAt = 0;
+    try { localStorage.removeItem(GDRIVE_TOKEN_CACHE_KEY); } catch (_) {}
+  }
+
+  function cacheGdriveToken(accessToken, expiresInSec) {
+    const ttlSec = Number(expiresInSec) > 0 ? Number(expiresInSec) : 3600;
+    gdriveToken = accessToken;
+    gdriveTokenExpiresAt = Date.now() + ttlSec * 1000;
+    try {
+      localStorage.setItem(GDRIVE_TOKEN_CACHE_KEY, JSON.stringify({ access_token: accessToken, expires_at: gdriveTokenExpiresAt }));
+    } catch (_) {}
+  }
+
+  // Restores the cached token on page load if it still has > 60s of life left.
+  function restoreGdriveTokenCache() {
+    try {
+      const raw = localStorage.getItem(GDRIVE_TOKEN_CACHE_KEY);
+      if (!raw) return null;
+      const cached = JSON.parse(raw);
+      if (!cached || typeof cached.access_token !== "string" || typeof cached.expires_at !== "number") {
+        localStorage.removeItem(GDRIVE_TOKEN_CACHE_KEY);
+        return null;
+      }
+      if (cached.expires_at - GDRIVE_TOKEN_SAFETY_MS <= Date.now()) {
+        localStorage.removeItem(GDRIVE_TOKEN_CACHE_KEY); // expired — clear cleanly
+        return null;
+      }
+      gdriveToken = cached.access_token;
+      gdriveTokenExpiresAt = cached.expires_at;
+      return gdriveToken;
+    } catch (_) {
+      try { localStorage.removeItem(GDRIVE_TOKEN_CACHE_KEY); } catch (_) {}
+      return null;
+    }
+  }
+
+  function getValidGdriveToken() {
+    if (gdriveToken && gdriveTokenExpiresAt - GDRIVE_TOKEN_SAFETY_MS > Date.now()) return gdriveToken;
+    return restoreGdriveTokenCache(); // try the localStorage cache; drops expired entries
+  }
+
+  function isGdriveAutoOn() {
+    return localStorage.getItem(GDRIVE_AUTO_KEY) !== "0"; // default ON when connected
+  }
+
+  function updateGdriveAutoUI() {
+    const t = document.getElementById("gdriveAutoToggle");
+    if (!t) return;
+    const on = isGdriveAutoOn();
+    t.classList.toggle("on", on);
+    t.setAttribute("aria-pressed", String(on));
+  }
+
   function loadGsiScript() {
     return new Promise((resolve, reject) => {
       if (window.google?.accounts?.oauth2) return resolve();
@@ -4726,24 +5305,38 @@ html[data-theme="retro"] .diary-write-toggle.open {
   }
 
   async function ensureGdriveToken() {
-    // 기본 Client ID는 코드에 내장(비공개 설정 입력 불필요). 사용자가 따로 저장한 값이 있으면 그것을 우선한다.
+    // 1) A still-valid token (memory or localStorage cache) is reused without any popup.
+    const cached = getValidGdriveToken();
+    if (cached) return cached;
+    // 2) Otherwise ask Google Identity Services. 기본 Client ID는 코드에 내장(공개 값). 사용자가 따로 저장한 값이 있으면 우선.
     const cid = localStorage.getItem("cfg:googleClientId") || DEFAULT_GOOGLE_CLIENT_ID;
     if (!cid) {
       throw new Error("Google OAuth Client ID가 설정되지 않았어요.");
     }
     await loadGsiScript();
+    const returning = localStorage.getItem("cfg:gdriveConnected") === "1";
     return new Promise((resolve, reject) => {
+      let retried = false;
       const client = google.accounts.oauth2.initTokenClient({
         client_id: cid,
         scope: "https://www.googleapis.com/auth/drive.appdata",
         callback: (resp) => {
-          if (resp.error) return reject(new Error(resp.error));
-          gdriveToken = resp.access_token;
+          if (resp.error) {
+            // prompt:"" can fail with interaction_required when Google's session lapsed — retry once with consent UI.
+            if (!retried && (resp.error === "interaction_required" || resp.error === "consent_required" || resp.error === "login_required")) {
+              retried = true;
+              client.requestAccessToken({ prompt: "consent" });
+              return;
+            }
+            return reject(new Error(resp.error));
+          }
+          cacheGdriveToken(resp.access_token, resp.expires_in);
           setGdriveConnected(true); // 토큰 획득 = Google Drive 연결됨 (배지 즉시 갱신 + 저장)
           resolve(resp.access_token);
         }
       });
-      client.requestAccessToken({ prompt: gdriveToken ? "" : "consent" });
+      // Returning/connected users skip the full consent screen; first-time users get consent.
+      client.requestAccessToken({ prompt: (gdriveToken || returning) ? "" : "consent" });
     });
   }
 
@@ -4753,6 +5346,8 @@ html[data-theme="retro"] .diary-write-toggle.open {
       encodeURIComponent("name='schedule-backup.json' and trashed=false") + "&fields=files(id,name,modifiedTime)",
       { headers: { Authorization: `Bearer ${token}` } }
     );
+    if (res.status === 401) throw gUnauthorizedError();
+    if (!res.ok) throw new Error(`Drive 파일 조회 실패 (${res.status})`);
     const data = await res.json();
     return data.files?.[0] || null;
   }
@@ -4762,37 +5357,85 @@ html[data-theme="retro"] .diary-write-toggle.open {
     if (el) el.textContent = msg;
   };
 
+  // Uploads (overwrite or first create) schedule-backup.json to the hidden appDataFolder.
+  async function uploadGdriveBackup(token) {
+    const existing = await findGdriveBackupFile(token);
+    const body = JSON.stringify(getBackupPayload());
+    let res;
+    if (existing) {
+      res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=media`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body
+      });
+    } else {
+      const meta = { name: "schedule-backup.json", parents: ["appDataFolder"] };
+      const form = new FormData();
+      form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
+      form.append("file", new Blob([body], { type: "application/json" }));
+      res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form
+      });
+    }
+    if (res.status === 401) throw gUnauthorizedError();
+    if (!res.ok) throw new Error(`업로드 실패 (${res.status})`);
+    const doneAt = new Date();
+    markGdriveBackup(doneAt);
+    return doneAt;
+  }
+
+  // Debounced auto-save: called after every data mutation (event / todo / diary / note / trash).
+  // It NEVER opens a login popup — it only runs when a valid cached token already exists.
+  function scheduleAutoGdriveBackup() {
+    if (gdriveAutoTimer) clearTimeout(gdriveAutoTimer);
+    gdriveAutoTimer = setTimeout(() => {
+      gdriveAutoTimer = null;
+      runAutoGdriveBackup();
+    }, GDRIVE_AUTO_DEBOUNCE_MS);
+  }
+
+  async function runAutoGdriveBackup() {
+    if (localStorage.getItem("cfg:gdriveConnected") !== "1") return;
+    if (!isGdriveAutoOn()) return;
+    const token = getValidGdriveToken();
+    if (!token) return; // token expired / never signed in → stay silent
+    if (gdriveAutoSaving) { gdriveAutoSaveAgain = true; return; }
+    gdriveAutoSaving = true;
+    try {
+      const doneAt = await uploadGdriveBackup(token);
+      gStatus(`자동 저장됨 ${pad(doneAt.getHours())}:${pad(doneAt.getMinutes())}`);
+    } catch (err) {
+      if (err && err.unauthorized) {
+        clearGdriveTokenCache();
+        gStatus("Google 로그인이 만료돼 자동 저장을 멈췄어요");
+      } else {
+        gStatus("자동 저장에 실패했어요 — 연결 상태를 확인해 주세요");
+      }
+    } finally {
+      gdriveAutoSaving = false;
+      if (gdriveAutoSaveAgain) {
+        gdriveAutoSaveAgain = false;
+        scheduleAutoGdriveBackup();
+      }
+    }
+  }
+
   document.getElementById("gdriveSaveBtn").addEventListener("click", async () => {
     try {
       gStatus("Google 계정 확인 중…");
       const token = await ensureGdriveToken();
-      const existing = await findGdriveBackupFile(token);
-      const body = JSON.stringify(getBackupPayload());
-      let res;
-      if (existing) {
-        res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=media`, {
-          method: "PATCH",
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-          body
-        });
-      } else {
-        const meta = { name: "schedule-backup.json", parents: ["appDataFolder"] };
-        const form = new FormData();
-        form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
-        form.append("file", new Blob([body], { type: "application/json" }));
-        res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-          body: form
-        });
-      }
-      if (!res.ok) throw new Error(`업로드 실패 (${res.status})`);
-      const doneAt = new Date();
-      markGdriveBackup(doneAt);
+      const doneAt = await uploadGdriveBackup(token);
       gStatus("Google Drive 백업 완료! " + doneAt.toLocaleTimeString("ko-KR"));
       triggerHaptic(18);
       showToast("Google Drive에 백업했어요!");
     } catch (err) {
+      if (err && err.unauthorized) {
+        clearGdriveTokenCache();
+        gStatus("Google 로그인이 만료됐어요. 다시 눌러 주세요.");
+        return;
+      }
       gStatus(err.message || "Google Drive 백업에 실패했어요");
     }
   });
@@ -4802,10 +5445,31 @@ html[data-theme="retro"] .diary-write-toggle.open {
     try {
       if (gdriveToken && window.google?.accounts?.oauth2?.revoke) google.accounts.oauth2.revoke(gdriveToken, () => {});
     } catch (_) {}
-    gdriveToken = null;
-    setGdriveConnected(false);
+    setGdriveConnected(false); // also clears cfg:gdriveTokenCache
+    if (gdriveAutoTimer) { clearTimeout(gdriveAutoTimer); gdriveAutoTimer = null; }
     gStatus("연결을 해제했어요");
     triggerHaptic(8);
+  });
+
+  const gdriveAutoToggle = document.getElementById("gdriveAutoToggle");
+  if (gdriveAutoToggle) gdriveAutoToggle.addEventListener("click", () => {
+    const next = !isGdriveAutoOn();
+    localStorage.setItem(GDRIVE_AUTO_KEY, next ? "1" : "0");
+    updateGdriveAutoUI();
+    triggerHaptic(10);
+    if (next) {
+      if (localStorage.getItem("cfg:gdriveConnected") !== "1") {
+        gStatus("Google Drive에 먼저 저장하면 자동 저장이 켜져요");
+      } else if (!getValidGdriveToken()) {
+        gStatus("Google Drive에 저장을 누르면 자동 저장이 시작돼요");
+      } else {
+        gStatus("자동 저장을 켰어요");
+        scheduleAutoGdriveBackup();
+      }
+    } else {
+      if (gdriveAutoTimer) { clearTimeout(gdriveAutoTimer); gdriveAutoTimer = null; }
+      gStatus("자동 저장을 껐어요");
+    }
   });
 
   document.getElementById("gdriveLoadBtn").addEventListener("click", async () => {
@@ -4817,18 +5481,42 @@ html[data-theme="retro"] .diary-write-toggle.open {
       const res = await fetch(`https://www.googleapis.com/drive/v3/files/${existing.id}?alt=media`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      if (res.status === 401) throw gUnauthorizedError();
       if (!res.ok) throw new Error(`불러오기 실패 (${res.status})`);
       const count = applyBackupPayload(await res.json());
       gStatus(`복원 완료 (${count}개 항목)`);
       triggerHaptic(18);
       showToast(`Google Drive에서 ${count}개 항목을 복원했어요!`);
     } catch (err) {
+      if (err && err.unauthorized) {
+        clearGdriveTokenCache();
+        gStatus("Google 로그인이 만료됐어요. 다시 눌러 주세요.");
+        return;
+      }
       gStatus(err.message || "불러오기에 실패했어요");
     }
   });
 
+  // Restore a cached token on page load (so returning within ~1h keeps auto-saving seamlessly).
+  restoreGdriveTokenCache();
+  updateGdriveAutoUI();
+
+  // Test hook for the Drive auto-save path (desktop verification without a real Google account)
+  window.__scheduleGdrive = {
+    cacheToken: (tok, ttl) => cacheGdriveToken(tok, ttl),
+    restore: restoreGdriveTokenCache,
+    clearToken: clearGdriveTokenCache,
+    getValidToken: getValidGdriveToken,
+    schedule: scheduleAutoGdriveBackup,
+    runNow: runAutoGdriveBackup,
+    isAutoOn: isGdriveAutoOn,
+    expiresAt: () => gdriveTokenExpiresAt,
+    state: () => ({ timer: !!gdriveAutoTimer, saving: gdriveAutoSaving, again: gdriveAutoSaveAgain })
+  };
+
   // Initial render
   purgeExpiredTrash();
+  updateGdriveAutoUI();
   loadDiaryDate(todayKey);
   renderCalendarAll();
   renderTodos();
@@ -4894,6 +5582,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
         items.forEach((it) => localStorage.removeItem(`trash:${it.id}`));
         renderTrash();
         updateTrashBadge();
+        scheduleAutoGdriveBackup(); // v2.0.5: trash emptied
         triggerHaptic(14);
         showToast("휴지통을 비웠어요");
       }
@@ -4936,6 +5625,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
       strip.innerHTML = html;
       strip.querySelectorAll("[data-wkday]").forEach((b) => {
         b.addEventListener("click", () => {
+          if (isTapGuardBlocking()) return; // v2.0.5: scroll/drag gestures never select a date
           selectedDateKey = b.dataset.wkday;
           syncViewToSelected();
           renderCalendarAll();
