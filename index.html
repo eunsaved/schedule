@@ -2658,7 +2658,12 @@ html[data-theme="retro"] .diary-write-toggle.open {
 /* ===== 3) Retro (2011 iOS 6 skeuomorphic) redesign — Diary / Todo / Settings / Dock ===== */
 /* Keep Liquid Glass theme untouched: every rule below is scoped to html[data-theme="retro"]. */
 
-/* Sticky opaque topbar: scrolled content never bleeds behind the iOS status bar */
+/* Sticky opaque topbar: scrolled content never bleeds behind the iOS status bar.
+   body uses overflow-x: clip (not hidden) in retro so it does not become a scroll container —
+   overflow-x: hidden on body is what silently breaks position: sticky. */
+html[data-theme="retro"] body {
+  overflow-x: clip;
+}
 html[data-theme="retro"] .topbar {
   position: sticky;
   top: 0;
