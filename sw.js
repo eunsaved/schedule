@@ -1,5 +1,5 @@
-const CACHE = 'schedule-pwa-v12';
-const ASSETS = ['./manifest.json', './icon-v2-192.png', './icon-v2-512.png', './fonts/Pretendard-Medium.otf'];
+const CACHE = 'schedule-pwa-v13';
+const ASSETS = ['./manifest.json', './icon-v2-192.png', './icon-v2-512.png', './fonts/SUIT-Variable.woff2', './fonts/Pretendard-Medium.otf'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
   self.skipWaiting();

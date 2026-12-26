@@ -15,6 +15,13 @@
 <style>
 
 @font-face {
+  font-family: "SUIT Variable";
+  src: url("./fonts/SUIT-Variable.woff2") format("woff2-variations"), url("./fonts/SUIT-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
   font-family: "Pretendard";
   src: url("./fonts/Pretendard-Medium.otf") format("opentype");
   font-weight: 100 900;
@@ -30,7 +37,7 @@
 */
 
 :root {
-  --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font: "SUIT Variable", "SUIT", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
 
   /* Light mode — clean pearl glass & soft sky air (liquidglass.onemorethink.dev v4.0) */
   --bg-base: #f2f4f8;
@@ -138,6 +145,8 @@ html, body {
 body {
   position: relative;
   min-height: 100dvh;
+  /* v2.0.3: SUIT tight tracking — 좁은 자간의 굵은 고딕 */
+  letter-spacing: -0.025em;
 }
 
 /* Ambient refractive backdrop */
@@ -392,7 +401,7 @@ body {
   padding: 2px 8px;
   border-radius: 999px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 
 .dday-cat {
@@ -435,7 +444,7 @@ body {
 .cal-month-title {
   font-size: 19px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1374,7 +1383,7 @@ input[type="time"].field-input {
   margin: 0;
   font-size: 18px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .row-2 {
@@ -1561,16 +1570,30 @@ svg.ic {
 }
 .backup-box strong { color: var(--text-primary); }
 
-.haptic-ios-wrap {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0.001;
+/* v2.0.3: iOS 26.5+ direct-tap Taptic Engine overlay.
+   Scripted label.click() is silent on iOS 26.5+ (WebKit 285120), so an invisible native
+   <input type="checkbox" switch> is laid directly over each tappable control and the user's
+   physical tap lands on the switch itself -> real Taptic tick, click bubbles once to the control. */
+.haptic-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: inherit;
   overflow: hidden;
-  z-index: -1;
-  pointer-events: none;
+}
+.haptic-overlay input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  pointer-events: auto;
+  -webkit-appearance: switch;
+  appearance: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1666,14 +1689,16 @@ svg.ic {
 .day-pills {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  margin-top: 2px;
+  margin-top: 3px;
   overflow: hidden;
 }
+/* v2.0.3: Month view chips/cards matching IMG_0895 — NO ellipsis, NO icons */
+/* All-day event: pill with soft horizontal gradient + right-edge fade (single line) */
 .day-ev-pill {
   display: block;
   width: 100%;
@@ -1682,13 +1707,57 @@ svg.ic {
   box-sizing: border-box;
   font-size: 9.5px;
   font-weight: 700;
-  line-height: 1.25;
-  padding: 2px 3px;
-  border-radius: 5px;
+  line-height: 1.3;
+  padding: 2px 5px;
+  border-radius: 999px;
   color: #fff;
+  background: linear-gradient(90deg, var(--ev-a, #58a4ff), var(--ev-b, #0a6fe8));
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
+  text-align: left;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.16);
+  -webkit-mask-image: linear-gradient(to right, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 72%, transparent 100%);
+}
+/* Timed event: rounded mini-card (title up to 2 lines + compact time below) */
+.day-ev-pill.is-timed {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 6px;
+  padding: 3px 4px;
+  background: linear-gradient(180deg, var(--ev-card-a, rgba(0, 122, 255, 0.20)), var(--ev-card-b, rgba(0, 122, 255, 0.10)));
+  color: var(--ev-card-text, #0b4a94);
+  border: 0.5px solid var(--ev-card-line, rgba(0, 122, 255, 0.22));
+  -webkit-mask-image: none;
+  mask-image: none;
+  text-shadow: none;
+  white-space: normal;
+  overflow: hidden;
+}
+.day-ev-title {
+  display: block;
+  overflow: hidden;
+  /* wraps naturally up to 2 lines and clips cleanly — no "…" ellipsis (line-clamp draws one in WebKit) */
+  max-height: 2.36em;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.18;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+.day-ev-time {
+  margin-top: 1px;
+  font-size: 8.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
   text-align: left;
 }
 .day-ev-more {
@@ -1697,6 +1766,41 @@ svg.ic {
   color: var(--text-muted);
   text-align: left;
   padding-left: 2px;
+}
+/* Event category palettes (Light) */
+.ev-cat-default, .ev-cat-personal { --ev-a: #58a4ff; --ev-b: #0a6fe8; --ev-card-a: rgba(0, 122, 255, 0.20); --ev-card-b: rgba(0, 122, 255, 0.10); --ev-card-text: #0b4a94; --ev-card-line: rgba(0, 122, 255, 0.22); }
+.ev-cat-official { --ev-a: #ff7e97; --ev-b: #e2355a; --ev-card-a: rgba(255, 59, 92, 0.20); --ev-card-b: rgba(255, 59, 92, 0.09); --ev-card-text: #9c1734; --ev-card-line: rgba(255, 59, 92, 0.22); }
+.ev-cat-leisure { --ev-a: #46d5a7; --ev-b: #0d9a70; --ev-card-a: rgba(18, 184, 134, 0.21); --ev-card-b: rgba(18, 184, 134, 0.10); --ev-card-text: #07664b; --ev-card-line: rgba(18, 184, 134, 0.24); }
+.ev-cat-holiday { --ev-a: #ff7c9c; --ev-b: #d83a62; --ev-card-a: rgba(230, 73, 107, 0.20); --ev-card-b: rgba(230, 73, 107, 0.09); --ev-card-text: #8f1e3c; --ev-card-line: rgba(230, 73, 107, 0.22); }
+.ev-cat-local { --ev-a: #9583ff; --ev-b: #5a3ef0; --ev-card-a: rgba(111, 82, 255, 0.21); --ev-card-b: rgba(111, 82, 255, 0.10); --ev-card-text: #3a24a3; --ev-card-line: rgba(111, 82, 255, 0.24); }
+@media (prefers-color-scheme: dark) {
+  .ev-cat-default, .ev-cat-personal { --ev-a: #3a8ce8; --ev-b: #1e5cb8; --ev-card-a: rgba(10, 132, 255, 0.42); --ev-card-b: rgba(10, 132, 255, 0.22); --ev-card-text: #eaf3ff; --ev-card-line: rgba(110, 175, 255, 0.25); }
+  .ev-cat-official { --ev-a: #e0536f; --ev-b: #a82a48; --ev-card-a: rgba(255, 69, 100, 0.42); --ev-card-b: rgba(255, 69, 100, 0.22); --ev-card-text: #ffe9ee; --ev-card-line: rgba(255, 120, 145, 0.26); }
+  .ev-cat-leisure { --ev-a: #22a986; --ev-b: #0e7258; --ev-card-a: rgba(18, 184, 134, 0.40); --ev-card-b: rgba(18, 184, 134, 0.21); --ev-card-text: #e2fff5; --ev-card-line: rgba(90, 220, 180, 0.26); }
+  .ev-cat-holiday { --ev-a: #d94f78; --ev-b: #9c2748; --ev-card-a: rgba(230, 73, 107, 0.42); --ev-card-b: rgba(230, 73, 107, 0.22); --ev-card-text: #ffe6ee; --ev-card-line: rgba(255, 130, 160, 0.28); }
+  .ev-cat-local { --ev-a: #7c64e0; --ev-b: #4e34b8; --ev-card-a: rgba(124, 92, 255, 0.42); --ev-card-b: rgba(124, 92, 255, 0.22); --ev-card-text: #f0ebff; --ev-card-line: rgba(160, 140, 255, 0.28); }
+}
+/* Retro theme stays light: re-assert the light palette (wins over dark media query) + glossy bevel */
+html[data-theme="retro"] .ev-cat-default, html[data-theme="retro"] .ev-cat-personal { --ev-a: #58a4ff; --ev-b: #0a6fe8; --ev-card-a: rgba(0, 122, 255, 0.20); --ev-card-b: rgba(0, 122, 255, 0.10); --ev-card-text: #0b4a94; --ev-card-line: rgba(0, 122, 255, 0.30); }
+html[data-theme="retro"] .ev-cat-official { --ev-a: #ff7e97; --ev-b: #e2355a; --ev-card-a: rgba(255, 59, 92, 0.20); --ev-card-b: rgba(255, 59, 92, 0.09); --ev-card-text: #9c1734; --ev-card-line: rgba(255, 59, 92, 0.30); }
+html[data-theme="retro"] .ev-cat-leisure { --ev-a: #46d5a7; --ev-b: #0d9a70; --ev-card-a: rgba(18, 184, 134, 0.21); --ev-card-b: rgba(18, 184, 134, 0.10); --ev-card-text: #07664b; --ev-card-line: rgba(18, 184, 134, 0.32); }
+html[data-theme="retro"] .ev-cat-holiday { --ev-a: #ff7c9c; --ev-b: #d83a62; --ev-card-a: rgba(230, 73, 107, 0.20); --ev-card-b: rgba(230, 73, 107, 0.09); --ev-card-text: #8f1e3c; --ev-card-line: rgba(230, 73, 107, 0.30); }
+html[data-theme="retro"] .ev-cat-local { --ev-a: #9583ff; --ev-b: #5a3ef0; --ev-card-a: rgba(111, 82, 255, 0.21); --ev-card-b: rgba(111, 82, 255, 0.10); --ev-card-text: #3a24a3; --ev-card-line: rgba(111, 82, 255, 0.32); }
+html[data-theme="retro"] .day-ev-pill {
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 1px 1px rgba(0, 0, 0, 0.10);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+html[data-theme="retro"] .day-ev-pill.is-timed {
+  background: linear-gradient(180deg, #ffffff 0%, var(--ev-card-b) 100%);
+  border: 1px solid var(--ev-card-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  text-shadow: none;
+}
+/* 선택된(파란) 셀 위에서도 올데이 안으로 또렷하게 보이도록 흰 테두리 링을 준다 */
+html[data-theme="retro"] .day-cell.selected .day-ev-pill.is-allday {
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.75);
 }
 
 /* Week Timeline View (IMG_0891) */
@@ -1932,7 +2036,7 @@ svg.ic {
 
 /* ===== iOS 6 Skeuomorphic RETRO Theme (IMG_0894 / 0893 / 0892) ===== */
 html[data-theme="retro"] {
-  --font: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font: "SUIT Variable", "SUIT", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
   --bg-base: #c5ccd4;
   --text-primary: #1c2430;
   --text-secondary: #4a5568;
@@ -2078,6 +2182,138 @@ html[data-theme="retro"] .fab {
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 3px 8px rgba(0,0,0,0.32) !important;
 }
 
+/* v2.0.3: Retro theme D-day card — authentic 2011 iOS 6 skeuomorphic bevelled card (IMG_0900) */
+html[data-theme="retro"] .dday-card {
+  background: linear-gradient(180deg, #fafbfc 0%, #e4e8ee 100%) !important;
+  border: 1px solid #9ea8b4 !important;
+  border-radius: 8px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 3px rgba(0, 0, 0, 0.16) !important;
+  padding: 10px 12px 11px;
+}
+html[data-theme="retro"] .dday-badge {
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 52%, #1a64bc 100%) !important;
+  border: 1px solid #164f96;
+  border-radius: 5px !important;
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 1px rgba(0, 0, 0, 0.18);
+  padding: 2px 8px;
+}
+html[data-theme="retro"] .dday-cat {
+  color: #5a6878;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html[data-theme="retro"] .dday-title {
+  color: #1c2430;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+html[data-theme="retro"] .dday-date {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid #c3cad4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  color: #5a6878;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* v2.0.3: Account · Backup sheet cleanup (IMG_0899) */
+.backup-box .box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.conn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 9px 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #6b7280;
+  background: rgba(120, 128, 140, 0.13);
+}
+.conn-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9aa3af;
+}
+.conn-pill.on {
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.13);
+}
+.conn-pill.on .conn-dot {
+  background: #16a34a;
+  box-shadow: 0 0 5px rgba(22, 163, 74, 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  .conn-pill.on {
+    color: #4ade80;
+    background: rgba(22, 163, 74, 0.20);
+  }
+}
+.gdrive-last {
+  margin-top: 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.gdrive-status {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.gdrive-status:empty {
+  display: none;
+}
+.link-btn {
+  display: block;
+  margin: 8px auto 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 10px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.file-backup-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.file-backup-row .secondary-btn {
+  min-height: 40px;
+  font-size: 12.5px;
+  border-radius: 12px;
+}
+.backup-box .secondary-btn {
+  border-color: var(--glass-border-subtle);
+  background: var(--glass-bg-strong);
+}
+
+/* v2.0.3: SUIT typography — headings / titles / numbers tight tracking (wins over earlier same-specificity rules) */
+h1, h2, h3,
+.app-title, .cal-month-title, .sheet-title, .section-title, .dday-title, .event-title, .todo-title,
+.diary-entry-title, .note-title, .week-summary-title, .tl-card-title,
+.dday-badge, .day-num, .section-count, .version-pill, .dday-date, .event-meta, .todo-meta,
+.day-ev-time, .gdrive-last, .conn-pill, .sync-btn, .dock-btn, .primary-btn, .secondary-btn {
+  letter-spacing: -0.03em;
+}
+html[data-theme="retro"] body {
+  letter-spacing: -0.025em;
+}
+
 </style>
 </head>
 <body>
@@ -2088,7 +2324,7 @@ html[data-theme="retro"] .fab {
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill">v2.0.2</span>
+        <span class="version-pill" id="versionPill">v2.0.3</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -2231,7 +2467,7 @@ html[data-theme="retro"] .fab {
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.2</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.3</span>
       </div>
     </div>
   </section>
@@ -2451,42 +2687,29 @@ html[data-theme="retro"] .fab {
       <span id="backupSummaryText">일정 0건 · 할 일 0건 · 일기 0건 · 메모 0건</span>
     </div>
 
-    <div class="backup-box" style="margin-bottom:12px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-        <strong>계정 로그인 저장</strong>
-        <span id="authBadge" style="font-size:11px;font-weight:700;color:var(--text-muted);">미연결</span>
+    <div class="backup-box gdrive-card" style="margin-bottom:12px;">
+      <div class="box-head">
+        <strong>Google Drive 백업</strong>
+        <span id="authBadge" class="conn-pill off"><span class="conn-dot"></span><span id="authBadgeText">미연결</span></span>
       </div>
-      <div class="btn-stack" style="gap:8px;margin-top:8px;">
-        <button type="button" class="primary-btn" id="gdriveSaveBtn" style="display:flex;align-items:center;justify-content:center;gap:8px;">
-          <span>Google로 로그인 · Drive 저장</span>
-        </button>
+      <div class="btn-stack" style="gap:8px;margin-top:10px;">
+        <button type="button" class="primary-btn" id="gdriveSaveBtn">Google Drive에 저장</button>
         <button type="button" class="secondary-btn" id="gdriveLoadBtn">Google Drive에서 불러오기</button>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button type="button" class="secondary-btn" id="kakaoLoginBtn" style="background:rgba(254,229,0,0.22);color:var(--text-primary);font-size:12.5px;min-height:42px;">카카오 로그인</button>
-          <button type="button" class="secondary-btn" id="naverLoginBtn" style="background:rgba(3,199,90,0.16);color:var(--text-primary);font-size:12.5px;min-height:42px;">네이버 로그인</button>
-        </div>
       </div>
-      <div id="gdriveStatus" style="margin-top:8px;font-size:11.5px;color:var(--text-muted);line-height:1.45;"></div>
-      <details style="margin-top:10px;">
-        <summary style="font-size:12px;color:var(--text-secondary);cursor:pointer;font-weight:600;">Google Client ID 설정 <span style="font-weight:500;color:var(--text-muted);">· 기본 등록됨 (변경 시에만 입력)</span></summary>
-        <div class="field-group" style="margin:8px 0 0;">
-          <input type="text" class="field-input" id="googleClientIdInput" placeholder="xxx.apps.googleusercontent.com" style="font-size:12px;padding:10px 12px;">
-        </div>
-      </details>
+      <div id="gdriveLastBackup" class="gdrive-last" style="display:none;"></div>
+      <div id="gdriveStatus" class="gdrive-status"></div>
+      <button type="button" id="gdriveUnlinkBtn" class="link-btn" style="display:none;">연결 해제</button>
     </div>
 
-    <div class="btn-stack">
-      <button type="button" class="secondary-btn" id="exportBackupBtn">JSON 파일로 백업 (Drive · 파일 앱)</button>
-      <button type="button" class="secondary-btn" id="importBackupBtn">백업 파일 불러오기 (복원)</button>
+    <div class="backup-box" style="margin-bottom:0;">
+      <strong>파일 백업</strong>
+      <div class="file-backup-row">
+        <button type="button" class="secondary-btn" id="exportBackupBtn">JSON 저장</button>
+        <button type="button" class="secondary-btn" id="importBackupBtn">JSON 복원</button>
+      </div>
       <input type="file" id="importBackupFile" accept="application/json,.json" style="display:none;">
     </div>
   </div>
-</div>
-
-<!-- iOS 18+ Taptic Engine haptic switch helper -->
-<div class="haptic-ios-wrap" aria-hidden="true">
-  <input type="checkbox" id="hapticSwitch" switch>
-  <label for="hapticSwitch" id="hapticLabel"></label>
 </div>
 
 <div class="toast glass-strong" id="toast"></div>
@@ -2536,6 +2759,13 @@ html[data-theme="retro"] .fab {
     "여가": "var(--cat-leisure)",
     "대한민국 공휴일": "var(--cat-holiday)",
     "내 일정": "var(--cat-local)"
+  };
+  const EV_CAT_CLASS = {
+    "개인": "ev-cat-personal",
+    "공식": "ev-cat-official",
+    "여가": "ev-cat-leisure",
+    "대한민국 공휴일": "ev-cat-holiday",
+    "내 일정": "ev-cat-local"
   };
 
   const PRIO_META = [
@@ -2678,29 +2908,66 @@ html[data-theme="retro"] .fab {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  // Haptic feedback (Android vibrate + iOS 18+ Safari Taptic Engine switch trick)
+  // ===== v2.0.3: Haptic feedback =====
+  // Android / non-iOS: navigator.vibrate.
+  // iOS 26.5+: scripted label.click() on <input type="checkbox" switch> is silent (WebKit bug 285120),
+  // so ONLY a physical tap landing directly on a native switch fires the Taptic Engine.
+  // On iOS we lay an invisible native switch (label.haptic-overlay) over every tappable control;
+  // the tap toggles the switch (haptic) and the click bubbles to the control exactly once.
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const HAPTIC_OVERLAY_SELECTOR = [
+    ".dock-btn", ".day-cell", ".week-day-tile", ".cal-view-btn", ".today-pill", ".icon-btn",
+    ".fab", ".primary-btn", ".secondary-btn", ".danger-btn", ".sync-btn", ".theme-card",
+    ".dday-card", ".mood-btn", ".event-card", ".todo-body", ".check-ring", ".mini-del-btn",
+    ".note-card", ".diary-entry-card", ".tl-card", "button.settings-row", ".sec-add-btn",
+    ".seg-btn", ".cat-chip", ".tint-opt", ".toggle", ".prio-cycle-btn", ".add-circle-btn"
+  ].join(",");
+
   let lastHapticAt = 0;
   function triggerHaptic(pattern = 10) {
     const now = Date.now();
-    if (now - lastHapticAt < 35) return; // 35ms 디바운스: 중복 호출로 스위치가 두 번 토글되지 않게
+    if (now - lastHapticAt < 35) return; // 35ms 디바운스
     lastHapticAt = now;
     try {
       if (navigator.vibrate) navigator.vibrate(pattern);
     } catch (_) {}
-    try {
-      const lbl = document.getElementById("hapticLabel");
-      if (lbl) lbl.click();
-    } catch (_) {}
   }
 
-  // Global micro-haptic on interactive taps (click: iOS Safari는 실제 click/tap 활성화에서만 스위치 진동을 냄)
+  function attachHapticOverlay(el) {
+    if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+    if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT") return;
+    if (el.classList.contains("apple")) return; // non-interactive apple-sourced check ring
+    for (let i = 0; i < el.children.length; i++) {
+      if (el.children[i].classList && el.children[i].classList.contains("haptic-overlay")) return;
+    }
+    if (getComputedStyle(el).position === "static") el.style.position = "relative";
+    const lbl = document.createElement("label");
+    lbl.className = "haptic-overlay";
+    lbl.setAttribute("aria-hidden", "true");
+    const inp = document.createElement("input");
+    inp.type = "checkbox";
+    inp.setAttribute("switch", "");
+    inp.tabIndex = -1;
+    inp.setAttribute("aria-hidden", "true");
+    lbl.appendChild(inp);
+    el.appendChild(lbl);
+  }
+
+  function refreshHapticOverlays(force) {
+    if (!isIOS && !force) return; // non-iOS browsers never get the overlay
+    document.querySelectorAll(HAPTIC_OVERLAY_SELECTOR).forEach(attachHapticOverlay);
+  }
+
+  // Global micro-haptic on interactive taps (Android vibrate; iOS haptic comes from the direct-tap switch)
   document.addEventListener("click", (e) => {
     if (!e.target || !e.target.closest) return;
-    if (e.target.closest(".haptic-ios-wrap")) return; // 스위치 토글 자체가 새 click을 만들므로 무시
+    if (e.target.closest(".haptic-overlay")) return;
     const t = e.target.closest("button, a, .day-cell, .week-day-tile, .dday-card, .event-card, .todo-card, .note-card, .mood-btn, .dock-btn, summary, input[type=\"checkbox\"]");
     if (t) triggerHaptic(8);
   });
 
+  // Test hook (desktop verification of the iOS overlay path + Drive connection badge)
+  window.__scheduleHaptics = { isIOS, refresh: refreshHapticOverlays, selector: HAPTIC_OVERLAY_SELECTOR, setGdrive: setGdriveConnected, markBackup: markGdriveBackup };
   // Standalone Backup & Settings helpers (no Pickle/Apple copy)
   function getBackupPayload() {
     const items = {};
@@ -2742,8 +3009,55 @@ html[data-theme="retro"] .fab {
     const notes = readPrefix("note:").length;
     const sum = document.getElementById("backupSummaryText");
     if (sum) sum.textContent = `일정 ${evs}건 · 할 일 ${todos}건 · 일기 ${diaries}건 · 메모 ${notes}건`;
-    const cidInput = document.getElementById("googleClientIdInput");
-    if (cidInput) cidInput.value = localStorage.getItem("cfg:googleClientId") || DEFAULT_GOOGLE_CLIENT_ID;
+    updateGdriveUI();
+  }
+
+  // ===== v2.0.3: Google Drive connection state persistence (fixes stuck '미연결' badge) =====
+  function formatBackupStamp(d) {
+    try {
+      return d.toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+    } catch (_) {
+      return d.toLocaleString("ko-KR");
+    }
+  }
+
+  function updateGdriveUI() {
+    const connected = localStorage.getItem("cfg:gdriveConnected") === "1";
+    const last = localStorage.getItem("cfg:gdriveLastBackup") || "";
+    const badge = document.getElementById("authBadge");
+    const badgeText = document.getElementById("authBadgeText");
+    if (badge) {
+      badge.classList.toggle("on", connected);
+      badge.classList.toggle("off", !connected);
+    }
+    if (badgeText) badgeText.textContent = connected ? "연결됨" : "미연결";
+    const lastEl = document.getElementById("gdriveLastBackup");
+    if (lastEl) {
+      if (last) {
+        lastEl.textContent = `최근 백업: ${last}`;
+        lastEl.style.display = "block";
+      } else {
+        lastEl.textContent = "";
+        lastEl.style.display = "none";
+      }
+    }
+    const unl = document.getElementById("gdriveUnlinkBtn");
+    if (unl) unl.style.display = connected ? "block" : "none";
+  }
+
+  function setGdriveConnected(on) {
+    if (on) {
+      localStorage.setItem("cfg:gdriveConnected", "1");
+    } else {
+      localStorage.removeItem("cfg:gdriveConnected");
+      localStorage.removeItem("cfg:gdriveLastBackup");
+    }
+    updateGdriveUI();
+  }
+
+  function markGdriveBackup(date) {
+    localStorage.setItem("cfg:gdriveLastBackup", formatBackupStamp(date || new Date()));
+    setGdriveConnected(true);
   }
 
   async function syncApple() {
@@ -2853,8 +3167,14 @@ html[data-theme="retro"] .fab {
     grid.innerHTML = cells.map((c) => {
       const evs = eventsOnDate(all, c.key);
       const dots = evs.slice(0, 2).map((e) => {
-        const col = CAT_COLORS[e.calendar] || "var(--accent)";
-        return `<span class="day-ev-pill" style="background:${col}">${esc(e.title)}</span>`;
+        const catCls = EV_CAT_CLASS[e.calendar] || "ev-cat-default";
+        if (e.all_day) {
+          // All-day: gradient pill, single line, right-edge fade (no "...", no icon)
+          return `<span class="day-ev-pill is-allday ${catCls}">${esc(e.title)}</span>`;
+        }
+        // Timed: rounded mini-card, title up to 2 lines + start time below
+        const timeTxt = e.startTime || "";
+        return `<span class="day-ev-pill is-timed ${catCls}"><span class="day-ev-title">${esc(e.title)}</span>${timeTxt ? `<span class="day-ev-time">${esc(timeTxt)}</span>` : ""}</span>`;
       }).join("") + (evs.length > 2 ? `<span class="day-ev-more">+${evs.length - 2}</span>` : "");
       const cls = [
         "day-cell",
@@ -2891,6 +3211,7 @@ html[data-theme="retro"] .fab {
 
     if (!dayEvs.length) {
       list.innerHTML = `<div class="empty-state glass">이날 등록된 일정이 없어요.<br>오른쪽 아래 + 버튼으로 가볍게 추가해 보세요.</div>`;
+      refreshHapticOverlays();
       return;
     }
 
@@ -2927,6 +3248,7 @@ html[data-theme="retro"] .fab {
         if (ev) openEventSheet(ev);
       });
     });
+    refreshHapticOverlays();
   }
 
   function shiftMonth(delta) {
@@ -3021,6 +3343,7 @@ html[data-theme="retro"] .fab {
     promptLink.textContent = isApple ? "애플 캘린더 일정 수정 요청" : "애플 캘린더에도 추가 요청";
 
     document.getElementById("eventSheet").classList.add("open");
+    refreshHapticOverlays();
   }
 
   document.getElementById("evSaveBtn").addEventListener("click", () => {
@@ -3155,6 +3478,7 @@ html[data-theme="retro"] .fab {
     renderSubtasksInSheet();
     document.getElementById("todoSheet").classList.add("open");
     triggerHaptic(8);
+    refreshHapticOverlays();
   }
 
   document.getElementById("tdFlagSwitch").addEventListener("click", (e) => {
@@ -3327,6 +3651,7 @@ html[data-theme="retro"] .fab {
         showToast("할 일을 삭제했어요");
       });
     });
+    refreshHapticOverlays();
   }
 
   function addQuickTodo() {
@@ -3392,6 +3717,7 @@ html[data-theme="retro"] .fab {
         renderMoodButtons();
       });
     });
+    refreshHapticOverlays();
   }
 
   function loadDiaryDate(dateKey) {
@@ -3452,6 +3778,7 @@ html[data-theme="retro"] .fab {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
+    refreshHapticOverlays();
   }
 
   document.getElementById("diaryDateInput").addEventListener("change", (e) => {
@@ -3493,6 +3820,7 @@ html[data-theme="retro"] .fab {
         renderNoteTints();
       });
     });
+    refreshHapticOverlays();
   }
 
   function renderNotes() {
@@ -3538,6 +3866,7 @@ html[data-theme="retro"] .fab {
         }
       });
     });
+    refreshHapticOverlays();
   }
 
   document.getElementById("noteSearchInput").addEventListener("input", renderNotes);
@@ -3561,6 +3890,7 @@ html[data-theme="retro"] .fab {
     document.getElementById("ntDeleteBtn").style.display = id ? "block" : "none";
     renderNoteTints();
     document.getElementById("noteSheet").classList.add("open");
+    refreshHapticOverlays();
   }
 
   document.getElementById("ntSaveBtn").addEventListener("click", () => {
@@ -3597,17 +3927,6 @@ html[data-theme="retro"] .fab {
     else if (activeTab === "notes") openNoteSheet(null, null);
   });
 
-  // Kakao / Naver honest static-web notice
-  const kakaoBtn = document.getElementById("kakaoLoginBtn");
-  const naverBtn = document.getElementById("naverLoginBtn");
-  if (kakaoBtn) kakaoBtn.addEventListener("click", () => {
-    gStatus("카카오는 보안상 서버(비밀키)가 필요해 정적 GitHub Pages에서는 직접 연동이 안 돼요. Google 로그인 또는 파일 백업을 이용해 주세요!");
-    triggerHaptic(8);
-  });
-  if (naverBtn) naverBtn.addEventListener("click", () => {
-    gStatus("네이버도 보안상 서버(비밀키)가 필요해 정적 GitHub Pages에서는 직접 연동이 안 돼요. Google 로그인 또는 파일 백업을 이용해 주세요!");
-    triggerHaptic(8);
-  });
   const inlineAddEv = document.getElementById("inlineAddEventBtn");
   if (inlineAddEv) inlineAddEv.addEventListener("click", () => openEventSheet(null));
 
@@ -3629,6 +3948,7 @@ html[data-theme="retro"] .fab {
   document.getElementById("openSyncBtn").addEventListener("click", () => {
     updateSyncUI();
     document.getElementById("syncSheet").classList.add("open");
+    refreshHapticOverlays();
   });
 
   // 1-tap JSON backup export (Safari Share Sheet -> Google Drive / Files)
@@ -3681,15 +4001,11 @@ html[data-theme="retro"] .fab {
   }
 
   async function ensureGdriveToken() {
-    const cid = document.getElementById("googleClientIdInput").value.trim()
-      || localStorage.getItem("cfg:googleClientId")
-      || DEFAULT_GOOGLE_CLIENT_ID;
+    // 기본 Client ID는 코드에 내장(비공개 설정 입력 불필요). 사용자가 따로 저장한 값이 있으면 그것을 우선한다.
+    const cid = localStorage.getItem("cfg:googleClientId") || DEFAULT_GOOGLE_CLIENT_ID;
     if (!cid) {
-      throw new Error("먼저 Google OAuth Client ID를 입력해 주세요 (또는 위 백업 파일 저장을 바로 쓰실 수 있어요).");
+      throw new Error("Google OAuth Client ID가 설정되지 않았어요.");
     }
-    // 기본값과 같으면 localStorage에 따로 저장하지 않는다(향후 기본값이 갱신돼도 계속 적용되도록).
-    if (cid === DEFAULT_GOOGLE_CLIENT_ID) localStorage.removeItem("cfg:googleClientId");
-    else localStorage.setItem("cfg:googleClientId", cid);
     await loadGsiScript();
     return new Promise((resolve, reject) => {
       const client = google.accounts.oauth2.initTokenClient({
@@ -3698,6 +4014,7 @@ html[data-theme="retro"] .fab {
         callback: (resp) => {
           if (resp.error) return reject(new Error(resp.error));
           gdriveToken = resp.access_token;
+          setGdriveConnected(true); // 토큰 획득 = Google Drive 연결됨 (배지 즉시 갱신 + 저장)
           resolve(resp.access_token);
         }
       });
@@ -3745,12 +4062,25 @@ html[data-theme="retro"] .fab {
         });
       }
       if (!res.ok) throw new Error(`업로드 실패 (${res.status})`);
-      gStatus("Google Drive 백업 완료! " + new Date().toLocaleTimeString("ko-KR"));
+      const doneAt = new Date();
+      markGdriveBackup(doneAt);
+      gStatus("Google Drive 백업 완료! " + doneAt.toLocaleTimeString("ko-KR"));
       triggerHaptic(18);
       showToast("Google Drive에 백업했어요!");
     } catch (err) {
       gStatus(err.message || "Google Drive 백업에 실패했어요");
     }
+  });
+
+  const gdriveUnlinkBtn = document.getElementById("gdriveUnlinkBtn");
+  if (gdriveUnlinkBtn) gdriveUnlinkBtn.addEventListener("click", () => {
+    try {
+      if (gdriveToken && window.google?.accounts?.oauth2?.revoke) google.accounts.oauth2.revoke(gdriveToken, () => {});
+    } catch (_) {}
+    gdriveToken = null;
+    setGdriveConnected(false);
+    gStatus("연결을 해제했어요");
+    triggerHaptic(8);
   });
 
   document.getElementById("gdriveLoadBtn").addEventListener("click", async () => {
@@ -3787,6 +4117,7 @@ html[data-theme="retro"] .fab {
     if (t && TAB_ORDER.includes(t)) savedTab = t;
   } catch (_) {}
   switchTab(savedTab);
+  refreshHapticOverlays();
 
 
   // ===== v2.0.0 Theme (Liquid Glass / Retro) + Week Timeline (IMG_0891) =====
@@ -3866,6 +4197,7 @@ html[data-theme="retro"] .fab {
     const tl = document.getElementById("weekTimeline");
     if (!dayEvs.length) {
       tl.innerHTML = `<div class="empty-state glass" style="margin-top:6px;">이날 일정이 비어 있어요.<br>오른쪽 아래 + 버튼으로 추가해 보세요.</div>`;
+      refreshHapticOverlays();
       return;
     }
 
@@ -3895,6 +4227,7 @@ html[data-theme="retro"] .fab {
         if (ev) openEventSheet(ev);
       });
     });
+    refreshHapticOverlays();
   }
 
   document.querySelectorAll("#calViewSeg .cal-view-btn").forEach((btn) => {
