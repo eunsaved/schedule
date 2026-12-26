@@ -844,6 +844,10 @@ body {
 
 .field-input, .field-textarea, .field-select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: block;
   border: 1px solid var(--glass-border-subtle);
   background: var(--input-bg);
   color: var(--text-primary);
@@ -853,6 +857,20 @@ body {
   border-radius: 15px;
   outline: none;
   transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+input[type="date"].field-input,
+input[type="time"].field-input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 46px;
+  padding: 0 10px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  line-height: 46px;
 }
 
 .field-input:focus, .field-textarea:focus, .field-select:focus {
@@ -868,6 +886,8 @@ body {
 
 .field-group {
   margin-bottom: 11px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .field-label {
@@ -1212,6 +1232,7 @@ body {
   display: none;
   align-items: flex-end;
   justify-content: center;
+  overflow: hidden;
   padding: 16px 12px calc(env(safe-area-inset-bottom) + 12px);
 }
 
@@ -1228,7 +1249,11 @@ body {
   width: 100%;
   max-width: 480px;
   max-height: 86dvh;
+  box-sizing: border-box;
+  overflow-x: hidden;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   border-radius: 30px;
   padding: 18px 18px 20px;
   animation: sheetUp 0.32s var(--spring);
@@ -1265,8 +1290,17 @@ body {
 
 .row-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.row-2 > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .switch-row {
@@ -1389,7 +1423,7 @@ svg.ic {
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill">v1.0.1</span>
+        <span class="version-pill">v1.0.2</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -1636,6 +1670,9 @@ svg.ic {
     </div>
 
     <div class="changelog">
+      <strong>v1.0.2</strong> (2026-12-26)<br>
+      • 일정 추가 시트가 좌우로 밀리며 잘리던 가로 스크롤 버그 수정<br>
+      • iOS에서 시작·종료 날짜/시간 블록이 서로 겹치던 현상 수정 (`minmax(0, 1fr)` 및 네이티브 높이/여백 정규화)<br><br>
       <strong>v1.0.1</strong> (2026-12-26)<br>
       • D-Day 카드 뒤 네모난 그림자 잘림 현상 수정 (여백 및 그림자 범위 조정)<br>
       • + 버튼 위치·우선순위 조정 및 인라인 `+ 일정 추가` 버튼 추가<br>
