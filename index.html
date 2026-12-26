@@ -1352,15 +1352,32 @@ input[type="time"].field-input {
   overscroll-behavior: contain;
   border-radius: 30px;
   padding: 18px 18px 20px;
-  animation: sheetUp 0.28s var(--spring);
+  animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
   transform: translate3d(0, 0, 0);
 }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes sheetUp {
-  from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.975); }
+  from { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.96); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes sheetDown {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.965); }
+}
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes modalOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.96); }
+}
+@keyframes numTick {
+  0% { opacity: 0; transform: translate3d(0, 42%, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .sheet-handle {
@@ -1474,27 +1491,76 @@ input[type="time"].field-input {
   margin-top: 12px;
 }
 
-.toast {
+/* ===== v2.0.7: Sonner-style stacked toasts (up to 3 deep, spring enter/exit, tap to dismiss) ===== */
+.toast-stack {
   position: fixed;
   top: calc(env(safe-area-inset-top) + 14px);
-  left: 50%;
-  transform: translateX(-50%) translateY(-20px);
-  z-index: 90;
-  padding: 10px 16px;
+  left: 0;
+  right: 0;
+  z-index: 95;
+  display: grid;
+  justify-items: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.toast {
+  grid-area: 1 / 1;
+  position: relative;
+  max-width: calc(100vw - 32px);
+  padding: 11px 18px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
   color: var(--text-primary);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.3s var(--spring);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0;
+  transform: translate3d(0, -18px, 0) scale(0.94);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+  will-change: transform, opacity;
+  z-index: 10;
 }
-
 .toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  opacity: calc(1 - var(--i, 0) * 0.14);
+  transform: translate3d(0, calc(var(--i, 0) * 10px), 0) scale(calc(1 - var(--i, 0) * 0.055));
+  z-index: calc(10 - var(--i, 0));
 }
+.toast.leaving {
+  opacity: 0 !important;
+  transform: translate3d(0, -14px, 0) scale(0.9) !important;
+  transition: transform 0.22s ease, opacity 0.2s ease;
+  pointer-events: none;
+}
+/* Retro (iOS 6) dark glossy HUD pill — the theme-specific override lives in the v2.0.7 block at the end
+   of this stylesheet so it wins over the later `html[data-theme="retro"] .glass-strong` rule. */
+
+/* v2.0.7: sheet exit + confirm modal pop (Radix-style scale 0.96→1) */
+.sheet-backdrop.open.closing {
+  animation: fadeOut 0.18s ease forwards;
+  pointer-events: none;
+}
+.sheet-backdrop.open.closing .sheet {
+  animation: sheetDown 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.sheet-backdrop.open.closing .confirm-card {
+  animation: modalOut 0.16s ease forwards;
+}
+/* Vaul-style drag zones: the header / grabber area of each sheet drives drag-to-dismiss */
+.sheet-drag-zone, .sheet-handle, .sheet-head, .sheet-navbar {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+.sheet.dragging {
+  animation: none !important;
+  transition: none !important;
+  cursor: grabbing;
+}
+.sheet.dragging * { cursor: grabbing; }
 
 .changelog {
   margin-top: 14px;
@@ -1524,12 +1590,12 @@ svg.ic {
 }
 
 @keyframes calSlideFromRight {
-  0% { opacity: 0; transform: translate3d(24px, 0, 0) scale(0.99); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  0% { opacity: 0; transform: translate3d(14px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes calSlideFromLeft {
-  0% { opacity: 0; transform: translate3d(-24px, 0, 0) scale(0.99); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  0% { opacity: 0; transform: translate3d(-14px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes monthOdometer {
   0% { opacity: 0; transform: translate3d(0, 7px, 0); }
@@ -1546,8 +1612,8 @@ svg.ic {
 }
 
 .cal-grid { will-change: transform, opacity; }
-.cal-grid.slide-next { animation: calSlideFromRight 0.28s var(--spring-soft); }
-.cal-grid.slide-prev { animation: calSlideFromLeft 0.28s var(--spring-soft); }
+.cal-grid.slide-next { animation: calSlideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+.cal-grid.slide-prev { animation: calSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 .cal-month-title.pop { animation: monthOdometer 0.22s var(--spring-soft); will-change: transform, opacity; }
 
 .event-card, .todo-card, .note-card, .diary-entry {
@@ -2343,8 +2409,8 @@ html[data-theme="retro"] body {
 .cal-view-btn { padding: 4px 7px; }
 
 /* Week / 2-week slide animation matching month view */
-.week-strip.slide-next, .timeline-list.slide-next { animation: calSlideFromRight 0.28s var(--spring-soft); }
-.week-strip.slide-prev, .timeline-list.slide-prev { animation: calSlideFromLeft 0.28s var(--spring-soft); }
+.week-strip.slide-next, .timeline-list.slide-next { animation: calSlideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+.week-strip.slide-prev, .timeline-list.slide-prev { animation: calSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* v2.0.4: Month (월) view — strictly fixed 62px cells; every chip is ONE line with right-edge fade */
 #monthViewWrap .day-cell {
@@ -2525,7 +2591,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
   border-radius: 22px;
   padding: 22px 18px 18px;
   text-align: center;
-  animation: sheetUp 0.24s var(--spring);
+  animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .confirm-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); word-break: keep-all; }
 .confirm-sub { margin: 0 0 18px; font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); word-break: keep-all; }
@@ -3917,6 +3983,84 @@ html[data-theme="retro"] .sheet .sheet-head .trash-empty-btn {
 html[data-theme="retro"] .sheet-handle { display: none; }
 html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
 
+/* =====================================================================
+   v2.0.7 — UI craft pass (Sonner / Vaul / number-flow / Embla / Radix / dnd-kit feel)
+   All vanilla CSS on top of the existing Retro & Liquid Glass identities.
+   ===================================================================== */
+
+/* Vaul-style depth: Liquid Glass app softly recedes while any sheet / modal is open. Retro stays crisp. */
+html:not([data-theme="retro"]) .app-shell {
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 50% 22%;
+}
+html:not([data-theme="retro"]).sheet-open .app-shell {
+  transform: scale(0.975);
+  border-radius: 14px;
+}
+html[data-theme="retro"] .app-shell { transform: none; }
+.sheet-head button, .sheet-navbar button, .sheet-head a, .sheet-navbar a { cursor: pointer; }
+
+/* number-flow style: tabular numbers everywhere a count / date / D-Day is shown + roll/fade tick */
+.dday-badge, .day-num, .section-count, .version-pill, .dday-date, #trashCountBadge,
+.trash-remain, .cal-month-title, .info-row span, .todo-meta, .event-meta, .week-summary-sub,
+#gdriveLastBackup, .gdrive-status { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.num-tick {
+  display: inline-block;
+  animation: numTick 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+/* Radix / Floating UI-style crisp focus ring on search bars and inputs (theme-aware) */
+:root { --focus-ring: rgba(47, 124, 246, 0.55); }
+html[data-theme="retro"] { --focus-ring: rgba(38, 120, 217, 0.65); }
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 1px;
+}
+.quick-bar:focus-within, .search-bar:focus-within {
+  border-color: var(--focus-ring) !important;
+  box-shadow: 0 0 0 2px var(--focus-ring), var(--glass-shadow) !important;
+}
+
+/* dnd-kit / cmdk feel: refined press feedback on the remaining interactive rows (scroll-safe) */
+.todo-body, button.settings-row, .seg-btn, .week-day-tile, .tint-opt, .prio-cycle-btn,
+.diary-more-btn, .cal-view-btn, .theme-card, .link-btn {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, color 0.16s ease;
+}
+.todo-body:active, button.settings-row:active, .seg-btn:active, .week-day-tile:active, .tint-opt:active,
+.prio-cycle-btn:active, .diary-more-btn:active, .cal-view-btn:active, .theme-card:active, .link-btn:active {
+  transform: scale(0.97);
+}
+html.is-scrolling .todo-body, html.is-scrolling .week-day-tile, html.is-scrolling .seg-btn { transform: none !important; }
+
+/* Retro (iOS 6) dark glossy HUD pill for toasts (declared here so it beats the retro .glass-strong card rule) */
+html[data-theme="retro"] .toast {
+  background: linear-gradient(180deg, rgba(58, 70, 86, 0.97) 0%, rgba(30, 39, 52, 0.97) 50%, rgba(17, 24, 34, 0.98) 51%, rgba(24, 32, 44, 0.98) 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #0b1118 !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 3px 9px rgba(0, 0, 0, 0.48) !important;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  font-weight: 700;
+}
+
+/* prefers-reduced-motion: disable all non-essential motion added in v2.0.7 (and the sheet depth) */
+@media (prefers-reduced-motion: reduce) {
+  .toast, .toast.leaving, .num-tick, .sheet, .confirm-card,
+  .sheet-backdrop.open, .sheet-backdrop.open.closing,
+  .sheet-backdrop.open.closing .sheet, .sheet-backdrop.open.closing .confirm-card,
+  .cal-grid.slide-next, .cal-grid.slide-prev, .cal-month-title.pop,
+  .week-strip.slide-next, .week-strip.slide-prev, .timeline-list.slide-next, .timeline-list.slide-prev {
+    animation: none !important;
+    transition: none !important;
+  }
+  html:not([data-theme="retro"]) .app-shell { transition: none !important; }
+  html:not([data-theme="retro"]).sheet-open .app-shell { transform: none !important; border-radius: 0 !important; }
+  .todo-body:active, button.settings-row:active, .seg-btn:active, .week-day-tile:active, .tint-opt:active,
+  .prio-cycle-btn:active, .diary-more-btn:active, .cal-view-btn:active, .theme-card:active, .link-btn:active { transform: none; }
+}
 </style>
 </head>
 <body>
@@ -4429,7 +4573,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
   </div>
 </div>
 
-<div class="toast glass-strong" id="toast"></div>
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
 <script>
 (() => {
@@ -4545,12 +4689,55 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     return items;
   }
 
+  // ===== v2.0.7: Sonner-style stacked toasts — up to 3 deep, spring enter/exit, tap to dismiss =====
+  const TOAST_MAX = 3;
+  const TOAST_MS = 2400;
+  const toastItems = [];
+  let toastSeq = 0;
+
+  // number-flow style: vertical roll/fade tick when a count / badge changes
+  function tickNumber(el) {
+    if (!el) return;
+    el.classList.remove("num-tick");
+    void el.offsetWidth;
+    el.classList.add("num-tick");
+  }
+
+  function relayoutToasts() {
+    const n = toastItems.length;
+    toastItems.forEach((t, idx) => {
+      t.el.style.setProperty("--i", String(n - 1 - idx)); // newest is frontmost (depth 0)
+    });
+  }
+
+  function dismissToast(item) {
+    if (!item || item.leaving) return;
+    item.leaving = true;
+    clearTimeout(item.timer);
+    const idx = toastItems.indexOf(item);
+    if (idx !== -1) toastItems.splice(idx, 1);
+    item.el.classList.remove("show");
+    item.el.classList.add("leaving");
+    relayoutToasts();
+    setTimeout(() => { if (item.el && item.el.parentNode) item.el.parentNode.removeChild(item.el); }, 240);
+  }
+
   function showToast(msg) {
-    const el = document.getElementById("toast");
-    el.textContent = msg;
+    const stack = document.getElementById("toastStack");
+    if (!stack) return;
+    while (toastItems.length >= TOAST_MAX) dismissToast(toastItems[0]); // max 3 visible
+    const el = document.createElement("div");
+    el.className = "toast glass-strong";
+    el.setAttribute("role", "status");
+    el.textContent = String(msg ?? "");
+    const item = { id: ++toastSeq, el, timer: null, leaving: false };
+    el.addEventListener("click", () => dismissToast(item), { passive: true });
+    stack.appendChild(el);
+    toastItems.push(item);
+    relayoutToasts();
+    void el.offsetWidth;
     el.classList.add("show");
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    item.timer = setTimeout(() => dismissToast(item), TOAST_MS);
   }
 
   // ===== v2.0.4: Trash (휴지통) — 30-day retention & auto-purge =====
@@ -4598,7 +4785,8 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
   function updateTrashBadge() {
     const el = document.getElementById("trashCountBadge");
     if (!el) return;
-    el.textContent = `${readPrefix("trash:").length}건`;
+    const next = `${readPrefix("trash:").length}건`;
+    if (el.textContent !== next) { el.textContent = next; tickNumber(el); }
   }
 
   function trashRemainDays(item) {
@@ -4722,7 +4910,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
   }
 
   function closeConfirmDelete() {
-    document.getElementById("confirmDeleteModal").classList.remove("open");
+    hideBackdrop(document.getElementById("confirmDeleteModal"));
     confirmAction = null;
   }
 
@@ -4733,7 +4921,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     if (fn) fn();
   });
   document.getElementById("confirmDeleteModal").addEventListener("click", (e) => {
-    if (e.target === e.currentTarget) confirmAction = null;
+    if (e.target === e.currentTarget) closeConfirmDelete();
   });
 
   // App state
@@ -5228,7 +5416,7 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
       return `
         <div class="dday-card glass" data-jump="${esc(ev.startKey)}">
           <div class="dday-top">
-            <span class="dday-badge" style="background:${col}">${badge}</span>
+            <span class="dday-badge num-tick" style="background:${col}">${badge}</span>
             <span class="dday-cat">${esc(ev.calendar || "내 일정")}</span>
           </div>
           <div class="dday-title">${esc(ev.title)}</div>
@@ -5367,7 +5555,9 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
     const dayEvs = eventsOnDate(all, selectedDateKey);
     document.getElementById("selectedDayTitle").textContent =
       selectedDateKey === todayKey ? "오늘의 일정" : `${formatKoreanDate(selectedDateKey)} 일정`;
-    document.getElementById("selectedDayCount").textContent = `${dayEvs.length}건`;
+    const selCountEl = document.getElementById("selectedDayCount");
+    const selCountText = `${dayEvs.length}건`;
+    if (selCountEl.textContent !== selCountText) { selCountEl.textContent = selCountText; tickNumber(selCountEl); }
 
     if (!dayEvs.length) {
       list.innerHTML = `<div class="empty-state glass">이날 등록된 일정이 없어요.<br>오른쪽 아래 + 버튼으로 가볍게 추가해 보세요.</div>`;
@@ -6060,7 +6250,9 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
       .map(({ key, data }) => ({ date: key.slice(6), ...data }))
       .sort((a, b) => b.date.localeCompare(a.date));
 
-    document.getElementById("diaryCount").textContent = `${entries.length}편`;
+    const diaryCountEl = document.getElementById("diaryCount");
+    const diaryCountText = `${entries.length}편`;
+    if (diaryCountEl.textContent !== diaryCountText) { diaryCountEl.textContent = diaryCountText; tickNumber(diaryCountEl); }
     const hist = document.getElementById("diaryHistoryList");
     if (!entries.length) {
       hist.innerHTML = `<div class="empty-state glass">아직 저장된 일기가 없어요.<br>오늘 하루를 첫 번째 기록으로 남겨 보세요.</div>`;
@@ -6281,20 +6473,152 @@ html[data-theme="retro"] .diary-menu-item { border-radius: 7px; }
   const inlineAddEv = document.getElementById("inlineAddEventBtn");
   if (inlineAddEv) inlineAddEv.addEventListener("click", () => openEventSheet(null));
 
-  // Sheet helpers
+  // Sheet helpers — v2.0.7: Radix-style enter/exit + Vaul-style drag-to-dismiss + Escape + app depth
+  function hideBackdrop(bd) {
+    if (!bd || !bd.classList.contains("open") || bd.classList.contains("closing")) return;
+    bd.classList.add("closing");
+    bd._hideToken = (bd._hideToken || 0) + 1;
+    const token = bd._hideToken;
+    clearTimeout(bd._closeTimer);
+    bd._closeTimer = setTimeout(() => {
+      if (bd._hideToken !== token) return;
+      bd.classList.remove("closing", "open");
+      bd.style.opacity = "";
+      bd.style.transition = "";
+    }, 190);
+  }
+
   function closeSheet(id) {
-    document.getElementById(id).classList.remove("open");
+    hideBackdrop(document.getElementById(id));
   }
 
   document.querySelectorAll("[data-close]").forEach((btn) => {
     btn.addEventListener("click", () => closeSheet(btn.dataset.close));
   });
 
-  document.querySelectorAll(".sheet-backdrop").forEach((bd) => {
+  const sheetBackdrops = Array.from(document.querySelectorAll(".sheet-backdrop"));
+  sheetBackdrops.forEach((bd) => {
     bd.addEventListener("click", (e) => {
-      if (e.target === bd) bd.classList.remove("open");
+      if (e.target === bd) hideBackdrop(bd);
     });
   });
+
+  // Vaul-style iOS depth: html.sheet-open is true while any sheet/modal is open (Liquid Glass only in CSS).
+  function syncSheetOpenClass() {
+    document.documentElement.classList.toggle("sheet-open", !!document.querySelector(".sheet-backdrop.open"));
+  }
+  try {
+    const sheetOpenObserver = new MutationObserver(syncSheetOpenClass);
+    sheetBackdrops.forEach((bd) => sheetOpenObserver.observe(bd, { attributes: true, attributeFilter: ["class"] }));
+  } catch (_) {}
+  syncSheetOpenClass();
+
+  // Drag-to-dismiss from the grabber / header / navbar: rubber-band resistance, backdrop fades with the pull,
+  // closes past ~90px or a fast downward flick, otherwise springs back.
+  (function bindSheetDrag() {
+    const drag = { bd: null, sheet: null, pointerId: null, startY: 0, dy: 0, t0: 0, active: false, crossed: false };
+
+    function zoneOf(target) {
+      if (!target || !target.closest) return null;
+      if (target.closest("button, a, input, textarea, select, label")) return null; // taps on controls stay taps
+      return target.closest(".sheet-handle, .sheet-head, .sheet-navbar");
+    }
+
+    function damped(dy) {
+      if (dy <= 0) return dy * 0.12; // tiny upward rubber band
+      return dy * (0.86 - Math.min(dy, 320) / 320 * 0.30); // resistance grows with the pull
+    }
+
+    function onDown(e) {
+      if (!e.isPrimary) return;
+      const zone = zoneOf(e.target);
+      if (!zone) return;
+      const sheet = zone.closest(".sheet");
+      const bd = zone.closest(".sheet-backdrop");
+      if (!sheet || !bd || !bd.classList.contains("open") || bd.classList.contains("closing")) return;
+      drag.bd = bd; drag.sheet = sheet; drag.pointerId = e.pointerId;
+      drag.startY = e.clientY; drag.dy = 0; drag.t0 = performance.now();
+      drag.active = true; drag.crossed = false;
+      try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    function onMove(e) {
+      if (!drag.active || e.pointerId !== drag.pointerId) return;
+      const dy = e.clientY - drag.startY;
+      drag.dy = dy;
+      if (!drag.sheet.classList.contains("dragging")) {
+        if (dy < 4) return; // wait for a real downward pull
+        drag.sheet.classList.add("dragging");
+        drag.bd.classList.add("drag-pulling");
+      }
+      const visual = Math.max(-16, damped(dy));
+      drag.sheet.style.transform = `translate3d(0, ${visual}px, 0)`;
+      drag.bd.style.opacity = String(Math.max(0.35, 1 - Math.max(0, visual) / 340));
+      if (!drag.crossed && dy >= 90) { drag.crossed = true; triggerHaptic(8); }
+      if (e.cancelable) e.preventDefault();
+    }
+
+    function finishDrag(e) {
+      if (!drag.active || (e && e.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+      drag.active = false;
+      const sheet = drag.sheet, bd = drag.bd;
+      if (!sheet || !bd || !sheet.classList.contains("dragging")) return;
+      const dy = drag.dy;
+      const velocity = dy / Math.max(1, performance.now() - drag.t0); // px/ms
+      const dismiss = dy >= 90 || (dy > 24 && velocity > 0.55);
+      bd.classList.remove("drag-pulling");
+      if (dismiss) {
+        sheet.style.transition = "transform 0.2s cubic-bezier(0.4, 0, 1, 1)";
+        sheet.style.transform = `translate3d(0, ${Math.max(dy, 120) + sheet.offsetHeight}px, 0)`;
+        bd.style.transition = "opacity 0.2s ease";
+        bd.style.opacity = "0";
+        triggerHaptic(12);
+        setTimeout(() => {
+          sheet.classList.remove("dragging");
+          sheet.style.transition = "";
+          sheet.style.transform = "";
+          bd.style.transition = "";
+          bd.style.opacity = "";
+          bd.classList.remove("open");
+        }, 205);
+      } else {
+        sheet.style.transition = "transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)";
+        bd.style.transition = "opacity 0.24s ease";
+        sheet.style.transform = "";
+        bd.style.opacity = "";
+        setTimeout(() => {
+          sheet.classList.remove("dragging");
+          sheet.style.transition = "";
+          bd.style.transition = "";
+        }, 340);
+      }
+    }
+
+    document.querySelectorAll(".sheet").forEach((sheet) => {
+      sheet.addEventListener("pointerdown", onDown);
+      sheet.addEventListener("pointermove", onMove);
+      sheet.addEventListener("pointerup", finishDrag);
+      sheet.addEventListener("pointercancel", finishDrag);
+    });
+  })();
+
+  // Escape closes the topmost open modal / sheet (confirm dialog first, then the last opened sheet).
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" && e.key !== "Esc") return;
+    const confirm = document.getElementById("confirmDeleteModal");
+    if (confirm && confirm.classList.contains("open")) { closeConfirmDelete(); e.preventDefault(); return; }
+    const openBds = Array.from(document.querySelectorAll(".sheet-backdrop.open"));
+    if (!openBds.length) return;
+    hideBackdrop(openBds[openBds.length - 1]);
+    e.preventDefault();
+  });
+
+  // Test hook for the v2.0.7 motion / polish pass
+  window.__schedulePolish = {
+    showToast, tickNumber, hideBackdrop, closeSheet, syncSheetOpenClass,
+    isSheetOpen: () => document.documentElement.classList.contains("sheet-open"),
+    toastCount: () => toastItems.length
+  };
 
   document.getElementById("openSyncBtn").addEventListener("click", () => {
     updateSyncUI();
