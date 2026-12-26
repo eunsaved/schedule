@@ -1855,7 +1855,8 @@ html[data-theme="retro"] .day-cell.selected .day-ev-pill.is-allday {
 .week-day-tile.selected {
   background: #fff;
   box-shadow: 0 4px 12px rgba(47, 126, 247, 0.18);
-  transform: translateY(-2px);
+  /* v2.0.4: no vertical offset — all 7 tiles stay flush on the same baseline */
+  transform: none;
 }
 .week-day-tile.selected .wd-label {
   background: #2f7ef7;
@@ -2132,35 +2133,46 @@ html[data-theme="retro"] .day-cell.selected .day-num {
   box-shadow: none !important;
   text-shadow: 0 -1px 0 rgba(0,0,0,0.35);
 }
+/* v2.0.4: Retro week tiles — 2011 iOS 6 beveled cards (unselected) + glossy retro calendar selected tile, flush baseline */
 html[data-theme="retro"] .week-day-tile {
-  border: 1px solid #9da6b0 !important;
-  border-radius: 4px !important;
-  background: #f4f6f8 !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.85) !important;
+  border: 1px solid #9ea8b4 !important;
+  border-radius: 7px !important;
+  background: linear-gradient(180deg, #fafbfc 0%, #e4e8ee 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.14) !important;
+  transform: none !important;
 }
 html[data-theme="retro"] .week-day-tile .wd-label {
   color: #5a6878 !important;
   background: transparent !important;
+  border-bottom: 1px solid transparent;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 html[data-theme="retro"] .week-day-tile .wd-num {
   background: transparent !important;
   color: #1c2430 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 html[data-theme="retro"] .week-day-tile.sat .wd-label, html[data-theme="retro"] .week-day-tile.sat .wd-num,
 html[data-theme="retro"] .week-day-tile.sun .wd-label, html[data-theme="retro"] .week-day-tile.sun .wd-num {
   color: #e5486d !important;
 }
 html[data-theme="retro"] .week-day-tile.selected {
-  background: #fff !important;
-  box-shadow: 0 2px 6px rgba(25, 128, 230, 0.25) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%) !important;
+  border: 1px solid #164f96 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 5px rgba(22, 79, 150, 0.30) !important;
+  transform: none !important;
 }
 html[data-theme="retro"] .week-day-tile.selected .wd-label {
-  background: #2f7ef7 !important;
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 52%, #1a64bc 100%) !important;
   color: #fff !important;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  border-bottom: 1px solid #164f96;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 html[data-theme="retro"] .week-day-tile.selected .wd-num {
-  background: #fff !important;
-  color: #1c5fc4 !important;
+  background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%) !important;
+  color: #1b66c9 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 html[data-theme="retro"] .dock {
   border-radius: 8px !important;
@@ -2314,6 +2326,301 @@ html[data-theme="retro"] body {
   letter-spacing: -0.025em;
 }
 
+/* ================= v2.0.4 ================= */
+/* Compact calendar header so the 3-way view seg (월 / 2주 / 주) fits 390px */
+.cal-head { gap: 6px; }
+.cal-month-title { font-size: 17.5px; }
+.cal-nav { gap: 4px; }
+.cal-nav .icon-btn { width: 34px; height: 34px; }
+.cal-nav .today-pill { height: 32px; padding: 0 9px; font-size: 12px; }
+.cal-view-btn { padding: 4px 7px; }
+
+/* Week / 2-week slide animation matching month view */
+.week-strip.slide-next, .timeline-list.slide-next { animation: calSlideFromRight 0.28s var(--spring-soft); }
+.week-strip.slide-prev, .timeline-list.slide-prev { animation: calSlideFromLeft 0.28s var(--spring-soft); }
+
+/* v2.0.4: Month (월) view — strictly fixed 62px cells; every chip is ONE line with right-edge fade */
+#monthViewWrap .day-cell {
+  height: 62px !important;
+  min-height: 62px !important;
+  max-height: 62px !important;
+  padding: 2px 2px 1px !important;
+  overflow: hidden !important;
+}
+#monthViewWrap .day-num {
+  width: 19px;
+  height: 19px;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+#monthViewWrap .day-pills {
+  margin-top: 1px;
+  gap: 1.5px;
+  overflow: hidden;
+}
+#monthViewWrap .day-ev-pill {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 12px;
+  line-height: 12px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  font-size: 8.5px;
+  font-weight: 700;
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  text-align: left;
+  -webkit-mask-image: linear-gradient(to right, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 72%, transparent 100%);
+}
+#monthViewWrap .day-ev-pill.is-timed {
+  display: block;
+  border-radius: 999px;
+  padding: 0 4px;
+  background: linear-gradient(90deg, var(--ev-a, #58a4ff), var(--ev-b, #0a6fe8));
+  color: #fff;
+  border: 0;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.16);
+  white-space: nowrap;
+  overflow: hidden;
+}
+#monthViewWrap .day-ev-more {
+  font-size: 8px;
+  line-height: 8px;
+  height: 8px;
+  padding-left: 2px;
+}
+
+/* v2.0.4: 2-week (2주) view — 14 days, generous cells, full multi-line timed cards + time */
+#twoWeekWrap .cal-grid { gap: 4px; }
+.twoweek-cell {
+  height: auto !important;
+  min-height: 112px !important;
+  max-height: none !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 6px 2px 6px !important;
+  border-radius: 14px;
+  background: var(--glass-bg-soft);
+  border: 0.5px solid var(--glass-border-subtle);
+}
+.twoweek-cell .day-pills { margin-top: 3px; gap: 3px; }
+.twoweek-cell .day-ev-pill { width: 100%; max-width: 100%; }
+.twoweek-cell.selected {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-rim), 0 4px 14px rgba(31, 52, 92, 0.10);
+}
+html[data-theme="retro"] .twoweek-cell {
+  border-radius: 4px !important;
+  border: 1px solid #9da6b0 !important;
+}
+html[data-theme="retro"] .twoweek-cell.selected {
+  border-color: #16508f !important;
+}
+
+/* v2.0.4: Diary tab — collapsed editor + top toggle + ⋯ menu */
+.diary-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.diary-write-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  box-shadow: 0 6px 16px var(--accent-glow);
+  cursor: pointer;
+  transition: transform 0.2s var(--spring), background 0.2s ease, color 0.2s ease;
+}
+.diary-write-toggle:active { transform: scale(0.96); }
+.diary-write-toggle.open {
+  background: var(--glass-bg-strong);
+  color: var(--text-primary);
+  border: 1px solid var(--glass-border-subtle);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+.diary-write-toggle .dwt-icon { font-size: 17px; line-height: 1; font-weight: 700; }
+html[data-theme="retro"] .diary-write-toggle {
+  border-radius: 7px !important;
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 52%, #1a64bc 100%) !important;
+  border: 1px solid #164f96 !important;
+  color: #fff !important;
+  text-shadow: 0 -1px 0 rgba(0,0,0,0.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.18) !important;
+}
+html[data-theme="retro"] .diary-write-toggle.open {
+  background: linear-gradient(180deg, #fafbfc 0%, #e4e8ee 100%) !important;
+  border: 1px solid #9ea8b4 !important;
+  color: #1c2430 !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 1px 2px rgba(0,0,0,0.14) !important;
+}
+.diary-editor-wrap[hidden] { display: none !important; }
+.diary-editor-wrap .danger-btn { margin-top: 10px; }
+.diary-entry-tools { display: inline-flex; align-items: center; gap: 8px; }
+.diary-more-btn {
+  position: relative;
+  z-index: 7;
+  width: 30px;
+  height: 30px;
+  margin: -6px -8px -6px 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.diary-more-btn:active { background: var(--glass-bg-soft); }
+.diary-menu-list { display: flex; flex-direction: column; gap: 8px; }
+.diary-menu-item {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border-subtle);
+  background: var(--glass-bg-soft);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.diary-menu-item.danger { color: #e53935; }
+.diary-menu-item:active { transform: scale(0.98); }
+
+/* v2.0.4: Reusable confirm-delete modal — RED destructive button on the LEFT, neutral 취소 on the RIGHT */
+#confirmDeleteModal { z-index: 80; align-items: center; }
+.confirm-card {
+  width: 100%;
+  max-width: 340px;
+  border-radius: 22px;
+  padding: 22px 18px 18px;
+  text-align: center;
+  animation: sheetUp 0.24s var(--spring);
+}
+.confirm-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); word-break: keep-all; }
+.confirm-sub { margin: 0 0 18px; font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); word-break: keep-all; }
+.confirm-actions { gap: 8px; }
+.confirm-danger-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(180deg, #f0524f 0%, #e53935 55%, #d32f2f 100%);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 14.5px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(229, 57, 53, 0.32);
+  cursor: pointer;
+  transition: transform 0.2s var(--spring);
+}
+.confirm-danger-btn:active { transform: scale(0.97); }
+.confirm-cancel-btn { min-height: 46px; font-size: 14.5px; }
+
+/* v2.0.4: Trash (휴지통) sheet */
+.trash-note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 12px;
+  word-break: keep-all;
+}
+.trash-empty-btn {
+  border: 1px solid rgba(229, 57, 53, 0.26);
+  background: rgba(229, 57, 53, 0.08);
+  color: #e53935;
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.trash-empty-btn:disabled { opacity: 0.38; cursor: default; }
+.trash-list { display: flex; flex-direction: column; gap: 10px; }
+.trash-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 13px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border-subtle);
+  background: var(--glass-bg-soft);
+}
+.trash-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.trash-kind-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: #fff;
+  white-space: nowrap;
+}
+.trash-kind-event { background: #2f7cf6; }
+.trash-kind-todo { background: #12b886; }
+.trash-kind-diary { background: #7c5cff; }
+.trash-kind-note { background: #f59e0b; }
+.trash-remain { font-size: 12px; font-weight: 800; color: #e5484d; font-variant-numeric: tabular-nums; }
+.trash-item-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trash-item-meta { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.trash-item-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.trash-restore-btn, .trash-purge-btn {
+  min-height: 38px;
+  border-radius: 999px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s var(--spring);
+}
+.trash-restore-btn { border: 1px solid var(--glass-border-subtle); background: var(--accent-soft); color: var(--accent); }
+.trash-purge-btn { border: 1px solid rgba(229, 57, 53, 0.24); background: rgba(229, 57, 53, 0.07); color: #e53935; }
+.trash-restore-btn:active, .trash-purge-btn:active { transform: scale(0.97); }
+.trash-empty-state { text-align: center; padding: 26px 12px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+#trashCountBadge { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .week-strip.slide-next, .week-strip.slide-prev, .timeline-list.slide-next, .timeline-list.slide-prev, .confirm-card { animation: none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -2324,7 +2631,7 @@ html[data-theme="retro"] body {
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.0.3</span>
+        <span class="version-pill" id="versionPill">v2.0.4</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -2344,6 +2651,7 @@ html[data-theme="retro"] body {
         <div class="cal-nav">
           <div class="cal-view-seg" id="calViewSeg">
             <button type="button" class="cal-view-btn active" data-calview="month">월</button>
+            <button type="button" class="cal-view-btn" data-calview="twoweek">2주</button>
             <button type="button" class="cal-view-btn" data-calview="week">주</button>
           </div>
           <button type="button" class="today-pill" id="goTodayBtn">오늘</button>
@@ -2356,6 +2664,12 @@ html[data-theme="retro"] body {
           <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
         </div>
         <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div id="twoWeekWrap" style="display:none;">
+        <div class="weekdays">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div class="cal-grid twoweek-grid" id="twoWeekGrid"></div>
       </div>
       <div id="weekViewWrap" style="display:none;">
         <div class="week-strip" id="weekStrip"></div>
@@ -2405,24 +2719,32 @@ html[data-theme="retro"] body {
 
   <!-- Tab 3: 일기 -->
   <section class="view-panel" id="panel-diary">
-    <div class="diary-card glass">
-      <div class="diary-date-row">
-        <input type="date" class="diary-date-input" id="diaryDateInput">
-        <button type="button" class="today-pill" id="diaryTodayBtn">오늘</button>
-      </div>
-      <div class="mood-pill-wrap"><div class="mood-row" id="moodRow"></div></div>
-      <div class="field-group">
-        <input type="text" class="field-input" id="diaryTitleInput" placeholder="오늘의 한 줄 제목">
-      </div>
-      <div class="field-group">
-        <textarea class="field-textarea" id="diaryBodyInput" placeholder="오늘 있었던 일, 생각, 기분을 편하게 적어 보세요…"></textarea>
-      </div>
-      <div class="field-group">
-        <input type="text" class="field-input" id="diaryTagsInput" placeholder="태그 (쉼표로 구분, 예: 시험, 외출)">
-      </div>
-      <div class="row-2">
-        <button type="button" class="danger-btn" id="diaryDeleteBtn" style="display:none;">삭제</button>
-        <button type="button" class="primary-btn" id="diarySaveBtn" style="grid-column: 1 / -1;">일기 저장</button>
+    <div class="diary-topbar">
+      <button type="button" class="diary-write-toggle" id="diaryWriteToggle" aria-expanded="false">
+        <span class="dwt-icon" id="diaryWriteToggleIcon">+</span><span id="diaryWriteToggleLabel">일기 쓰기</span>
+      </button>
+    </div>
+    <div class="diary-editor-wrap" id="diaryEditorWrap" hidden>
+      <div class="diary-card glass">
+        <div class="diary-date-row">
+          <input type="date" class="diary-date-input" id="diaryDateInput">
+          <button type="button" class="today-pill" id="diaryTodayBtn">오늘</button>
+        </div>
+        <div class="mood-pill-wrap"><div class="mood-row" id="moodRow"></div></div>
+        <div class="field-group">
+          <input type="text" class="field-input" id="diaryTitleInput" placeholder="오늘의 한 줄 제목">
+        </div>
+        <div class="field-group">
+          <textarea class="field-textarea" id="diaryBodyInput" placeholder="오늘 있었던 일, 생각, 기분을 편하게 적어 보세요…"></textarea>
+        </div>
+        <div class="field-group">
+          <input type="text" class="field-input" id="diaryTagsInput" placeholder="태그 (쉼표로 구분, 예: 시험, 외출)">
+        </div>
+        <div class="row-2">
+          <button type="button" class="secondary-btn" id="diaryCancelBtn">취소</button>
+          <button type="button" class="primary-btn" id="diarySaveBtn">일기 저장</button>
+        </div>
+        <button type="button" class="danger-btn" id="diaryDeleteBtn" style="display:none;">일기 삭제</button>
       </div>
     </div>
 
@@ -2461,13 +2783,17 @@ html[data-theme="retro"] body {
     </div>
 
     <div class="settings-group glass">
+      <button type="button" class="settings-row" id="settingsOpenTrashBtn">
+        <span style="display:inline-flex;align-items:center;gap:8px;"><span id="trashRowIcon" style="display:inline-flex;color:var(--text-secondary);"></span>휴지통</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);"><span id="trashCountBadge">0건</span><span style="font-size:16px;">›</span></span>
+      </button>
       <button type="button" class="settings-row" id="settingsOpenBackupBtn">
         <span>계정 로그인 · Google Drive 백업</span>
         <span style="color:var(--text-muted);">›</span>
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.3</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.4</span>
       </div>
     </div>
   </section>
@@ -2712,6 +3038,50 @@ html[data-theme="retro"] body {
   </div>
 </div>
 
+<!-- Diary ⋯ Menu Sheet -->
+<div class="sheet-backdrop" id="diaryMenuSheet">
+  <div class="sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="diaryMenuTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="diaryMenuTitle">일기</h2>
+      <button type="button" class="icon-btn" data-close="diaryMenuSheet" aria-label="닫기"></button>
+    </div>
+    <div class="diary-menu-list">
+      <button type="button" class="diary-menu-item" id="diaryMenuEditBtn">편집</button>
+      <button type="button" class="diary-menu-item danger" id="diaryMenuDeleteBtn">삭제</button>
+    </div>
+    <button type="button" class="secondary-btn" data-close="diaryMenuSheet" style="margin-top:10px;">취소</button>
+  </div>
+</div>
+
+<!-- Trash Sheet (휴지통) -->
+<div class="sheet-backdrop" id="trashSheet">
+  <div class="sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="trashSheetTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="trashSheetTitle">휴지통</h2>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="trash-empty-btn" id="trashEmptyBtn">휴지통 비우기</button>
+        <button type="button" class="icon-btn" data-close="trashSheet" aria-label="닫기"></button>
+      </div>
+    </div>
+    <div class="trash-note">삭제한 항목은 30일 후 자동으로 영구 삭제돼요.</div>
+    <div class="trash-list" id="trashList"></div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal (reusable: red LEFT / 취소 RIGHT) -->
+<div class="sheet-backdrop" id="confirmDeleteModal">
+  <div class="confirm-card glass-strong" role="alertdialog" aria-modal="true" aria-labelledby="confirmDeleteTitle">
+    <h2 class="confirm-title" id="confirmDeleteTitle">정말 삭제하시겠습니까?</h2>
+    <p class="confirm-sub" id="confirmDeleteSub">삭제한 항목은 휴지통에 30일간 보관된 후 영구 삭제돼요.</p>
+    <div class="row-2 confirm-actions">
+      <button type="button" class="confirm-danger-btn" id="confirmDeleteOkBtn">삭제</button>
+      <button type="button" class="secondary-btn confirm-cancel-btn" id="confirmDeleteCancelBtn">취소</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast glass-strong" id="toast"></div>
 
 <script>
@@ -2836,6 +3206,168 @@ html[data-theme="retro"] body {
     showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
   }
 
+  // ===== v2.0.4: Trash (휴지통) — 30-day retention & auto-purge =====
+  const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+  const TRASH_KIND_LABEL = { event: "일정", todo: "할 일", diary: "일기", note: "메모" };
+
+  function moveToTrash(origKey, kind, title) {
+    const raw = localStorage.getItem(origKey);
+    if (raw === null) return null;
+    const id = uid("trash");
+    const item = {
+      id,
+      kind,
+      origKey,
+      rawValue: raw,
+      title: String(title || "").trim() || `${TRASH_KIND_LABEL[kind] || "항목"} (제목 없음)`,
+      deletedAt: Date.now()
+    };
+    localStorage.setItem(`trash:${id}`, JSON.stringify(item));
+    localStorage.removeItem(origKey);
+    updateTrashBadge();
+    return item;
+  }
+
+  function purgeExpiredTrash() {
+    const nowMs = Date.now();
+    let removed = 0;
+    readPrefix("trash:").forEach(({ key, data }) => {
+      if (!data || typeof data.deletedAt !== "number" || nowMs - data.deletedAt >= TRASH_RETENTION_MS) {
+        localStorage.removeItem(key);
+        removed += 1;
+      }
+    });
+    if (removed) updateTrashBadge();
+    return removed;
+  }
+
+  function getTrashItems() {
+    return readPrefix("trash:")
+      .map(({ key, data }) => ({ ...data, _key: key }))
+      .sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+  }
+
+  function updateTrashBadge() {
+    const el = document.getElementById("trashCountBadge");
+    if (!el) return;
+    el.textContent = `${readPrefix("trash:").length}건`;
+  }
+
+  function trashRemainDays(item) {
+    const end = (item.deletedAt || 0) + TRASH_RETENTION_MS;
+    return Math.max(0, Math.ceil((end - Date.now()) / 86400000));
+  }
+
+  function renderTrash() {
+    const list = document.getElementById("trashList");
+    const emptyBtn = document.getElementById("trashEmptyBtn");
+    if (!list) return;
+    const items = getTrashItems();
+    if (emptyBtn) emptyBtn.disabled = !items.length;
+    if (!items.length) {
+      list.innerHTML = `<div class="trash-empty-state">휴지통이 비어 있어요.<br>삭제한 일정·할 일·일기·메모가 여기에 30일간 보관돼요.</div>`;
+      refreshHapticOverlays();
+      return;
+    }
+    list.innerHTML = items.map((it) => {
+      const kind = TRASH_KIND_LABEL[it.kind] ? it.kind : "note";
+      const d = new Date(it.deletedAt || Date.now());
+      const dstr = `${d.getMonth() + 1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `
+        <div class="trash-item" data-trashid="${esc(it.id)}">
+          <div>
+            <div class="trash-item-top">
+              <span class="trash-kind-badge trash-kind-${kind}">${TRASH_KIND_LABEL[kind]}</span>
+              <span class="trash-remain">D-${trashRemainDays(it)}</span>
+            </div>
+            <div class="trash-item-title">${esc(it.title || "제목 없음")}</div>
+            <div class="trash-item-meta">삭제 ${dstr}</div>
+          </div>
+          <div class="trash-item-actions">
+            <button type="button" class="trash-restore-btn" data-trashrestore="${esc(it.id)}">복원</button>
+            <button type="button" class="trash-purge-btn" data-trashpurge="${esc(it.id)}">영구 삭제</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    list.querySelectorAll("[data-trashrestore]").forEach((btn) => {
+      btn.addEventListener("click", () => restoreTrashItem(btn.dataset.trashrestore));
+    });
+    list.querySelectorAll("[data-trashpurge]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = getTrashItems().find((x) => x.id === btn.dataset.trashpurge);
+        if (!item) return;
+        openConfirmDelete({
+          title: "정말 삭제하시겠습니까?",
+          message: "이 항목을 영구 삭제하면 되돌릴 수 없어요.",
+          confirmText: "영구 삭제",
+          onConfirm: () => {
+            localStorage.removeItem(`trash:${item.id}`);
+            purgeExpiredTrash();
+            renderTrash();
+            updateTrashBadge();
+            triggerHaptic(14);
+            showToast("영구 삭제했어요");
+          }
+        });
+      });
+    });
+    refreshHapticOverlays();
+  }
+
+  function refreshAllDataViews() {
+    renderCalendarAll();
+    renderTodos();
+    renderDiary();
+    loadDiaryDate(document.getElementById("diaryDateInput").value || todayKey);
+    renderNotes();
+    updateSyncUI();
+  }
+
+  function restoreTrashItem(id) {
+    const raw = localStorage.getItem(`trash:${id}`);
+    if (!raw) return;
+    let item = null;
+    try { item = JSON.parse(raw); } catch (_) { return; }
+    if (!item || !item.origKey || typeof item.rawValue !== "string") return;
+    if (!/^(ev|todo|diary|note):/.test(item.origKey)) return;
+    localStorage.setItem(item.origKey, item.rawValue);
+    localStorage.removeItem(`trash:${id}`);
+    refreshAllDataViews();
+    purgeExpiredTrash();
+    renderTrash();
+    updateTrashBadge();
+    triggerHaptic(14);
+    showToast("복원했어요");
+  }
+
+  // ===== v2.0.4: Reusable confirm-delete modal (red destructive button LEFT, 취소 RIGHT) =====
+  function openConfirmDelete(opts) {
+    const o = opts || {};
+    document.getElementById("confirmDeleteTitle").textContent = o.title || "정말 삭제하시겠습니까?";
+    document.getElementById("confirmDeleteSub").textContent = o.message || "삭제한 항목은 휴지통에 30일간 보관된 후 영구 삭제돼요.";
+    document.getElementById("confirmDeleteOkBtn").textContent = o.confirmText || "삭제";
+    confirmAction = typeof o.onConfirm === "function" ? o.onConfirm : null;
+    document.getElementById("confirmDeleteModal").classList.add("open");
+    refreshHapticOverlays();
+  }
+
+  function closeConfirmDelete() {
+    document.getElementById("confirmDeleteModal").classList.remove("open");
+    confirmAction = null;
+  }
+
+  document.getElementById("confirmDeleteCancelBtn").addEventListener("click", closeConfirmDelete);
+  document.getElementById("confirmDeleteOkBtn").addEventListener("click", () => {
+    const fn = confirmAction;
+    closeConfirmDelete();
+    if (fn) fn();
+  });
+  document.getElementById("confirmDeleteModal").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) confirmAction = null;
+  });
+
   // App state
   const now = new Date();
   const todayKey = localDateKey(now);
@@ -2843,6 +3375,11 @@ html[data-theme="retro"] body {
   let viewYear = now.getFullYear();
   let viewMonth = now.getMonth();
   let selectedDateKey = todayKey;
+  let calView = "month"; // month | twoweek | week
+  let twoWeekStartKey = "";
+  let diaryEditorOpen = false;
+  let diaryMenuDate = "";
+  let confirmAction = null;
   let todoFilter = "all";
   let quickPrioIdx = 0;
   let selectedMood = "green";
@@ -2872,6 +3409,7 @@ html[data-theme="retro"] body {
   document.getElementById("quickTodoAddBtn").innerHTML = ICONS.plus;
   document.getElementById("fabBtn").innerHTML = ICONS.plus;
   document.getElementById("noteSearchIcon").innerHTML = ICONS.search;
+  document.getElementById("trashRowIcon").innerHTML = ICONS.trash;
   document.querySelectorAll("[data-close]").forEach((b) => b.innerHTML = ICONS.close);
 
   document.getElementById("dockCalendar").innerHTML = `${ICONS.calendar}<span>일정</span>`;
@@ -2920,7 +3458,9 @@ html[data-theme="retro"] body {
     ".fab", ".primary-btn", ".secondary-btn", ".danger-btn", ".sync-btn", ".theme-card",
     ".dday-card", ".mood-btn", ".event-card", ".todo-body", ".check-ring", ".mini-del-btn",
     ".note-card", ".diary-entry-card", ".tl-card", "button.settings-row", ".sec-add-btn",
-    ".seg-btn", ".cat-chip", ".tint-opt", ".toggle", ".prio-cycle-btn", ".add-circle-btn"
+    ".seg-btn", ".cat-chip", ".tint-opt", ".toggle", ".prio-cycle-btn", ".add-circle-btn",
+    ".diary-write-toggle", ".diary-more-btn", ".diary-menu-item", ".confirm-danger-btn",
+    ".trash-restore-btn", ".trash-purge-btn", ".trash-empty-btn"
   ].join(",");
 
   let lastHapticAt = 0;
@@ -3137,6 +3677,87 @@ html[data-theme="retro"] body {
     });
   }
 
+  // ===== v2.0.4: Calendar view helpers (월 / 2주 / 주) =====
+  function syncViewToSelected() {
+    const [y, m] = selectedDateKey.split("-").map(Number);
+    viewYear = y;
+    viewMonth = m - 1;
+  }
+
+  function weekStartKey(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() - dt.getDay());
+    return localDateKey(dt);
+  }
+
+  function buildDayCell(c, all, mode) {
+    const evs = eventsOnDate(all, c.key);
+    let chips = "";
+    if (mode === "month") {
+      // v2.0.4: 월 view — ALL chips (all-day & timed) are strictly 1 line with right-edge fade, no time line
+      chips = evs.slice(0, 2).map((e) => {
+        const catCls = EV_CAT_CLASS[e.calendar] || "ev-cat-default";
+        if (e.all_day) {
+          return `<span class="day-ev-pill is-allday ${catCls}">${esc(e.title)}</span>`;
+        }
+        return `<span class="day-ev-pill is-timed ${catCls}">${esc(e.title)}</span>`;
+      }).join("") + (evs.length > 2 ? `<span class="day-ev-more">+${evs.length - 2}</span>` : "");
+    } else {
+      // 2주 view — full multi-line timed cards (with start time) + single-line all-day pills
+      const maxChips = 4;
+      chips = evs.slice(0, maxChips).map((e) => {
+        const catCls = EV_CAT_CLASS[e.calendar] || "ev-cat-default";
+        if (e.all_day) {
+          return `<span class="day-ev-pill is-allday ${catCls}">${esc(e.title)}</span>`;
+        }
+        const timeTxt = e.startTime || "";
+        return `<span class="day-ev-pill is-timed ${catCls}"><span class="day-ev-title">${esc(e.title)}</span>${timeTxt ? `<span class="day-ev-time">${esc(timeTxt)}</span>` : ""}</span>`;
+      }).join("") + (evs.length > maxChips ? `<span class="day-ev-more">+${evs.length - maxChips}</span>` : "");
+    }
+    const cls = [
+      "day-cell",
+      mode === "twoweek" ? "twoweek-cell" : "",
+      c.other ? "other-month" : "",
+      c.dow === 0 ? "sun" : "",
+      c.dow === 6 ? "sat" : "",
+      c.key === todayKey ? "today" : "",
+      c.key === selectedDateKey ? "selected" : ""
+    ].filter(Boolean).join(" ");
+    return `<button type="button" class="${cls}" data-date="${c.key}">
+        <span class="day-num">${c.num}</span>
+        <span class="day-pills">${chips}</span>
+      </button>`;
+  }
+
+  function bindDayCellClicks(grid) {
+    grid.querySelectorAll("[data-date]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedDateKey = btn.dataset.date;
+        syncViewToSelected();
+        renderCalendarAll();
+      });
+    });
+  }
+
+  function renderTwoWeekGrid(all) {
+    const grid = document.getElementById("twoWeekGrid");
+    if (!grid) return;
+    const anchor = (twoWeekStartKey && selectedDateKey >= twoWeekStartKey && selectedDateKey <= addDaysKey(twoWeekStartKey, 13))
+      ? twoWeekStartKey
+      : weekStartKey(selectedDateKey);
+    twoWeekStartKey = anchor;
+    const cells = [];
+    for (let i = 0; i < 14; i++) {
+      const key = addDaysKey(anchor, i);
+      const [y, m, d] = key.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      cells.push({ key, num: d, dow: dt.getDay(), other: false });
+    }
+    grid.innerHTML = cells.map((c) => buildDayCell(c, all, "twoweek")).join("");
+    bindDayCellClicks(grid);
+  }
+
   function renderCalendarAll() {
     const all = getAllEvents();
     renderDdayStrip(all);
@@ -3164,43 +3785,8 @@ html[data-theme="retro"] body {
       cells.push({ key: localDateKey(dt), num: d, other: true, dow: dt.getDay() });
     }
 
-    grid.innerHTML = cells.map((c) => {
-      const evs = eventsOnDate(all, c.key);
-      const dots = evs.slice(0, 2).map((e) => {
-        const catCls = EV_CAT_CLASS[e.calendar] || "ev-cat-default";
-        if (e.all_day) {
-          // All-day: gradient pill, single line, right-edge fade (no "...", no icon)
-          return `<span class="day-ev-pill is-allday ${catCls}">${esc(e.title)}</span>`;
-        }
-        // Timed: rounded mini-card, title up to 2 lines + start time below
-        const timeTxt = e.startTime || "";
-        return `<span class="day-ev-pill is-timed ${catCls}"><span class="day-ev-title">${esc(e.title)}</span>${timeTxt ? `<span class="day-ev-time">${esc(timeTxt)}</span>` : ""}</span>`;
-      }).join("") + (evs.length > 2 ? `<span class="day-ev-more">+${evs.length - 2}</span>` : "");
-      const cls = [
-        "day-cell",
-        c.other ? "other-month" : "",
-        c.dow === 0 ? "sun" : "",
-        c.dow === 6 ? "sat" : "",
-        c.key === todayKey ? "today" : "",
-        c.key === selectedDateKey ? "selected" : ""
-      ].filter(Boolean).join(" ");
-      return `<button type="button" class="${cls}" data-date="${c.key}">
-        <span class="day-num">${c.num}</span>
-        <span class="day-pills">${dots}</span>
-      </button>`;
-    }).join("");
-
-    grid.querySelectorAll("[data-date]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedDateKey = btn.dataset.date;
-        const [y, m] = selectedDateKey.split("-").map(Number);
-        if (y !== viewYear || m - 1 !== viewMonth) {
-          viewYear = y;
-          viewMonth = m - 1;
-        }
-        renderCalendarAll();
-      });
-    });
+    grid.innerHTML = cells.map((c) => buildDayCell(c, all, "month")).join("");
+    bindDayCellClicks(grid);
 
     // Selected day event list
     const list = document.getElementById("dayEventsList");
@@ -3211,20 +3797,17 @@ html[data-theme="retro"] body {
 
     if (!dayEvs.length) {
       list.innerHTML = `<div class="empty-state glass">이날 등록된 일정이 없어요.<br>오른쪽 아래 + 버튼으로 가볍게 추가해 보세요.</div>`;
-      refreshHapticOverlays();
-      return;
-    }
-
-    list.innerHTML = dayEvs.map((ev) => {
-      const col = CAT_COLORS[ev.calendar] || "var(--accent)";
-      const timeTxt = ev.all_day
-        ? "하루 종일"
-        : (ev.startTime && ev.endTime && ev.startTime !== ev.endTime ? `${ev.startTime} – ${ev.endTime}` : (ev.startTime || "시간 미정"));
-      const srcBadge = ev.source === "apple"
-        ? `<span class="source-badge">${ICONS.apple} ${esc(ev.calendar || "캘린더")}</span>`
-        : `<span class="source-badge">${esc(ev.calendar || "내 일정")}</span>`;
-      const loc = ev.location ? `<span>${esc(ev.location)}</span>` : "";
-      return `
+    } else {
+      list.innerHTML = dayEvs.map((ev) => {
+        const col = CAT_COLORS[ev.calendar] || "var(--accent)";
+        const timeTxt = ev.all_day
+          ? "하루 종일"
+          : (ev.startTime && ev.endTime && ev.startTime !== ev.endTime ? `${ev.startTime} – ${ev.endTime}` : (ev.startTime || "시간 미정"));
+        const srcBadge = ev.source === "apple"
+          ? `<span class="source-badge">${ICONS.apple} ${esc(ev.calendar || "캘린더")}</span>`
+          : `<span class="source-badge">${esc(ev.calendar || "내 일정")}</span>`;
+        const loc = ev.location ? `<span>${esc(ev.location)}</span>` : "";
+        return `
         <div class="event-card glass" data-evid="${esc(ev.event_id)}" data-src="${ev.source}">
           <div class="event-bar" style="background:${col}"></div>
           <div class="event-main">
@@ -3238,17 +3821,36 @@ html[data-theme="retro"] body {
           <span style="color:var(--text-muted)">${ICONS.chevR}</span>
         </div>
       `;
-    }).join("");
+      }).join("");
 
-    list.querySelectorAll("[data-evid]").forEach((card) => {
-      card.addEventListener("click", () => {
-        const id = card.dataset.evid;
-        const src = card.dataset.src;
-        const ev = dayEvs.find((e) => e.event_id === id && e.source === src);
-        if (ev) openEventSheet(ev);
+      list.querySelectorAll("[data-evid]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const id = card.dataset.evid;
+          const src = card.dataset.src;
+          const ev = dayEvs.find((e) => e.event_id === id && e.source === src);
+          if (ev) openEventSheet(ev);
+        });
       });
-    });
+    }
+    if (calView === "twoweek") renderTwoWeekGrid(all);
+    if (calView === "week") renderWeekView();
     refreshHapticOverlays();
+  }
+
+  function animateCalSlide(elId, delta) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.classList.remove("slide-next", "slide-prev");
+    void el.offsetWidth;
+    el.classList.add(delta > 0 ? "slide-next" : "slide-prev");
+  }
+
+  function popCalTitle() {
+    const title = document.getElementById("calMonthTitle");
+    if (!title) return;
+    title.classList.remove("pop");
+    void title.offsetWidth;
+    title.classList.add("pop");
   }
 
   function shiftMonth(delta) {
@@ -3256,25 +3858,51 @@ html[data-theme="retro"] body {
     if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
     if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
     renderCalendarAll();
-    const grid = document.getElementById("calGrid");
-    const title = document.getElementById("calMonthTitle");
-    if (grid) {
-      grid.classList.remove("slide-next", "slide-prev");
-      void grid.offsetWidth;
-      grid.classList.add(delta > 0 ? "slide-next" : "slide-prev");
-    }
-    if (title) {
-      title.classList.remove("pop");
-      void title.offsetWidth;
-      title.classList.add("pop");
-    }
+    animateCalSlide("calGrid", delta);
+    popCalTitle();
     triggerHaptic(12);
   }
 
-  document.getElementById("prevMonthBtn").addEventListener("click", () => shiftMonth(-1));
-  document.getElementById("nextMonthBtn").addEventListener("click", () => shiftMonth(1));
+  // v2.0.4: 주 mode — shift selectedDateKey ±7 days, sync header month + 7-day strip + timeline + bottom list
+  function shiftWeek(deltaWeeks) {
+    selectedDateKey = addDaysKey(selectedDateKey, deltaWeeks * 7);
+    syncViewToSelected();
+    renderCalendarAll();
+    animateCalSlide("weekStrip", deltaWeeks);
+    animateCalSlide("weekTimeline", deltaWeeks);
+    popCalTitle();
+    triggerHaptic(12);
+  }
 
-  // Horizontal swipe gesture on calendar card to change month
+  // v2.0.4: 2주 mode — shift selectedDateKey ±14 days
+  function shiftTwoWeek(deltaBlocks) {
+    selectedDateKey = addDaysKey(selectedDateKey, deltaBlocks * 14);
+    twoWeekStartKey = weekStartKey(selectedDateKey);
+    syncViewToSelected();
+    renderCalendarAll();
+    animateCalSlide("twoWeekGrid", deltaBlocks);
+    popCalTitle();
+    triggerHaptic(12);
+  }
+
+  function shiftCalendar(delta) {
+    if (calView === "week") { shiftWeek(delta); return; }
+    if (calView === "twoweek") { shiftTwoWeek(delta); return; }
+    shiftMonth(delta);
+  }
+
+  function updateCalNavLabels() {
+    const prev = document.getElementById("prevMonthBtn");
+    const next = document.getElementById("nextMonthBtn");
+    const unit = calView === "week" ? "주" : calView === "twoweek" ? "2주" : "달";
+    if (prev) prev.setAttribute("aria-label", `이전 ${unit}`);
+    if (next) next.setAttribute("aria-label", `다음 ${unit}`);
+  }
+
+  document.getElementById("prevMonthBtn").addEventListener("click", () => shiftCalendar(-1));
+  document.getElementById("nextMonthBtn").addEventListener("click", () => shiftCalendar(1));
+
+  // Horizontal swipe gesture on calendar card (month / 2주 / week aware)
   (function bindCalendarSwipe() {
     const calCard = document.querySelector(".calendar-card");
     if (!calCard) return;
@@ -3291,7 +3919,7 @@ html[data-theme="retro"] body {
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-        shiftMonth(dx < 0 ? 1 : -1);
+        shiftCalendar(dx < 0 ? 1 : -1);
       }
     }, { passive: true });
   })();
@@ -3300,6 +3928,7 @@ html[data-theme="retro"] body {
     viewYear = now.getFullYear();
     viewMonth = now.getMonth();
     selectedDateKey = todayKey;
+    twoWeekStartKey = weekStartKey(todayKey);
     renderCalendarAll();
   });
 
@@ -3378,7 +4007,10 @@ html[data-theme="retro"] body {
 
   document.getElementById("evDeleteBtn").addEventListener("click", () => {
     if (!editingEventId) return;
-    localStorage.removeItem(`ev:${editingEventId}`);
+    const key = `ev:${editingEventId}`;
+    let title = "";
+    try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
+    moveToTrash(key, "event", title);
     closeSheet("eventSheet");
     renderCalendarAll();
     updateApplePendingBanner();
@@ -3554,7 +4186,10 @@ html[data-theme="retro"] body {
 
   document.getElementById("deleteTodoBtn").addEventListener("click", () => {
     if (!editingTodoId) return;
-    localStorage.removeItem(`todo:${editingTodoId}`);
+    const key = `todo:${editingTodoId}`;
+    let title = "";
+    try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
+    moveToTrash(key, "todo", title);
     closeSheet("todoSheet");
     renderTodos();
     triggerHaptic(12);
@@ -3645,7 +4280,10 @@ html[data-theme="retro"] body {
 
     list.querySelectorAll("[data-deltodo]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        localStorage.removeItem(`todo:${btn.dataset.deltodo}`);
+        const key = `todo:${btn.dataset.deltodo}`;
+        let title = "";
+        try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
+        moveToTrash(key, "todo", title);
         renderTodos();
         triggerHaptic(10);
         showToast("할 일을 삭제했어요");
@@ -3724,7 +4362,6 @@ html[data-theme="retro"] body {
     document.getElementById("diaryDateInput").value = dateKey;
     const raw = localStorage.getItem(`diary:${dateKey}`);
     const delBtn = document.getElementById("diaryDeleteBtn");
-    const saveBtn = document.getElementById("diarySaveBtn");
     if (raw) {
       try {
         const d = JSON.parse(raw);
@@ -3733,7 +4370,6 @@ html[data-theme="retro"] body {
         document.getElementById("diaryBodyInput").value = d.body || "";
         document.getElementById("diaryTagsInput").value = (d.tags || []).join(", ");
         delBtn.style.display = "block";
-        saveBtn.style.gridColumn = "auto";
       } catch (_) {}
     } else {
       selectedMood = "green";
@@ -3741,9 +4377,58 @@ html[data-theme="retro"] body {
       document.getElementById("diaryBodyInput").value = "";
       document.getElementById("diaryTagsInput").value = "";
       delBtn.style.display = "none";
-      saveBtn.style.gridColumn = "1 / -1";
     }
     renderMoodButtons();
+  }
+
+  // ===== v2.0.4: Diary editor starts collapsed; + 일기 쓰기 toggle / 취소 closes it =====
+  function setDiaryEditorOpen(open, dateKey) {
+    diaryEditorOpen = !!open;
+    const wrap = document.getElementById("diaryEditorWrap");
+    const tog = document.getElementById("diaryWriteToggle");
+    if (wrap) wrap.hidden = !diaryEditorOpen;
+    if (tog) {
+      tog.classList.toggle("open", diaryEditorOpen);
+      tog.setAttribute("aria-expanded", diaryEditorOpen ? "true" : "false");
+    }
+    document.getElementById("diaryWriteToggleIcon").textContent = diaryEditorOpen ? "✕" : "+";
+    document.getElementById("diaryWriteToggleLabel").textContent = diaryEditorOpen ? "닫기" : "일기 쓰기";
+    loadDiaryDate(diaryEditorOpen ? (dateKey || todayKey) : todayKey);
+    refreshHapticOverlays();
+  }
+
+  function diaryTitleFor(dateKey, data) {
+    if (data && data.title) return data.title;
+    if (data && data.body) return String(data.body).replace(/\s+/g, " ").trim().slice(0, 24);
+    return `${formatKoreanDate(dateKey)} 일기`;
+  }
+
+  function openDiaryMenu(dateKey) {
+    diaryMenuDate = dateKey;
+    document.getElementById("diaryMenuTitle").textContent = `${formatKoreanDate(dateKey)} · ${dateKey}`;
+    document.getElementById("diaryMenuSheet").classList.add("open");
+    refreshHapticOverlays();
+  }
+
+  function requestDiaryDelete(dateKey) {
+    const key = `diary:${dateKey}`;
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) {}
+    if (!data) { showToast("삭제할 일기가 없어요"); return; }
+    const title = diaryTitleFor(dateKey, data);
+    openConfirmDelete({
+      title: "정말 삭제하시겠습니까?",
+      message: "삭제한 항목은 휴지통에 30일간 보관된 후 영구 삭제돼요.",
+      confirmText: "삭제",
+      onConfirm: () => {
+        moveToTrash(key, "diary", title);
+        if (diaryEditorOpen) setDiaryEditorOpen(false);
+        else loadDiaryDate(document.getElementById("diaryDateInput").value || todayKey);
+        renderDiary();
+        triggerHaptic(14);
+        showToast("일기를 삭제했어요");
+      }
+    });
   }
 
   function renderDiary() {
@@ -3764,7 +4449,10 @@ html[data-theme="retro"] body {
         <div class="diary-entry-card glass" data-diarydate="${esc(e.date)}">
           <div class="diary-entry-top">
             <span class="diary-entry-date">${esc(formatKoreanDate(e.date))} · ${esc(e.date)}</span>
-            <span class="mood-dot-sm" style="background:${m.color};"></span>
+            <span class="diary-entry-tools">
+              <span class="mood-dot-sm" style="background:${m.color};"></span>
+              <button type="button" class="diary-more-btn" data-diarymore="${esc(e.date)}" aria-label="더보기">⋯</button>
+            </span>
           </div>
           ${e.title ? `<div class="diary-entry-title">${esc(e.title)}</div>` : ""}
           <div class="diary-entry-body">${esc(e.body || "")}</div>
@@ -3772,14 +4460,51 @@ html[data-theme="retro"] body {
       `;
     }).join("");
 
+    hist.querySelectorAll("[data-diarymore]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        openDiaryMenu(btn.dataset.diarymore);
+        triggerHaptic(10);
+      });
+    });
+
     hist.querySelectorAll("[data-diarydate]").forEach((card) => {
       card.addEventListener("click", () => {
-        loadDiaryDate(card.dataset.diarydate);
+        setDiaryEditorOpen(true, card.dataset.diarydate);
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
     refreshHapticOverlays();
   }
+
+  document.getElementById("diaryWriteToggle").addEventListener("click", () => {
+    if (diaryEditorOpen) {
+      setDiaryEditorOpen(false);
+    } else {
+      setDiaryEditorOpen(true, todayKey);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    triggerHaptic(10);
+  });
+
+  document.getElementById("diaryCancelBtn").addEventListener("click", () => {
+    setDiaryEditorOpen(false);
+    triggerHaptic(8);
+  });
+
+  document.getElementById("diaryMenuEditBtn").addEventListener("click", () => {
+    const dk = diaryMenuDate || todayKey;
+    closeSheet("diaryMenuSheet");
+    setDiaryEditorOpen(true, dk);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    triggerHaptic(10);
+  });
+
+  document.getElementById("diaryMenuDeleteBtn").addEventListener("click", () => {
+    const dk = diaryMenuDate || todayKey;
+    closeSheet("diaryMenuSheet");
+    requestDiaryDelete(dk);
+  });
 
   document.getElementById("diaryDateInput").addEventListener("change", (e) => {
     if (e.target.value) loadDiaryDate(e.target.value);
@@ -3795,17 +4520,14 @@ html[data-theme="retro"] body {
     localStorage.setItem(`diary:${dateKey}`, JSON.stringify({
       mood: selectedMood, title, body, tags, updatedAt: Date.now()
     }));
-    loadDiaryDate(dateKey);
     renderDiary();
+    setDiaryEditorOpen(false);
     showToast("일기를 저장했어요");
   });
 
   document.getElementById("diaryDeleteBtn").addEventListener("click", () => {
     const dateKey = document.getElementById("diaryDateInput").value || todayKey;
-    localStorage.removeItem(`diary:${dateKey}`);
-    loadDiaryDate(dateKey);
-    renderDiary();
-    showToast("일기를 삭제했어요");
+    requestDiaryDelete(dateKey);
   });
 
   // Notes
@@ -3908,7 +4630,10 @@ html[data-theme="retro"] body {
 
   document.getElementById("ntDeleteBtn").addEventListener("click", () => {
     if (!editingNoteId) return;
-    localStorage.removeItem(`note:${editingNoteId}`);
+    const key = `note:${editingNoteId}`;
+    let title = "";
+    try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
+    moveToTrash(key, "note", title);
     closeSheet("noteSheet");
     renderNotes();
     showToast("메모를 삭제했어요");
@@ -4103,11 +4828,14 @@ html[data-theme="retro"] body {
   });
 
   // Initial render
+  purgeExpiredTrash();
   loadDiaryDate(todayKey);
   renderCalendarAll();
   renderTodos();
   renderDiary();
   renderNotes();
+  updateTrashBadge();
+  updateCalNavLabels();
   updateSyncUI(false);
   updateApplePendingBanner();
 
@@ -4121,7 +4849,6 @@ html[data-theme="retro"] body {
 
 
   // ===== v2.0.0 Theme (Liquid Glass / Retro) + Week Timeline (IMG_0891) =====
-  let calView = "month";
   try {
     const savedTheme = localStorage.getItem("cfg:theme") || "liquid";
     document.documentElement.setAttribute("data-theme", savedTheme);
@@ -4144,6 +4871,33 @@ html[data-theme="retro"] body {
   const sBackupBtn = document.getElementById("settingsOpenBackupBtn");
   if (sBackupBtn) sBackupBtn.addEventListener("click", () => {
     document.getElementById("openSyncBtn").click();
+  });
+
+  // v2.0.4: Settings → 휴지통 sheet
+  const sTrashBtn = document.getElementById("settingsOpenTrashBtn");
+  if (sTrashBtn) sTrashBtn.addEventListener("click", () => {
+    purgeExpiredTrash();
+    renderTrash();
+    updateTrashBadge();
+    document.getElementById("trashSheet").classList.add("open");
+    refreshHapticOverlays();
+  });
+
+  document.getElementById("trashEmptyBtn").addEventListener("click", () => {
+    const items = getTrashItems();
+    if (!items.length) return;
+    openConfirmDelete({
+      title: "휴지통의 모든 항목을 영구 삭제할까요?",
+      message: "이 작업은 되돌릴 수 없으며 삭제한 항목은 복원할 수 없어요.",
+      confirmText: "비우기",
+      onConfirm: () => {
+        items.forEach((it) => localStorage.removeItem(`trash:${it.id}`));
+        renderTrash();
+        updateTrashBadge();
+        triggerHaptic(14);
+        showToast("휴지통을 비웠어요");
+      }
+    });
   });
 
   const PASTEL_PALETTE = [
@@ -4183,7 +4937,7 @@ html[data-theme="retro"] body {
       strip.querySelectorAll("[data-wkday]").forEach((b) => {
         b.addEventListener("click", () => {
           selectedDateKey = b.dataset.wkday;
-          renderWeekView();
+          syncViewToSelected();
           renderCalendarAll();
           triggerHaptic(8);
         });
@@ -4235,8 +4989,16 @@ html[data-theme="retro"] body {
       calView = btn.dataset.calview;
       document.querySelectorAll("#calViewSeg .cal-view-btn").forEach((b) => b.classList.toggle("active", b === btn));
       document.getElementById("monthViewWrap").style.display = calView === "month" ? "block" : "none";
+      document.getElementById("twoWeekWrap").style.display = calView === "twoweek" ? "block" : "none";
       document.getElementById("weekViewWrap").style.display = calView === "week" ? "block" : "none";
-      if (calView === "week") renderWeekView();
+      if (calView === "twoweek") {
+        twoWeekStartKey = weekStartKey(selectedDateKey);
+        syncViewToSelected();
+      } else if (calView === "week") {
+        syncViewToSelected();
+      }
+      updateCalNavLabels();
+      renderCalendarAll();
       triggerHaptic(8);
     });
   });
