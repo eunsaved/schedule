@@ -3410,7 +3410,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
   document.getElementById("fabBtn").innerHTML = ICONS.plus;
   document.getElementById("noteSearchIcon").innerHTML = ICONS.search;
   document.getElementById("trashRowIcon").innerHTML = ICONS.trash;
-  document.querySelectorAll("[data-close]").forEach((b) => b.innerHTML = ICONS.close);
+  document.querySelectorAll("[data-close]").forEach((b) => { if (b.classList.contains("icon-btn")) b.innerHTML = ICONS.close; });
 
   document.getElementById("dockCalendar").innerHTML = `${ICONS.calendar}<span>일정</span>`;
   document.getElementById("dockTodo").innerHTML = `${ICONS.todo}<span>할 일</span>`;
@@ -4888,7 +4888,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
     if (!items.length) return;
     openConfirmDelete({
       title: "휴지통의 모든 항목을 영구 삭제할까요?",
-      message: "이 작업은 되돌릴 수 없으며 삭제한 항목은 복원할 수 없어요.",
+      message: "모든 항목이 영구 삭제되며 되돌릴 수 없어요.",
       confirmText: "비우기",
       onConfirm: () => {
         items.forEach((it) => localStorage.removeItem(`trash:${it.id}`));
