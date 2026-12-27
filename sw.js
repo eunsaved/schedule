@@ -4,7 +4,6 @@
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
 // · Fonts / icons: cache-first (instant, offline-safe)
 const CACHE = 'schedule-pwa-v21';
-const CODE_ASSETS = ['./styles.css', './app.js', './manifest.json'];
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v2-192.png',
@@ -47,17 +46,29 @@ function isCodeAsset(url) {
   return /\/styles\.css$/.test(p) || /\/app\.js$/.test(p) || /\/manifest\.json$/.test(p) || /\/sw\.js$/.test(p);
 }
 
-function networkFirst(key, request) {
-  return fetch(request.url, { cache: 'no-store', credentials: 'same-origin' })
+// 네트워크 응답을 돌려주고, 성공하면 정규화 키로 캐시에 덮어쓴다(오프라인 폴백용).
+// 캐시 쓰기는 waitUntil로 묶여 응답이 끝난 뒤에도 워커가 살아 있을 때까지 저장된다.
+function networkFirstWithCache(event, key, requestUrl) {
+  const net = fetch(requestUrl, { cache: 'no-store', credentials: 'same-origin' })
     .then((res) => {
       if (res && res.ok) {
         const clone = res.clone();
-        caches.open(CACHE).then((c) => c.put(key, clone)).catch(() => {});
+        return caches.open(CACHE)
+          .then((c) => c.put(key, clone))
+          .catch((err) => {
+            console.warn('[sw] cache put failed', key, err);
+            // TEMP DEBUG (v21 검증 중 제거): 실패 원인을 페이지에서 읽을 수 있게 기록
+            return caches.open('sw-debug-v21')
+              .then((d) => d.put('/schedule/__swdebug__', new Response(`${key}\n${err && (err.stack || err)}\nput=${clone.type}/${clone.status}`)))
+              .catch(() => {});
+          })
+          .then(() => res);
       }
       return res;
-    })
-    .catch(() => caches.match(key, { ignoreSearch: true })
-      .then((hit) => hit || Response.error()));
+    });
+  try { event.waitUntil(net.then(() => {}, () => {})); } catch (_) {}
+  return net.catch(() => caches.match(key, { ignoreSearch: true })
+    .then((hit) => hit || Response.error()));
 }
 
 self.addEventListener('fetch', (e) => {
@@ -85,7 +96,7 @@ self.addEventListener('fetch', (e) => {
   // v2.0.11: CSS / JS / manifest → network-first (오프라인일 때만 캐시 폴백).
   // 예전처럼 cache-first로 두면 새 index.html + 옛 styles.css/app.js가 섞여 UI가 깨진다.
   if (isCodeAsset(url)) {
-    e.respondWith(networkFirst(cacheKeyFor(url), e.request));
+    e.respondWith(networkFirstWithCache(e, cacheKeyFor(url), e.request.url));
     return;
   }
 
