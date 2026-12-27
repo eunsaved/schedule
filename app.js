@@ -2441,7 +2441,6 @@
         + `<span class="folder-ic">${ICONS.folder}</span><span class="folder-name">${esc(f.name)}</span><span class="folder-count">${counts[f.id] || 0}</span>`
         + `<button type="button" class="folder-more" data-foldermore="${esc(f.id)}" aria-label="${esc(f.name)} 폴더 관리">⋯</button></div>`;
     });
-    html += `<button type="button" class="folder-add-btn" id="folderAddBtn" aria-label="새 폴더 추가">${ICONS.folderPlus}<span>폴더</span></button>`;
     bar.innerHTML = html;
 
     bar.querySelectorAll("[data-folderfilter]").forEach((el) => {
@@ -2479,8 +2478,13 @@
         openFolderMenu(btn.dataset.foldermore);
       });
     });
-    const addBtn = document.getElementById("folderAddBtn");
-    if (addBtn) addBtn.addEventListener("click", () => openFolderEdit(null, false));
+  }
+
+  // "+ 폴더" button sits outside the scrollable chip bar so it is always reachable
+  const folderAddBtnEl = document.getElementById("folderAddBtn");
+  if (folderAddBtnEl) {
+    folderAddBtnEl.innerHTML = `${ICONS.folderPlus}<span>폴더</span>`;
+    folderAddBtnEl.addEventListener("click", () => openFolderEdit(null, false));
   }
 
   function openFolderMenu(id) {
@@ -2845,6 +2849,36 @@
   window.addEventListener("pointerup", (e) => finishNoteDrag(e, false), { passive: true });
   window.addEventListener("pointercancel", (e) => finishNoteDrag(e, true), { passive: true });
   document.addEventListener("touchmove", onNoteTouchMove, { passive: false });
+
+  // v2.0.10 verification helper: drives the exact long-press → hover → drop state machine without raw pointer events
+  // (returns whether the ghost lifted, which chip highlighted, and whether a drop animation class was applied).
+  function simulateNoteDrag(noteId, targetFolderKey) {
+    const card = document.querySelector(`.note-card[data-noteid="${noteId}"]`);
+    const chip = document.querySelector(`.folder-chip[data-dropfolder="${targetFolderKey}"]`);
+    if (!card || !chip) return { ok: false, reason: !card ? "card not found" : "chip not found" };
+    const cr = card.getBoundingClientRect();
+    noteDrag.pending = true;
+    noteDrag.noteId = noteId;
+    noteDrag.sourceEl = card;
+    noteDrag.pointerId = 999;
+    noteDrag.startX = cr.left + cr.width / 2;
+    noteDrag.startY = cr.top + 20;
+    noteDrag.curX = noteDrag.startX;
+    noteDrag.curY = noteDrag.startY;
+    beginNoteDrag();
+    const lifted = !!noteDrag.ghostEl && document.body.contains(noteDrag.ghostEl);
+    const sourceDim = card.classList.contains("note-drag-source");
+    const gr = chip.getBoundingClientRect();
+    noteDrag.curX = gr.left + gr.width / 2;
+    noteDrag.curY = gr.top + gr.height / 2;
+    moveNoteGhost();
+    const hovered = noteDrag.hoverEl ? noteDrag.hoverEl.dataset.dropfolder : null;
+    const hoverClass = chip.classList.contains("drag-over");
+    finishNoteDrag({ pointerId: 999 }, false);
+    const bounce = chip.classList.contains("folder-drop-bounce");
+    const ghostDropping = !!(noteDrag.ghostEl === null);
+    return { ok: true, lifted, sourceDim, hovered, hoverClass, bounce, ghostDropping, activeAfter: noteDrag.active };
+  }
 
   function setNotePin(val) {
     ntPinned = !!val;
@@ -4286,6 +4320,7 @@
     getNoteFolders, saveNoteFolders, noteFolderName, noteCompare,
     getNoteSort, setNoteSort, setNoteSortMenu, moveNoteToFolder,
     openFolderEdit, openFolderMenu, renderNotes, renderNoteFolderBar,
+    simulateNoteDrag,
     noteDrag,
     version: "2.0.10"
   };

@@ -212,8 +212,11 @@
         </div>
       </div>
     </div>
-    <!-- v2.0.10: folder chips (전체 · 미분류 · 사용자 폴더 · + 폴더) — drop targets for long-press drag -->
-    <div class="notes-folder-bar" id="noteFolderBar" role="tablist" aria-label="메모 폴더"></div>
+    <!-- v2.0.10: folder chips (전체 · 미분류 · 사용자 폴더) — drop targets for long-press drag; + 폴더 stays pinned on the right -->
+    <div class="notes-folder-row">
+      <div class="notes-folder-bar" id="noteFolderBar" role="tablist" aria-label="메모 폴더"></div>
+      <button type="button" class="folder-add-btn" id="folderAddBtn" aria-label="새 폴더 추가"></button>
+    </div>
     <div class="notes-grid" id="notesGrid"></div>
   </section>
 
