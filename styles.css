@@ -6592,6 +6592,14 @@ html:not([data-theme="retro"]) .tl-card {
   box-shadow: none;
   border-radius: 22px;
 }
+/* 주(타임라인) 보기 — 인라인 파스텔 대신 투톤 블루 두 색 교차 */
+html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(odd) .tl-card { background: var(--tw-sky) !important; }
+html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(odd) .tl-card .tl-card-title { color: var(--tw-on-sky); }
+html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(odd) .tl-card .tl-card-time { color: var(--tw-on-sky); opacity: 0.82; }
+html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(even) .tl-card { background: var(--tw-deep) !important; }
+html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(even) .tl-card .tl-card-title { color: var(--tw-on-deep); }
+html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(even) .tl-card .tl-card-time { color: var(--tw-on-deep-soft); }
+html:not([data-theme="retro"]) .timeline-list .tl-dots { color: var(--tw-deep) !important; }
 html:not([data-theme="retro"]) .tl-now-pill { background: var(--tw-deep); color: var(--tw-on-deep); box-shadow: none; }
 html:not([data-theme="retro"]) .tl-dots { background-image: none; background: currentColor; width: 2px; opacity: 0.22; }
 html:not([data-theme="retro"]) .tl-card-badge { background: var(--tw-deep); color: var(--tw-on-deep); }
