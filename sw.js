@@ -31,9 +31,8 @@ self.addEventListener('activate', (e) => {
 });
 
 function isNavigation(request, url) {
-  return request.mode === 'navigate' ||
-    url.pathname.endsWith('/') ||
-    url.pathname.endsWith('/index.html');
+  return url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') ||
+    (request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(url.pathname));
 }
 
 // 버전 쿼리(?v=21)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
@@ -48,16 +47,18 @@ function isCodeAsset(url) {
 
 // 네트워크 응답을 돌려주고, 성공하면 정규화 키로 캐시에 덮어쓴다(오프라인 폴백용).
 // 캐시 쓰기는 waitUntil로 묶여 응답이 끝난 뒤에도 워커가 살아 있을 때까지 저장된다.
-function networkFirstWithCache(event, key, requestUrl) {
+function networkFirstWithCache(event, key, requestUrl, dbg) {
   const net = fetch(requestUrl, { cache: 'no-store', credentials: 'same-origin' })
     .then((res) => {
+      if (dbg) dbg(`net status=${res && res.status} ok=${res && res.ok} type=${res && res.type} redirected=${res && res.redirected} url=${res && res.url}`);
       if (res && res.ok) {
         const clone = res.clone();
         return caches.open(CACHE)
           .then((c) => c.put(key, clone))
+          .then(() => { if (dbg) dbg('put ok ' + key); })
           .catch((err) => {
             console.warn('[sw] cache put failed', key, err);
-            // TEMP DEBUG (v21 검증 중 제거): 실패 원인을 페이지에서 읽을 수 있게 기록
+            if (dbg) dbg(`put FAIL ${key} :: ${err && (err.stack || err)} :: clone=${clone.type}/${clone.status}`);
             return caches.open('sw-debug-v21')
               .then((d) => d.put('/schedule/__swdebug__', new Response(`${key}\n${err && (err.stack || err)}\nput=${clone.type}/${clone.status}`)))
               .catch(() => {});
@@ -96,7 +97,9 @@ self.addEventListener('fetch', (e) => {
   // v2.0.11: CSS / JS / manifest → network-first (오프라인일 때만 캐시 폴백).
   // 예전처럼 cache-first로 두면 새 index.html + 옛 styles.css/app.js가 섞여 UI가 깨진다.
   if (isCodeAsset(url)) {
-    e.respondWith(networkFirstWithCache(e, cacheKeyFor(url), e.request.url));
+    const dbg = (m) => { caches.open('sw-debug-v21').then((d) => d.put('/schedule/__dbg__' + url.pathname.split('/').pop(), new Response(String(m)))).catch(() => {}); };
+    dbg(`enter ${url.href} dest=${e.request.destination} mode=${e.request.mode}`);
+    e.respondWith(networkFirstWithCache(e, cacheKeyFor(url), e.request.url, dbg));
     return;
   }
 
