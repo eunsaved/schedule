@@ -14,6 +14,12 @@
     trash: `<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M7.5 7l.8 12.2a1.6 1.6 0 0 0 1.6 1.5h4.2a1.6 1.6 0 0 0 1.6-1.5L16.5 7"/></svg>`,
     search: `<svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>`,
     pin: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14.7 3.3a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1-.4 1.65l-3.15.9-3.6 3.6.7 3.25a1 1 0 0 1-1.7.92l-2.85-2.85-4.7 4.7a.85.85 0 0 1-1.2-1.2l4.7-4.7-2.85-2.85a1 1 0 0 1 .92-1.7l3.25.7 3.6-3.6.9-3.15a1 1 0 0 1 .28-.42z"/></svg>`,
+    // v2.0.10: outlined pin for un-pinned D-Day cards (filled pin = pinned) + notes folder/sort icons
+    pinOutline: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 3.6a.9.9 0 0 1 1.3 0l4.4 4.4a.9.9 0 0 1-.36 1.48l-3.05.87-3.45 3.45.67 3.1a.9.9 0 0 1-1.53.83l-2.73-2.73-4.5 4.5"/><path d="M10.55 14.95l-3.1-3.1 3.1.03 2.9-3.4.87-3.05a.9.9 0 0 1 .38-.48"/></svg>`,
+    folder: `<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5A2 2 0 0 1 5.5 4.5h3.6a2 2 0 0 1 1.5.68l1.05 1.2h7.35a2 2 0 0 1 2 2v9.12a2 2 0 0 1-2 2h-13.5a2 2 0 0 1-2-2V6.5z"/></svg>`,
+    inbox: `<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5l2.2-7.2a2 2 0 0 1 1.9-1.4h7.8a2 2 0 0 1 1.9 1.4L20 13.5"/><path d="M4 13.5h4.4l1 2.2h5.2l1-2.2H20v3.7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3.7z"/></svg>`,
+    sort: `<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5v15M8 19.5l-3-3M8 19.5l3-3M16 19.5v-15M16 4.5l-3 3M16 4.5l3 3"/></svg>`,
+    folderPlus: `<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5A2 2 0 0 1 5.5 4.5h3.6a2 2 0 0 1 1.5.68l1.05 1.2h7.35a2 2 0 0 1 2 2v9.12a2 2 0 0 1-2 2h-13.5a2 2 0 0 1-2-2V6.5z"/><path d="M12 11.2v5.2M9.4 13.8h5.2"/></svg>`,
     repeat: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3.5 3.5L17 9.5"/><path d="M3.5 11.5V9a3 3 0 0 1 3-3h14"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 12.5V15a3 3 0 0 1-3 3h-14"/></svg>`,
     settings: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
     apple: `<svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.8-3.5.8-.7 0-1.9-.8-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.4-.9-2.4-3.5zM14.2 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>`
@@ -427,10 +433,20 @@
   const TAB_ORDER = ["calendar", "todo", "diary", "notes", "settings"];
   const TAB_TITLES = { calendar: "일정", todo: "할 일", diary: "일기", notes: "메모", settings: "설정" };
 
+  let tabRenderRaf = 0;
+  function renderTabContent(tab) {
+    if (tab === "diary") renderDiary();
+    if (tab === "notes") renderNotes();
+    if (tab === "todo") renderTodos();
+    if (tab === "calendar") renderCalendarAll();
+  }
+
   function switchTab(tab) {
     activeTab = tab;
-    const idx = TAB_ORDER.indexOf(tab);
-    document.getElementById("dockLens").style.transform = `translateX(${idx * 100}%)`;
+    const idx = Math.max(0, TAB_ORDER.indexOf(tab));
+    // v2.0.10: translate3d keeps the traveling lens on the GPU compositor. The tab re-render is pushed
+    // two frames out so the lens transition gets its first paint without competing with the innerHTML work.
+    document.getElementById("dockLens").style.transform = `translate3d(${idx * 100}%, 0, 0)`;
     document.querySelectorAll(".dock-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tab}`));
     document.getElementById("headerTitle").textContent = TAB_TITLES[tab];
@@ -439,10 +455,14 @@
     fab.classList.toggle("hidden", tab === "diary" || tab === "settings");
 
     try { sessionStorage.setItem("activeTab", tab); } catch (_) {}
-    if (tab === "diary") renderDiary();
-    if (tab === "notes") renderNotes();
-    if (tab === "todo") renderTodos();
-    if (tab === "calendar") renderCalendarAll();
+
+    if (tabRenderRaf) cancelAnimationFrame(tabRenderRaf);
+    tabRenderRaf = requestAnimationFrame(() => {
+      tabRenderRaf = requestAnimationFrame(() => {
+        tabRenderRaf = 0;
+        if (activeTab === tab) renderTabContent(tab);
+      });
+    });
   }
 
   document.querySelectorAll(".dock-btn").forEach((btn) => {
@@ -468,11 +488,16 @@
     ".trash-purge-btn", ".trash-empty-btn", ".check-ring", ".mini-del-btn", ".theme-card",
     ".mood-btn", "button.settings-row", ".sec-add-btn", ".cat-chip", ".tint-opt", ".toggle",
     ".ios-switch", ".prio-cycle-btn",
-    ".day-cell", ".week-day-tile", ".dday-card", ".event-card", ".todo-body", ".note-card",
+    // v2.0.10: date tiles (.day-cell, .week-day-tile, .mood-day) are deliberately NOT covered anymore —
+    // the native switch input swallowed vertical scroll gestures on iOS. Scrolling wins; tiles use tap-only guard.
+    ".dday-card", ".event-card", ".todo-body", ".note-card",
     ".diary-entry-card", ".tl-card",
-    ".search-open-btn", ".search-chip", ".search-result", ".search-close-btn", ".mood-day",
-    ".mood-nav-btn", ".mood-analysis-toggle", ".mood-total", ".dday-sort-btn", ".dday-pin-toggle"
+    ".search-open-btn", ".search-chip", ".search-result", ".search-close-btn",
+    ".mood-nav-btn", ".mood-analysis-toggle", ".mood-total", ".dday-sort-btn", ".dday-pin-toggle",
+    ".notes-sort-btn", ".notes-sort-opt", ".folder-add-btn"
   ].join(",");
+  // Never lay a native-switch overlay over scrollable grid cells.
+  const NO_HAPTIC_OVERLAY_SELECTOR = ".day-cell, .week-day-tile, .mood-day";
 
   let lastHapticAt = 0;
   function triggerHaptic(pattern = 10) {
@@ -488,6 +513,7 @@
     if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
     if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT") return;
     if (el.classList.contains("apple")) return; // non-interactive apple-sourced check ring
+    if (el.matches && el.matches(NO_HAPTIC_OVERLAY_SELECTOR)) return; // v2.0.10: scroll-safe date tiles
     for (let i = 0; i < el.children.length; i++) {
       if (el.children[i].classList && el.children[i].classList.contains("haptic-overlay")) return;
     }
@@ -721,7 +747,7 @@
     const items = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && /^(ev|todo|diary|note):/.test(k)) {
+      if (k && (/^(ev|todo|diary|note):/.test(k) || k === "cfg:noteFolders" || k === "cfg:noteSort")) {
         items[k] = localStorage.getItem(k);
       }
     }
@@ -732,7 +758,7 @@
     if (!payload || typeof payload.items !== "object") throw new Error("잘못된 백업 파일이에요");
     let count = 0;
     Object.entries(payload.items).forEach(([k, v]) => {
-      if (/^(ev|todo|diary|note):/.test(k) && typeof v === "string") {
+      if ((/^(ev|todo|diary|note):/.test(k) || k === "cfg:noteFolders" || k === "cfg:noteSort") && typeof v === "string") {
         localStorage.setItem(k, v);
         count++;
       }
@@ -1014,12 +1040,14 @@
       const col = CAT_COLORS[ev.calendar] || "var(--accent)";
       const badge = diff === 0 ? "D-Day" : `D-${diff}`;
       const canPin = ev.source === "local";
+      // v2.0.10: pinned cards are unmistakable at a glance — filled blue “고정” badge, accent rim + left bar,
+      // blue-tinted glass; un-pinned cards stay calm with a light outlined pin button.
       const pinnedBadge = ev.pinned ? `<span class="dday-pin-badge">${ICONS.pin}<span>고정</span></span>` : "";
       const pinBtn = canPin
-        ? `<button type="button" class="dday-pin-toggle ${ev.pinned ? "on" : ""}" data-ddaypin="${esc(ev.event_id)}" aria-pressed="${ev.pinned ? "true" : "false"}" aria-label="${ev.pinned ? "D-Day 고정 해제" : "D-Day 고정"}">${ICONS.pin}</button>`
+        ? `<button type="button" class="dday-pin-toggle ${ev.pinned ? "on" : ""}" data-ddaypin="${esc(ev.event_id)}" aria-pressed="${ev.pinned ? "true" : "false"}" aria-label="${ev.pinned ? "D-Day 고정 해제" : "D-Day 고정"}">${ev.pinned ? ICONS.pin : ICONS.pinOutline}</button>`
         : "";
       return `
-        <div class="dday-card glass ${ev.pinned ? "pinned" : ""}" data-jump="${esc(ev.startKey)}">
+        <div class="dday-card glass ${ev.pinned ? "pinned" : ""}" data-jump="${esc(ev.startKey)}" data-pinned="${ev.pinned ? "1" : "0"}">
           <div class="dday-top">
             <span class="dday-badge num-tick" style="background:${col}">${badge}</span>
             ${pinnedBadge}
@@ -1847,7 +1875,7 @@
     if (raw) {
       try {
         const d = JSON.parse(raw);
-        selectedMood = normalizeMood(d.mood);
+        selectedMood = entryMoodOf(d); // v2.0.10: 하루 1개 신호등
         document.getElementById("diaryTitleInput").value = d.title || "";
         document.getElementById("diaryBodyInput").value = d.body || "";
         document.getElementById("diaryTagsInput").value = (d.tags || []).join(", ");
@@ -1930,12 +1958,39 @@
 
   function moodLabelOf(id) { return id === "red" ? "빨강" : id === "yellow" ? "노랑" : "초록"; }
 
+  // v2.0.10: 신호등은 하루에 딱 하나 — 날짜(date)당 신호등은 정확히 1개.
+  // 옛 데이터에 moods 배열(중복 선택)이 남아 있거나 같은 날짜 항목이 겹쳐 있어도 최신 1개 기준으로 병합한다.
+  function entryMoodOf(entry) {
+    if (!entry || typeof entry !== "object") return "green";
+    if (entry.mood != null && entry.mood !== "") return normalizeMood(entry.mood);
+    if (Array.isArray(entry.moods) && entry.moods.length) return normalizeMood(entry.moods[entry.moods.length - 1]);
+    return "green";
+  }
+
+  // 옛 다중 신호등(moods 배열)을 하루 1개 모델로 로컬 데이터에 정리해 둔다 (백업·분석도 하루 1건으로 일치).
+  function normalizeDiaryStorage() {
+    let changed = 0;
+    readPrefix("diary:").forEach(({ key, data }) => {
+      if (!data || typeof data !== "object") return;
+      const hasMoods = Array.isArray(data.moods) || (data.mood != null && typeof data.mood !== "string");
+      if (!hasMoods) return;
+      const next = { ...data, mood: entryMoodOf(data) };
+      delete next.moods;
+      try { localStorage.setItem(key, JSON.stringify(next)); changed += 1; } catch (_) {}
+    });
+    return changed;
+  }
+
+  // date → 단일 신호등 id 문자열 (하루 1개)
   function getDiaryMoodMap(entries) {
     const map = {};
+    const latest = {};
     entries.forEach((e) => {
-      map[e.date] = (Array.isArray(e.moods) && e.moods.length)
-        ? e.moods.map(normalizeMood)
-        : [normalizeMood(e.mood)];
+      if (!e || !e.date) return;
+      const ts = Number(e.updatedAt) || 0;
+      if (latest[e.date] != null && latest[e.date] > ts) return;
+      latest[e.date] = ts;
+      map[e.date] = entryMoodOf(e);
     });
     return map;
   }
@@ -1945,7 +2000,8 @@
     let total = 0;
     Object.keys(map).forEach((date) => {
       if (Number(String(date).slice(0, 4)) !== year) return;
-      map[date].forEach((m) => { counts[m] = (counts[m] || 0) + 1; total += 1; });
+      counts[normalizeMood(map[date])] += 1;
+      total += 1; // 하루 1건
     });
     return { counts, total };
   }
@@ -2008,12 +2064,13 @@
     const prefix = `${year}-${pad(month + 1)}-`;
     const counts = { red: 0, yellow: 0, green: 0 };
     let recordedDays = 0;
-    let total = 0;
     Object.keys(map).forEach((date) => {
       if (!String(date).startsWith(prefix)) return;
       recordedDays += 1;
-      map[date].forEach((m) => { counts[m] = (counts[m] || 0) + 1; total += 1; });
+      counts[normalizeMood(map[date])] += 1;
     });
+    // v2.0.10: 하루 1개 기준 — 빨강 + 노랑 + 초록 = 기록한 날 = 총합
+    const total = recordedDays;
     const ranked = MOODS.map((m) => ({ id: m.id, color: m.color, n: counts[m.id] || 0 })).sort((a, b) => b.n - a.n);
     const dominant = ranked[0];
     const pct = total ? Math.round(((dominant && dominant.n) || 0) / total * 100) : 0;
@@ -2092,19 +2149,14 @@
         cells.push({ key: localDateKey(dt), num: d, other: true });
       }
       grid.innerHTML = cells.map((c) => {
-        const moods = map[c.key] || [];
+        const mood = map[c.key] || null; // v2.0.10: 하루 1개 신호등
         const isToday = c.key === todayKey;
-        let tile;
-        if (!moods.length) {
-          tile = `<span class="mood-tile empty">${c.num}</span>`;
-        } else if (moods.length === 1) {
-          tile = `<span class="mood-tile face">${moodFaceSvg(moods[0])}</span>`;
-        } else {
-          tile = `<span class="mood-tile multi">${moods.slice(0, 2).map((m) => `<span class="mood-mini-face">${moodFaceSvg(m)}</span>`).join("")}</span>`;
-        }
+        const tile = mood
+          ? `<span class="mood-tile face">${moodFaceSvg(mood)}</span>`
+          : `<span class="mood-tile empty">${c.num}</span>`;
         const [cy, cm, cd] = c.key.split("-").map(Number);
-        const label = moods.length
-          ? `${cm}월 ${cd}일 · ${moods.map(moodLabelOf).join(", ")} 기록`
+        const label = mood
+          ? `${cm}월 ${cd}일 · ${moodLabelOf(mood)} 기록`
           : `${cm}월 ${cd}일 · 기록 없음`;
         return `<button type="button" class="mood-day ${isToday ? "today" : ""} ${c.other ? "other" : ""}" data-mooddate="${c.key}" aria-label="${label}">${tile}</button>`;
       }).join("");
@@ -2159,7 +2211,7 @@
     }
 
     hist.innerHTML = entries.map((e) => {
-      const m = MOODS.find((x) => x.id === normalizeMood(e.mood)) || MOODS[2];
+      const m = MOODS.find((x) => x.id === entryMoodOf(e)) || MOODS[2];
       return `
         <div class="diary-entry-card glass" data-diarydate="${esc(e.date)}">
           <div class="diary-entry-top">
@@ -2261,19 +2313,310 @@
     refreshHapticOverlays();
   }
 
+  // ===== v2.0.10: 메모 폴더 · 정렬 · 길게 눌러 옮기기 =====
+  const NOTE_FOLDER_KEY = "cfg:noteFolders";
+  const NOTE_SORT_KEY = "cfg:noteSort";
+  const NOTE_SORTS = [
+    { id: "updated", label: "최근 수정 순" },
+    { id: "titleAsc", label: "가나다 순" },
+    { id: "titleDesc", label: "가나다 역순" },
+    { id: "createdDesc", label: "생성일 최신 순" },
+    { id: "createdAsc", label: "생성일 오래된 순" }
+  ];
+  let noteFolderFilter = "all"; // all | unfiled | folder id
+  let selectedNoteFolderId = null; // folder chosen inside the note editor sheet
+  let folderMenuId = null;
+  let folderEditId = null;
+  let folderEditFromSheet = false;
+
+  function getNoteFolders() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(NOTE_FOLDER_KEY) || "[]");
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .filter((f) => f && typeof f.id === "string" && typeof f.name === "string")
+        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+    } catch (_) { return []; }
+  }
+
+  function saveNoteFolders(list) {
+    try { localStorage.setItem(NOTE_FOLDER_KEY, JSON.stringify(list)); } catch (_) {}
+    if (typeof scheduleAutoGdriveBackup === "function") scheduleAutoGdriveBackup();
+  }
+
+  function noteFolderName(id) {
+    if (!id) return "미분류";
+    const f = getNoteFolders().find((x) => x.id === id);
+    return f ? f.name : "미분류";
+  }
+
+  function getNoteSort() {
+    try {
+      const s = localStorage.getItem(NOTE_SORT_KEY);
+      return NOTE_SORTS.some((o) => o.id === s) ? s : "updated";
+    } catch (_) { return "updated"; }
+  }
+
+  function setNoteSort(id) {
+    const valid = NOTE_SORTS.some((o) => o.id === id) ? id : "updated";
+    try { localStorage.setItem(NOTE_SORT_KEY, valid); } catch (_) {}
+    setNoteSortMenu(false);
+    renderNotes();
+    triggerHaptic(10);
+  }
+
+  function syncNoteSortUI() {
+    const cur = getNoteSort();
+    const meta = NOTE_SORTS.find((o) => o.id === cur) || NOTE_SORTS[0];
+    const lbl = document.getElementById("noteSortLabel");
+    if (lbl) lbl.textContent = meta.label;
+    document.querySelectorAll("#noteSortMenu .notes-sort-opt").forEach((b) => {
+      const on = b.dataset.notesort === cur;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+
+  function setNoteSortMenu(open) {
+    const menu = document.getElementById("noteSortMenu");
+    const btn = document.getElementById("noteSortBtn");
+    if (!menu || !btn) return;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.classList.toggle("open", !!open);
+  }
+
+  const noteSortIconEl = document.getElementById("noteSortIcon");
+  if (noteSortIconEl) noteSortIconEl.innerHTML = ICONS.sort;
+  const noteSortBtnEl = document.getElementById("noteSortBtn");
+  if (noteSortBtnEl) noteSortBtnEl.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const menu = document.getElementById("noteSortMenu");
+    setNoteSortMenu(!!(menu && menu.hidden));
+    triggerHaptic(8);
+  });
+  document.querySelectorAll("#noteSortMenu .notes-sort-opt").forEach((b) => {
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setNoteSort(b.dataset.notesort);
+    });
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!e.target || !e.target.closest) return;
+    if (!e.target.closest(".notes-sort-wrap")) setNoteSortMenu(false);
+  }, { passive: true });
+
+  function noteCompare(a, b) {
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1; // pinned notes stay on top
+    const mode = getNoteSort();
+    const ta = String(a.title || "");
+    const tb = String(b.title || "");
+    switch (mode) {
+      case "titleAsc": return ta.localeCompare(tb, "ko") || String(a.id).localeCompare(String(b.id));
+      case "titleDesc": return tb.localeCompare(ta, "ko") || String(b.id).localeCompare(String(a.id));
+      case "createdDesc": return (Number(b.createdAt) || Number(b.updatedAt) || 0) - (Number(a.createdAt) || Number(a.updatedAt) || 0);
+      case "createdAsc": return (Number(a.createdAt) || Number(a.updatedAt) || 0) - (Number(b.createdAt) || Number(b.updatedAt) || 0);
+      case "updated":
+      default: return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+    }
+  }
+
+  function renderNoteFolderBar(allNotes, folders) {
+    const bar = document.getElementById("noteFolderBar");
+    if (!bar) return;
+    const total = allNotes.length;
+    const unfiled = allNotes.filter((n) => !n.folderId).length;
+    const counts = {};
+    allNotes.forEach((n) => { if (n.folderId) counts[n.folderId] = (counts[n.folderId] || 0) + 1; });
+    const isAll = noteFolderFilter === "all";
+    const isUnfiled = noteFolderFilter === "unfiled";
+    let html = "";
+    html += `<button type="button" class="folder-chip folder-chip-all ${isAll ? "active" : ""}" data-folderfilter="all" role="tab" aria-selected="${isAll ? "true" : "false"}">`
+      + `<span class="folder-name">전체</span><span class="folder-count">${total}</span></button>`;
+    html += `<div class="folder-chip folder-chip-drop ${isUnfiled ? "active" : ""}" data-folderfilter="unfiled" data-dropfolder="unfiled" role="tab" tabindex="0" aria-selected="${isUnfiled ? "true" : "false"}">`
+      + `<span class="folder-ic">${ICONS.inbox}</span><span class="folder-name">미분류</span><span class="folder-count">${unfiled}</span></div>`;
+    folders.forEach((f) => {
+      const on = noteFolderFilter === f.id;
+      html += `<div class="folder-chip folder-chip-drop ${on ? "active" : ""}" data-folderfilter="${esc(f.id)}" data-dropfolder="${esc(f.id)}" role="tab" tabindex="0" aria-selected="${on ? "true" : "false"}">`
+        + `<span class="folder-ic">${ICONS.folder}</span><span class="folder-name">${esc(f.name)}</span><span class="folder-count">${counts[f.id] || 0}</span>`
+        + `<button type="button" class="folder-more" data-foldermore="${esc(f.id)}" aria-label="${esc(f.name)} 폴더 관리">⋯</button></div>`;
+    });
+    html += `<button type="button" class="folder-add-btn" id="folderAddBtn" aria-label="새 폴더 추가">${ICONS.folderPlus}<span>폴더</span></button>`;
+    bar.innerHTML = html;
+
+    bar.querySelectorAll("[data-folderfilter]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        if (e.target.closest && e.target.closest(".folder-more")) return;
+        if (noteDrag.active) return;
+        const next = el.dataset.folderfilter;
+        if (noteFolderFilter === next) return;
+        noteFolderFilter = next;
+        triggerHaptic(8);
+        renderNotes();
+      });
+      // long-press a user folder chip → rename / delete sheet
+      if (el.dataset.dropfolder && el.dataset.dropfolder !== "unfiled") {
+        let pressTimer = 0;
+        let sx = 0, sy = 0;
+        el.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          if (e.target.closest && e.target.closest(".folder-more")) return;
+          sx = e.clientX; sy = e.clientY;
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(() => { pressTimer = 0; openFolderMenu(el.dataset.folderfilter); }, 520);
+        });
+        el.addEventListener("pointermove", (e) => {
+          if (!pressTimer) return;
+          if (Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { clearTimeout(pressTimer); pressTimer = 0; }
+        });
+        el.addEventListener("pointerup", () => { clearTimeout(pressTimer); pressTimer = 0; });
+        el.addEventListener("pointercancel", () => { clearTimeout(pressTimer); pressTimer = 0; });
+      }
+    });
+    bar.querySelectorAll("[data-foldermore]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openFolderMenu(btn.dataset.foldermore);
+      });
+    });
+    const addBtn = document.getElementById("folderAddBtn");
+    if (addBtn) addBtn.addEventListener("click", () => openFolderEdit(null, false));
+  }
+
+  function openFolderMenu(id) {
+    const f = getNoteFolders().find((x) => x.id === id);
+    if (!f) return;
+    folderMenuId = id;
+    document.getElementById("folderMenuTitle").textContent = f.name;
+    const sheet = document.getElementById("folderMenuSheet");
+    sheet._hideToken = (sheet._hideToken || 0) + 1;
+    clearTimeout(sheet._closeTimer);
+    sheet.classList.remove("closing");
+    sheet.classList.add("open");
+    refreshHapticOverlays();
+    triggerHaptic(10);
+  }
+
+  function openFolderEdit(id, fromSheet) {
+    folderEditId = id || null;
+    folderEditFromSheet = !!fromSheet;
+    const f = id ? getNoteFolders().find((x) => x.id === id) : null;
+    document.getElementById("folderEditTitle").textContent = f ? "폴더 이름 변경" : "새 폴더";
+    const inp = document.getElementById("folderNameInput");
+    inp.value = f ? f.name : "";
+    const modal = document.getElementById("folderEditModal");
+    modal._hideToken = (modal._hideToken || 0) + 1;
+    clearTimeout(modal._closeTimer);
+    modal.classList.remove("closing");
+    modal.classList.add("open");
+    setTimeout(() => { try { inp.focus(); } catch (_) {} }, 140);
+    refreshHapticOverlays();
+    triggerHaptic(8);
+  }
+
+  function closeFolderEdit() {
+    hideBackdrop(document.getElementById("folderEditModal"));
+    folderEditId = null;
+    folderEditFromSheet = false;
+  }
+
+  function saveFolderName() {
+    const inp = document.getElementById("folderNameInput");
+    const name = inp.value.trim();
+    if (!name) { showToast("폴더 이름을 입력해 주세요"); return; }
+    const list = getNoteFolders();
+    if (folderEditId) {
+      const f = list.find((x) => x.id === folderEditId);
+      if (f) f.name = name;
+      saveNoteFolders(list);
+      showToast("폴더 이름을 바꿨어요");
+    } else {
+      const id = uid("fld");
+      const maxOrder = list.reduce((m, x) => Math.max(m, Number(x.order) || 0), 0);
+      list.push({ id, name, createdAt: Date.now(), order: maxOrder + 1 });
+      saveNoteFolders(list);
+      if (folderEditFromSheet) {
+        selectedNoteFolderId = id;
+        renderNoteFolderPicker();
+      } else {
+        noteFolderFilter = id;
+      }
+      showToast(`'${name}' 폴더를 만들었어요`);
+    }
+    closeFolderEdit();
+    renderNotes();
+    triggerHaptic(12);
+  }
+
+  function requestFolderDelete(id) {
+    const f = getNoteFolders().find((x) => x.id === id);
+    if (!f) return;
+    openConfirmDelete({
+      title: `'${f.name}' 폴더를 삭제할까요?`,
+      message: "폴더 안의 메모는 삭제되지 않고 '미분류'로 옮겨져요.",
+      confirmText: "삭제",
+      onConfirm: () => {
+        saveNoteFolders(getNoteFolders().filter((x) => x.id !== id));
+        readPrefix("note:").forEach(({ key, data }) => {
+          if (data && data.folderId === id) {
+            const next = { ...data, folderId: null };
+            try { localStorage.setItem(key, JSON.stringify(next)); } catch (_) {}
+          }
+        });
+        if (noteFolderFilter === id) noteFolderFilter = "all";
+        if (selectedNoteFolderId === id) selectedNoteFolderId = null;
+        renderNotes();
+        triggerHaptic(14);
+        showToast(`'${f.name}' 폴더를 삭제했어요`);
+      }
+    });
+  }
+
+  document.getElementById("folderEditCancelBtn").addEventListener("click", closeFolderEdit);
+  document.getElementById("folderSaveBtn").addEventListener("click", saveFolderName);
+  document.getElementById("folderNameInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); saveFolderName(); }
+  });
+  document.getElementById("folderMenuRenameBtn").addEventListener("click", () => {
+    const id = folderMenuId;
+    closeSheet("folderMenuSheet");
+    if (id) setTimeout(() => openFolderEdit(id, false), 30);
+  });
+  document.getElementById("folderMenuDeleteBtn").addEventListener("click", () => {
+    const id = folderMenuId;
+    closeSheet("folderMenuSheet");
+    if (id) setTimeout(() => requestFolderDelete(id), 30);
+  });
+
   function renderNotes() {
     const q = document.getElementById("noteSearchInput").value.trim().toLowerCase();
-    const notes = readPrefix("note:")
+    const folders = getNoteFolders();
+    const folderIds = new Set(folders.map((f) => f.id));
+    if (noteFolderFilter !== "all" && noteFolderFilter !== "unfiled" && !folderIds.has(noteFolderFilter)) noteFolderFilter = "all";
+    const allNotes = readPrefix("note:")
       .map(({ key, data }) => ({ id: key.slice(5), ...data }))
-      .filter((n) => !q || (n.title || "").toLowerCase().includes(q) || (n.body || "").toLowerCase().includes(q))
-      .sort((a, b) => {
-        if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
-        return (b.updatedAt || 0) - (a.updatedAt || 0);
-      });
+      .map((n) => ({ ...n, folderId: n.folderId && folderIds.has(n.folderId) ? n.folderId : null }));
+
+    renderNoteFolderBar(allNotes, folders);
+    syncNoteSortUI();
+
+    const notes = allNotes
+      .filter((n) => {
+        if (q && !((n.title || "").toLowerCase().includes(q) || (n.body || "").toLowerCase().includes(q))) return false;
+        if (noteFolderFilter === "unfiled") return !n.folderId;
+        if (noteFolderFilter !== "all") return n.folderId === noteFolderFilter;
+        return true;
+      })
+      .sort(noteCompare);
 
     const grid = document.getElementById("notesGrid");
     if (!notes.length) {
-      grid.innerHTML = `<div class="empty-state glass" style="grid-column:1/-1;">${q ? "검색 결과가 없어요." : "저장된 메모가 없어요.<br>오른쪽 아래 + 버튼으로 메모를 남겨 보세요."}</div>`;
+      let emptyMsg;
+      if (q) emptyMsg = "검색 결과가 없어요.";
+      else if (noteFolderFilter === "unfiled") emptyMsg = "미분류 메모가 없어요.<br>메모를 길게 눌러 폴더로 옮겨 보세요.";
+      else if (noteFolderFilter !== "all") emptyMsg = "이 폴더에 메모가 없어요.<br>메모를 길게 눌러 이 폴더 위에 놓아 보세요.";
+      else emptyMsg = "저장된 메모가 없어요.<br>오른쪽 아래 + 버튼으로 메모를 남겨 보세요.";
+      grid.innerHTML = `<div class="empty-state glass" style="grid-column:1/-1;">${emptyMsg}</div>`;
       return;
     }
 
@@ -2281,6 +2624,8 @@
       const tint = (NOTE_TINTS.find((t) => t.id === n.tint) || NOTE_TINTS[0]).color;
       const d = new Date(n.updatedAt || Date.now());
       const timeStr = `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const folderName = n.folderId ? noteFolderName(n.folderId) : "";
+      const folderTag = folderName ? `<span class="note-folder-tag">${ICONS.folder}<span>${esc(folderName)}</span></span>` : "";
       return `
         <div class="note-card glass" data-noteid="${esc(n.id)}">
           <div class="note-head">
@@ -2291,23 +2636,215 @@
             ${n.pinned ? `<span style="color:var(--accent)">${ICONS.pin}</span>` : ""}
           </div>
           <div class="note-preview">${esc(n.body || "")}</div>
-          <div class="note-time">${timeStr}</div>
+          <div class="note-foot">
+            <span class="note-time">${timeStr}</span>
+            ${folderTag}
+          </div>
         </div>
       `;
     }).join("");
 
     grid.querySelectorAll("[data-noteid]").forEach((card) => {
       card.addEventListener("click", () => {
+        if (performance.now() < noteDrag.suppressClickUntil) return; // v2.0.10: drop 직후 클릭 무시
         const raw = localStorage.getItem(`note:${card.dataset.noteid}`);
         if (raw) {
           try { openNoteSheet(card.dataset.noteid, JSON.parse(raw)); } catch (_) {}
         }
       });
+      card.addEventListener("pointerdown", (e) => onNoteCardPointerDown(e, card));
     });
     refreshHapticOverlays();
   }
 
   document.getElementById("noteSearchInput").addEventListener("input", renderNotes);
+
+  // ===== v2.0.10: 메모를 ~420ms 길게 누르면 들려서 손가락을 따라오고, 폴더 위에 놓으면 “쏙” —
+  //   · 10px 이상 움직이면 길게 누르기 취소 (평소 세로 스크롤을 절대 방해하지 않는다)
+  //   · 드래그 중에는 touchmove 기본 동작을 막아 스크롤 대신 카드가 움직인다
+  //   · 드롭: 미리보기가 폴더 중심으로 줄어들며 회전·소멸(300ms cubic-bezier(0.22,1,0.36,1)) + 폴더 톡 바운스
+  const noteDrag = {
+    timer: 0, pending: false, active: false, noteId: null, pointerId: null,
+    startX: 0, startY: 0, curX: 0, curY: 0, sourceEl: null, ghostEl: null,
+    hoverEl: null, raf: 0, autoTimer: 0, suppressClickUntil: 0
+  };
+  const NOTE_LONG_PRESS_MS = 420;
+
+  function cancelNotePressTimer() {
+    clearTimeout(noteDrag.timer);
+    noteDrag.timer = 0;
+    noteDrag.pending = false;
+  }
+
+  function setFolderHover(el) {
+    if (noteDrag.hoverEl === el) return;
+    if (noteDrag.hoverEl) noteDrag.hoverEl.classList.remove("drag-over");
+    noteDrag.hoverEl = el;
+    if (el) { el.classList.add("drag-over"); triggerHaptic(6); }
+  }
+
+  function beginNoteDrag() {
+    if (!noteDrag.pending || noteDrag.active) return;
+    const card = noteDrag.sourceEl;
+    const noteId = noteDrag.noteId;
+    if (!card || !noteId || !localStorage.getItem(`note:${noteId}`)) { cancelNotePressTimer(); return; }
+    noteDrag.pending = false;
+    noteDrag.timer = 0;
+    noteDrag.active = true;
+    const rect = card.getBoundingClientRect();
+    const ghost = card.cloneNode(true);
+    ghost.classList.add("note-drag-ghost");
+    ghost.removeAttribute("data-noteid");
+    ghost.style.width = `${rect.width}px`;
+    ghost.style.height = `${rect.height}px`;
+    ghost.style.left = `${rect.left}px`;
+    ghost.style.top = `${rect.top}px`;
+    ghost.style.transform = "translate3d(0, 0, 0) scale(1.03)";
+    document.body.appendChild(ghost);
+    card.classList.add("note-drag-source");
+    try { window.getSelection && window.getSelection().removeAllRanges(); } catch (_) {}
+    noteDrag.ghostEl = ghost;
+    noteDrag.curX = noteDrag.startX;
+    noteDrag.curY = noteDrag.startY;
+    document.documentElement.classList.add("note-dragging");
+    triggerHaptic(12);
+    // v2.0.10: edge auto-scroll (vertical page + horizontal folder bar) so far targets stay reachable
+    clearInterval(noteDrag.autoTimer);
+    noteDrag.autoTimer = setInterval(noteDragAutoScroll, 16);
+  }
+
+  function noteDragAutoScroll() {
+    if (!noteDrag.active) return;
+    let scrolled = false;
+    const vh = window.innerHeight || 0;
+    if (noteDrag.curY < 110) { window.scrollBy(0, -Math.min(14, Math.max(3, (110 - noteDrag.curY) / 4))); scrolled = true; }
+    else if (noteDrag.curY > vh - 110) { window.scrollBy(0, Math.min(14, Math.max(3, (noteDrag.curY - (vh - 110)) / 4))); scrolled = true; }
+    const bar = document.getElementById("noteFolderBar");
+    if (bar && bar.scrollWidth > bar.clientWidth + 2) {
+      const br = bar.getBoundingClientRect();
+      if (noteDrag.curY >= br.top - 30 && noteDrag.curY <= br.bottom + 30) {
+        const vw = window.innerWidth || 0;
+        if (noteDrag.curX < 46) { bar.scrollLeft -= 9; scrolled = true; }
+        else if (noteDrag.curX > vw - 46) { bar.scrollLeft += 9; scrolled = true; }
+      }
+    }
+    if (scrolled && !noteDrag.raf) noteDrag.raf = requestAnimationFrame(moveNoteGhost);
+  }
+
+  function moveNoteGhost() {
+    noteDrag.raf = 0;
+    if (!noteDrag.active || !noteDrag.ghostEl) return;
+    const dx = noteDrag.curX - noteDrag.startX;
+    const dy = noteDrag.curY - noteDrag.startY;
+    noteDrag.ghostEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.03) rotate(-0.6deg)`;
+    let el = null;
+    try {
+      const hit = document.elementFromPoint(noteDrag.curX, noteDrag.curY);
+      el = hit && hit.closest ? hit.closest(".folder-chip[data-dropfolder]") : null;
+    } catch (_) { el = null; }
+    setFolderHover(el);
+  }
+
+  function onNoteCardPointerDown(e, card) {
+    if (noteDrag.active) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (performance.now() < noteDrag.suppressClickUntil) return;
+    cancelNotePressTimer();
+    noteDrag.pending = true;
+    noteDrag.noteId = card.dataset.noteid;
+    noteDrag.sourceEl = card;
+    noteDrag.pointerId = e.pointerId == null ? null : e.pointerId;
+    noteDrag.startX = e.clientX;
+    noteDrag.startY = e.clientY;
+    noteDrag.timer = setTimeout(beginNoteDrag, NOTE_LONG_PRESS_MS);
+  }
+
+  function onNotePointerMove(e) {
+    if (noteDrag.pointerId !== null && e.pointerId !== noteDrag.pointerId) return;
+    if (noteDrag.pending) {
+      if (Math.hypot(e.clientX - noteDrag.startX, e.clientY - noteDrag.startY) > 10) cancelNotePressTimer();
+      return;
+    }
+    if (!noteDrag.active) return;
+    noteDrag.curX = e.clientX;
+    noteDrag.curY = e.clientY;
+    if (!noteDrag.raf) noteDrag.raf = requestAnimationFrame(moveNoteGhost);
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function onNoteTouchMove(e) {
+    if (!noteDrag.active) return;
+    if (e.cancelable) e.preventDefault(); // 드래그 중에는 페이지가 스크롤되지 않도록
+  }
+
+  function finishNoteDrag(e, cancelled) {
+    if (noteDrag.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== noteDrag.pointerId) return;
+    if (noteDrag.pending) { cancelNotePressTimer(); noteDrag.pointerId = null; return; }
+    if (!noteDrag.active) return;
+    noteDrag.active = false;
+    noteDrag.pointerId = null;
+    clearInterval(noteDrag.autoTimer);
+    noteDrag.autoTimer = 0;
+    if (noteDrag.raf) { cancelAnimationFrame(noteDrag.raf); noteDrag.raf = 0; }
+    const ghost = noteDrag.ghostEl;
+    const card = noteDrag.sourceEl;
+    const hover = noteDrag.hoverEl;
+    const noteId = noteDrag.noteId;
+    setFolderHover(null);
+    document.documentElement.classList.remove("note-dragging");
+    noteDrag.suppressClickUntil = performance.now() + 450;
+    if (card) card.classList.remove("note-drag-source");
+    noteDrag.ghostEl = null;
+
+    if (!cancelled && hover && hover.dataset.dropfolder) {
+      const dropKey = hover.dataset.dropfolder;
+      const rect = hover.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      if (ghost) {
+        void ghost.offsetWidth; // commit current transform first so the drop animates from the finger position
+        ghost.classList.add("note-drag-drop");
+        ghost.style.transform = `translate3d(${cx - noteDrag.startX}px, ${cy - noteDrag.startY}px, 0) scale(0.08) rotate(-14deg)`;
+        ghost.style.opacity = "0";
+        setTimeout(() => { if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 360);
+      }
+      hover.classList.add("folder-drop-bounce");
+      setTimeout(() => { if (hover) hover.classList.remove("folder-drop-bounce"); }, 560);
+      moveNoteToFolder(noteId, dropKey === "unfiled" ? null : dropKey);
+      return;
+    }
+    if (ghost) {
+      ghost.classList.add("note-drag-return");
+      ghost.style.transform = "translate3d(0, 0, 0) scale(1)";
+      ghost.style.opacity = "0";
+      setTimeout(() => { if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 240);
+    }
+  }
+
+  function moveNoteToFolder(noteId, folderId) {
+    const key = `note:${noteId}`;
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) {}
+    if (!data) return false;
+    const nextFolder = folderId || null;
+    if ((data.folderId || null) === nextFolder) {
+      showToast(nextFolder ? `'${noteFolderName(nextFolder)}'에 이미 있어요` : "이미 미분류에 있어요");
+      return false;
+    }
+    data.folderId = nextFolder;
+    localStorage.setItem(key, JSON.stringify(data));
+    if (typeof scheduleAutoGdriveBackup === "function") scheduleAutoGdriveBackup();
+    triggerHaptic(14);
+    showToast(`'${nextFolder ? noteFolderName(nextFolder) : "미분류"}'에 옮겼어요`);
+    // let the "쏙" + folder bounce finish before the list re-renders
+    setTimeout(() => { if (activeTab === "notes" && !noteDrag.active) renderNotes(); }, 580);
+    return true;
+  }
+
+  window.addEventListener("pointermove", onNotePointerMove, { passive: false });
+  window.addEventListener("pointerup", (e) => finishNoteDrag(e, false), { passive: true });
+  window.addEventListener("pointercancel", (e) => finishNoteDrag(e, true), { passive: true });
+  document.addEventListener("touchmove", onNoteTouchMove, { passive: false });
 
   function setNotePin(val) {
     ntPinned = !!val;
@@ -2318,16 +2855,42 @@
 
   document.getElementById("ntPinToggle").addEventListener("click", () => setNotePin(!ntPinned));
 
+  function renderNoteFolderPicker() {
+    const row = document.getElementById("ntFolderChips");
+    if (!row) return;
+    const folders = getNoteFolders();
+    if (selectedNoteFolderId && !folders.some((f) => f.id === selectedNoteFolderId)) selectedNoteFolderId = null;
+    const chip = (id, label) => `<button type="button" class="cat-chip ${selectedNoteFolderId === id ? "selected" : ""}" data-ntfolder="${id === null ? "none" : esc(id)}">${esc(label)}</button>`;
+    row.innerHTML = chip(null, "미분류") + folders.map((f) => chip(f.id, f.name)).join("")
+      + `<button type="button" class="cat-chip folder-pick-add" id="ntFolderAddChip">+ 새 폴더</button>`;
+    row.querySelectorAll("[data-ntfolder]").forEach((b) => {
+      b.addEventListener("click", () => {
+        selectedNoteFolderId = b.dataset.ntfolder === "none" ? null : b.dataset.ntfolder;
+        renderNoteFolderPicker();
+        triggerHaptic(8);
+      });
+    });
+    const addChip = document.getElementById("ntFolderAddChip");
+    if (addChip) addChip.addEventListener("click", () => openFolderEdit(null, true));
+    refreshHapticOverlays();
+  }
+
   function openNoteSheet(id = null, data = null) {
     editingNoteId = id;
     document.getElementById("noteSheetTitle").textContent = id ? "메모 편집" : "새 메모";
     document.getElementById("ntTitle").value = data ? (data.title || "") : "";
     document.getElementById("ntBody").value = data ? (data.body || "") : "";
     selectedNoteTint = data && data.tint ? data.tint : "blue";
+    selectedNoteFolderId = data && data.folderId && getNoteFolders().some((f) => f.id === data.folderId) ? data.folderId : null;
     setNotePin(data ? !!data.pinned : false);
     document.getElementById("ntDeleteBtn").style.display = id ? "block" : "none";
     renderNoteTints();
-    document.getElementById("noteSheet").classList.add("open");
+    renderNoteFolderPicker();
+    const sheet = document.getElementById("noteSheet");
+    sheet._hideToken = (sheet._hideToken || 0) + 1;
+    clearTimeout(sheet._closeTimer);
+    sheet.classList.remove("closing");
+    sheet.classList.add("open");
     refreshHapticOverlays();
   }
 
@@ -2336,8 +2899,14 @@
     const body = document.getElementById("ntBody").value.trim();
     if (!title && !body) { showToast("제목이나 내용을 입력해 주세요"); return; }
     const id = editingNoteId || uid("note");
+    let prev = null;
+    if (editingNoteId) { try { prev = JSON.parse(localStorage.getItem(`note:${id}`) || "null"); } catch (_) {} }
+    const nowTs = Date.now();
     localStorage.setItem(`note:${id}`, JSON.stringify({
-      title, body, tint: selectedNoteTint, pinned: ntPinned, updatedAt: Date.now()
+      title, body, tint: selectedNoteTint, pinned: ntPinned,
+      folderId: selectedNoteFolderId || null,
+      createdAt: (prev && Number(prev.createdAt)) || nowTs,
+      updatedAt: nowTs
     }));
     scheduleAutoGdriveBackup(); // v2.0.5: note saved
     closeSheet("noteSheet");
@@ -3707,10 +4276,22 @@
     setDiaryView, renderMoodView, renderMoodAnalysis, setMoodAnalysisOpen, shiftMoodMonth,
     moodStatsForYear, moodStreak, getDiaryMoodMap, moodFaceSvg,
     buildGcalPayload, buildEventRrule, parseGcalRecurrence, mapGoogleEventToLocal,
-    setTodoFilter, version: "2.0.9"
+    setTodoFilter, version: "2.0.10"
+  };
+
+  // v2.0.10 test hook (dock motion / single traffic light / note folders & sort / drag state)
+  window.__scheduleV210 = {
+    switchTab,
+    entryMoodOf, getDiaryMoodMap, normalizeDiaryStorage,
+    getNoteFolders, saveNoteFolders, noteFolderName, noteCompare,
+    getNoteSort, setNoteSort, setNoteSortMenu, moveNoteToFolder,
+    openFolderEdit, openFolderMenu, renderNotes, renderNoteFolderBar,
+    noteDrag,
+    version: "2.0.10"
   };
 
   // Initial render
+  normalizeDiaryStorage(); // v2.0.10: 옛 다중 신호등 데이터를 하루 1개로 정리
   purgeExpiredTrash();
   updateGdriveAutoUI();
   loadDiaryDate(todayKey);
@@ -3911,60 +4492,112 @@
     window.addEventListener("pointercancel", clear, { once: true });
   }, { passive: true });
 
+  // ===== v2.0.10: buttery dock lens motion =====
+  // - Plain taps NEVER touch the lens transition (v2.0.9 disabled it on every pointerdown, so the lens
+  //   snapped hard instead of gliding).
+  // - The transition is switched off only once a real horizontal drag passes the 8px slop.
+  // - pointermove is rAF-throttled and writes only transform (translate3d) so the lens stays on the GPU.
+  // - Right-edge overshoot uses (rawIdx - 4) (was - 3, which over-stretched past the last tab).
   const dockEl = document.querySelector(".dock");
   if (dockEl) {
-    let draggingDock = false;
-    let startX = 0;
-    let startIdx = 0;
-    let dockWidth = 1;
     const lens = document.getElementById("dockLens");
-    dockEl.addEventListener("pointerdown", (e) => {
-      draggingDock = true;
-      startX = e.clientX;
-      startIdx = TAB_ORDER.indexOf(activeTab);
-      dockWidth = dockEl.getBoundingClientRect().width || 1;
-      lens.style.transition = "none";
-      dockEl.style.transition = "none";
-    }, { passive: true });
-    window.addEventListener("pointermove", (e) => {
-      if (!draggingDock) return;
-      const dx = e.clientX - startX;
-      if (Math.abs(dx) < 8) return;
-      const tabW = dockWidth / 5;
-      let rawIdx = startIdx + dx / tabW;
+    const DOCK_DRAG_SLOP = 8;
+    const dock = {
+      pending: false, active: false, startX: 0, startY: 0, startIdx: 0, dockWidth: 1,
+      dx: 0, raf: 0, pointerId: null, suppressClickUntil: 0
+    };
+    const lensX = (idx) => `translate3d(${idx * 100}%, 0, 0)`;
+    const applyDockFrame = () => {
+      dock.raf = 0;
+      if (!dock.active) return;
+      const dx = dock.dx;
+      const tabW = dock.dockWidth / 5;
+      const rawIdx = dock.startIdx + dx / tabW;
       if (rawIdx < 0) {
-        const pull = Math.max(-22, dx * 0.24);
-        dockEl.style.transform = `translateX(${pull * 0.55}px) scaleX(${1 + Math.abs(pull) / 260})`;
-        lens.style.transform = `translateX(0%)`;
+        const pull = Math.max(-18, rawIdx * tabW * 0.24);
+        dockEl.style.transform = `translate3d(${pull * 0.55}px, 0, 0) scaleX(${1 + Math.abs(pull) / 320})`;
+        lens.style.transform = lensX(0);
       } else if (rawIdx > 4) {
-        const pull = Math.min(22, (rawIdx - 3) * tabW * 0.24);
-        dockEl.style.transform = `translateX(${pull * 0.55}px) scaleX(${1 + Math.abs(pull) / 260})`;
-        lens.style.transform = `translateX(400%)`;
+        const pull = Math.min(18, (rawIdx - 4) * tabW * 0.24);
+        dockEl.style.transform = `translate3d(${pull * 0.55}px, 0, 0) scaleX(${1 + Math.abs(pull) / 320})`;
+        lens.style.transform = lensX(4);
       } else {
         dockEl.style.transform = "";
-        lens.style.transform = `translateX(${rawIdx * 100}%) scaleX(1.06)`;
+        lens.style.transform = lensX(rawIdx);
       }
+    };
+    const startDockDrag = () => {
+      if (dock.active) return;
+      dock.active = true;
+      dockEl.classList.add("dragging");
+      lens.style.transition = "none"; // only after the gesture is provably a drag
+      triggerHaptic(8);
+    };
+    dockEl.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      dock.pending = true;
+      dock.active = false;
+      dock.pointerId = e.pointerId == null ? null : e.pointerId;
+      dock.startX = e.clientX;
+      dock.startY = e.clientY;
+      dock.dx = 0;
+      dock.startIdx = Math.max(0, TAB_ORDER.indexOf(activeTab));
+      dock.dockWidth = dockEl.getBoundingClientRect().width || 1;
+    }, { passive: true });
+    window.addEventListener("pointermove", (e) => {
+      if (!dock.pending && !dock.active) return;
+      if (dock.pointerId !== null && e.pointerId !== dock.pointerId) return;
+      const dx = e.clientX - dock.startX;
+      const dy = e.clientY - dock.startY;
+      if (!dock.active) {
+        if (Math.abs(dx) < DOCK_DRAG_SLOP || Math.abs(dx) < Math.abs(dy)) return;
+        startDockDrag();
+      }
+      dock.dx = dx;
+      if (!dock.raf) dock.raf = requestAnimationFrame(applyDockFrame);
     }, { passive: true });
     const endDockDrag = (e) => {
-      if (!draggingDock) return;
-      draggingDock = false;
-      dockEl.style.transition = "transform 0.48s cubic-bezier(0.22, 1.32, 0.36, 1)";
-      dockEl.style.transform = "";
-      lens.style.transition = "";
-      const dx = (e.clientX || startX) - startX;
-      if (Math.abs(dx) > 18) {
-        const tabW = dockWidth / 5;
-        const targetIdx = Math.max(0, Math.min(4, Math.round(startIdx + dx / tabW)));
-        if (TAB_ORDER[targetIdx] !== activeTab) {
-          triggerHaptic(10);
-          switchTab(TAB_ORDER[targetIdx]);
-          return;
-        }
+      if (!dock.pending && !dock.active) return;
+      const wasActive = dock.active;
+      dock.pending = false;
+      dock.active = false;
+      dock.pointerId = null;
+      if (dock.raf) { cancelAnimationFrame(dock.raf); dock.raf = 0; }
+      if (!wasActive) return; // plain tap → let the button click glide the lens with the CSS transition untouched
+      dock.suppressClickUntil = performance.now() + 380;
+      dockEl.classList.remove("dragging");
+      const dx = e && typeof e.clientX === "number" ? e.clientX - dock.startX : dock.dx;
+      const tabW = dock.dockWidth / 5;
+      const curIdx = Math.max(0, TAB_ORDER.indexOf(activeTab));
+      const targetIdx = Math.max(0, Math.min(4, Math.round(dock.startIdx + dx / tabW)));
+      lens.style.transition = ""; // restore the 0.38s cubic-bezier glide before moving again
+      if (Math.abs(dx) > 18 && targetIdx !== curIdx) {
+        triggerHaptic(10);
+        switchTab(TAB_ORDER[targetIdx]);
+      } else {
+        lens.style.transform = lensX(curIdx);
       }
-      lens.style.transform = `translateX(${TAB_ORDER.indexOf(activeTab) * 100}%)`;
+      if (dockEl.style.transform) {
+        dockEl.style.transition = "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
+        dockEl.style.transform = "";
+        setTimeout(() => { dockEl.style.transition = ""; }, 440);
+      }
     };
     window.addEventListener("pointerup", endDockDrag, { passive: true });
     window.addEventListener("pointercancel", endDockDrag, { passive: true });
+    // A drag that finished on the dock must not also fire the button click (which would re-switch tabs).
+    dockEl.addEventListener("click", (e) => {
+      if (performance.now() < dock.suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+      }
+    }, true);
+    window.__scheduleDock = {
+      state: dock,
+      lensTransform: () => lens.style.transform,
+      lensTransition: () => lens.style.transition
+    };
   }
 })();
 

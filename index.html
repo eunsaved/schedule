@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="일정">
 <meta name="theme-color" content="#f3f6fc">
-<link rel="stylesheet" href="./styles.css?v=19">
+<link rel="stylesheet" href="./styles.css?v=20">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
@@ -23,7 +23,7 @@
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.0.9</span>
+        <span class="version-pill" id="versionPill">v2.0.10</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -192,10 +192,28 @@
 
   <!-- Tab 4: 메모 -->
   <section class="view-panel" id="panel-notes">
-    <div class="search-bar glass">
-      <span id="noteSearchIcon"></span>
-      <input type="search" id="noteSearchInput" placeholder="메모 검색…">
+    <div class="notes-topbar">
+      <div class="search-bar glass">
+        <span id="noteSearchIcon"></span>
+        <input type="search" id="noteSearchInput" placeholder="메모 검색…">
+      </div>
+      <!-- v2.0.10: compact sort pill + popover -->
+      <div class="notes-sort-wrap">
+        <button type="button" class="notes-sort-btn glass" id="noteSortBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="noteSortMenu" aria-label="메모 정렬 방식">
+          <span class="notes-sort-ic" id="noteSortIcon" aria-hidden="true"></span>
+          <span class="notes-sort-label" id="noteSortLabel">최근 수정 순</span>
+        </button>
+        <div class="notes-sort-menu glass-strong" id="noteSortMenu" role="listbox" aria-label="메모 정렬 옵션" hidden>
+          <button type="button" class="notes-sort-opt" data-notesort="updated" role="option" aria-selected="true">최근 수정 순</button>
+          <button type="button" class="notes-sort-opt" data-notesort="titleAsc" role="option" aria-selected="false">가나다 순</button>
+          <button type="button" class="notes-sort-opt" data-notesort="titleDesc" role="option" aria-selected="false">가나다 역순</button>
+          <button type="button" class="notes-sort-opt" data-notesort="createdDesc" role="option" aria-selected="false">생성일 최신 순</button>
+          <button type="button" class="notes-sort-opt" data-notesort="createdAsc" role="option" aria-selected="false">생성일 오래된 순</button>
+        </div>
+      </div>
     </div>
+    <!-- v2.0.10: folder chips (전체 · 미분류 · 사용자 폴더 · + 폴더) — drop targets for long-press drag -->
+    <div class="notes-folder-bar" id="noteFolderBar" role="tablist" aria-label="메모 폴더"></div>
     <div class="notes-grid" id="notesGrid"></div>
   </section>
 
@@ -228,7 +246,7 @@
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.9</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.10</span>
       </div>
     </div>
   </section>
@@ -376,6 +394,10 @@
       <div class="form-row">
         <span class="form-label" id="ntPinLabel">상단 고정</span>
         <button type="button" class="toggle" id="ntPinToggle" aria-pressed="false" aria-labelledby="ntPinLabel"></button>
+      </div>
+      <div class="form-row form-row-chips">
+        <span class="form-label">폴더</span>
+        <div class="chip-row folder-pick-row" id="ntFolderChips"></div>
       </div>
     </div>
 
@@ -559,6 +581,34 @@
   </div>
 </div>
 
+<!-- Folder Action Sheet (v2.0.10) -->
+<div class="sheet-backdrop" id="folderMenuSheet">
+  <div class="sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="folderMenuTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="folderMenuTitle">폴더</h2>
+      <button type="button" class="icon-btn" data-close="folderMenuSheet" aria-label="닫기"></button>
+    </div>
+    <div class="diary-menu-list">
+      <button type="button" class="diary-menu-item" id="folderMenuRenameBtn">이름 변경</button>
+      <button type="button" class="diary-menu-item danger" id="folderMenuDeleteBtn">폴더 삭제</button>
+    </div>
+    <button type="button" class="secondary-btn" data-close="folderMenuSheet" style="margin-top:10px;">취소</button>
+  </div>
+</div>
+
+<!-- Folder Name Modal (v2.0.10) -->
+<div class="sheet-backdrop" id="folderEditModal">
+  <div class="confirm-card glass-strong folder-edit-card" role="dialog" aria-modal="true" aria-labelledby="folderEditTitle">
+    <h2 class="confirm-title" id="folderEditTitle">새 폴더</h2>
+    <input type="text" class="folder-name-input" id="folderNameInput" placeholder="폴더 이름" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="폴더 이름">
+    <div class="row-2 confirm-actions">
+      <button type="button" class="secondary-btn confirm-cancel-btn" id="folderEditCancelBtn">취소</button>
+      <button type="button" class="primary-btn" id="folderSaveBtn">저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- Trash Sheet (휴지통) -->
 <div class="sheet-backdrop" id="trashSheet">
   <div class="sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="trashSheetTitle">
@@ -612,6 +662,6 @@
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
-<script src="./app.js?v=19" defer></script>
+<script src="./app.js?v=20" defer></script>
 </body>
 </html>

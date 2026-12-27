@@ -123,7 +123,7 @@ body {
   position: relative;
   min-height: 100dvh;
   /* v2.0.3: SUIT tight tracking — 좁은 자간의 굵은 고딕 */
-  letter-spacing: -0.025em;
+  letter-spacing: -0.04em;
 }
 
 /* Ambient refractive backdrop */
@@ -266,9 +266,10 @@ html:not([data-theme="retro"]) .app-shell {
   background: var(--dock-lens) !important;
   box-shadow: var(--dock-lens-shadow) !important;
   border: 0.5px solid rgba(255, 255, 255, 0.65);
-  transition: transform 0.36s var(--spring) !important;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
   will-change: transform;
   transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -301,7 +302,7 @@ html:not([data-theme="retro"]) .app-shell {
   margin: 0;
   font-size: 32px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
   line-height: 1.1;
 }
 
@@ -426,7 +427,7 @@ html:not([data-theme="retro"]) .app-shell {
   padding: 2px 8px;
   border-radius: 999px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
 }
 
 .dday-cat {
@@ -469,7 +470,7 @@ html:not([data-theme="retro"]) .app-shell {
 .cal-month-title {
   font-size: 19px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1312,8 +1313,10 @@ input[type="time"].field-input {
   background: var(--dock-lens);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), 0 4px 12px rgba(31, 52, 92, 0.12);
-  transition: transform 0.34s var(--spring);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 .dock-btn {
@@ -1425,7 +1428,7 @@ input[type="time"].field-input {
   margin: 0;
   font-size: 18px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
 }
 
 .row-2 {
@@ -1664,13 +1667,15 @@ svg.ic {
 /* v2.0.3: iOS 26.5+ direct-tap Taptic Engine overlay.
    Scripted label.click() is silent on iOS 26.5+ (WebKit 285120), so an invisible native
    <input type="checkbox" switch> is laid directly over each tappable control and the user's
-   physical tap lands on the switch itself -> real Taptic tick, click bubbles once to the control. */
+   physical tap lands on the switch itself -> real Taptic tick, click bubbles once to the control.
+   v2.0.10: touch-action must let scroll pans through (the old `manipulation` blocked vertical pans
+   on overlays); date tiles no longer receive an overlay at all (see NO_HAPTIC_OVERLAY_SELECTOR). */
 .haptic-overlay {
   position: absolute;
   inset: 0;
   z-index: 5;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: pan-x pan-y;
   -webkit-tap-highlight-color: transparent;
   border-radius: inherit;
   overflow: hidden;
@@ -1683,6 +1688,7 @@ svg.ic {
   opacity: 0;
   margin: 0;
   pointer-events: auto;
+  touch-action: pan-x pan-y;
   -webkit-appearance: switch;
   appearance: auto;
   outline: none;
@@ -1844,7 +1850,7 @@ svg.ic {
   line-height: 1.18;
   word-break: break-word;
   overflow-wrap: anywhere;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   text-align: left;
 }
 .day-ev-time {
@@ -1854,7 +1860,7 @@ svg.ic {
   line-height: 1.1;
   opacity: 0.78;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.04em;
   white-space: nowrap;
   text-align: left;
 }
@@ -2418,10 +2424,10 @@ h1, h2, h3,
 .diary-entry-title, .note-title, .week-summary-title, .tl-card-title,
 .dday-badge, .day-num, .section-count, .version-pill, .dday-date, .event-meta, .todo-meta,
 .day-ev-time, .gdrive-last, .conn-pill, .sync-btn, .dock-btn, .primary-btn, .secondary-btn {
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
 }
 html[data-theme="retro"] body {
-  letter-spacing: -0.025em;
+  letter-spacing: -0.04em;
 }
 
 /* ================= v2.0.4 ================= */
@@ -2541,7 +2547,7 @@ html[data-theme="retro"] .twoweek-cell.selected {
   font-family: var(--font);
   font-size: 14px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   box-shadow: 0 6px 16px var(--accent-glow);
   cursor: pointer;
   transition: transform 0.2s var(--spring), background 0.2s ease, color 0.2s ease;
@@ -2618,7 +2624,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
   text-align: center;
   animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.confirm-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); word-break: keep-all; }
+.confirm-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.035em; color: var(--text-primary); word-break: keep-all; }
 .confirm-sub { margin: 0 0 18px; font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); word-break: keep-all; }
 .confirm-actions { gap: 8px; }
 .confirm-danger-btn {
@@ -3196,7 +3202,7 @@ html.is-scrolling .haptic-overlay { pointer-events: none !important; }
 .sheet-navbar .sheet-title {
   font-size: 16.5px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -3242,7 +3248,7 @@ html.is-scrolling .haptic-overlay { pointer-events: none !important; }
   color: #ffffff;
   font-size: 14.5px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   background: linear-gradient(180deg, #45a8ff 0%, #0a84ff 48%, #0071e8 100%);
   border: 1px solid rgba(0, 80, 185, 0.6);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 60, 140, 0.25), 0 4px 14px rgba(0, 122, 255, 0.38);
@@ -3296,7 +3302,7 @@ html.is-scrolling .haptic-overlay { pointer-events: none !important; }
   font-size: 14.5px;
   font-weight: 700;
   color: var(--text-primary);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.04em;
 }
 .form-label-block {
   font-size: 11.5px;
@@ -3315,7 +3321,7 @@ html.is-scrolling .haptic-overlay { pointer-events: none !important; }
   font-family: var(--font);
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.04em;
   line-height: 1.45;
   padding: 0;
   margin: 0;
@@ -3328,7 +3334,7 @@ html.is-scrolling .haptic-overlay { pointer-events: none !important; }
 .form-title-input {
   font-size: 18px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
   line-height: 1.3;
   padding: 2px 0;
 }
@@ -3350,7 +3356,7 @@ html.is-scrolling .haptic-overlay { pointer-events: none !important; }
   font-family: var(--font);
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   text-align: right;
   padding: 6px 0;
   outline: none;
@@ -3424,7 +3430,7 @@ input[type="time"].form-value-input:focus { background: rgba(0, 122, 255, 0.10);
   font-family: var(--font);
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   text-align: right;
   padding: 8px 18px 8px 4px;
   outline: none;
@@ -3448,7 +3454,7 @@ input[type="time"].form-value-input:focus { background: rgba(0, 122, 255, 0.10);
   font-family: var(--font);
   font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -3530,7 +3536,7 @@ input[type="time"].form-value-input:focus { background: rgba(0, 122, 255, 0.10);
   font-family: var(--font);
   font-size: 15px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
@@ -3667,7 +3673,7 @@ html[data-theme="retro"] .sheet-navbar .sheet-title {
   color: #ffffff;
   font-size: 16px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
   max-width: 58vw;
 }
@@ -3679,7 +3685,7 @@ html[data-theme="retro"] .sheet-nav-btn {
   border-radius: 5px;
   font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   color: #ffffff;
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
   border: 1px solid #2e3d4f;
@@ -4196,7 +4202,7 @@ html[data-theme="retro"] .search-open-btn {
   font-size: 12.5px;
   font-weight: 800;
   color: var(--text-secondary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 .dday-sort {
   display: inline-flex;
@@ -4411,7 +4417,7 @@ html[data-theme="retro"] .google-conn-note {
   font-family: var(--font);
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   -webkit-appearance: none;
   appearance: none;
 }
@@ -4496,7 +4502,7 @@ html[data-theme="retro"] .google-conn-note {
   font-size: 12.5px;
   font-weight: 800;
   color: var(--text-secondary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 .search-section-count {
   font-size: 11px;
@@ -4552,7 +4558,7 @@ html[data-theme="retro"] .google-conn-note {
   font-size: 14.5px;
   font-weight: 700;
   color: var(--text-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4738,7 +4744,7 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   font-weight: 800;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 .mood-total {
   display: inline-flex;
@@ -4758,7 +4764,7 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
 .mood-total b {
   font-size: 23px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
 .mood-total-chev { display: inline-flex; color: var(--text-secondary); }
@@ -4776,7 +4782,7 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   text-align: center;
   font-size: 18px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
 .mood-nav-btn {
@@ -4838,7 +4844,7 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 .mood-tile.face .mood-orb { width: 100%; height: 100%; }
 .mood-tile.multi {
@@ -4883,7 +4889,7 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   font-family: var(--font);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   cursor: pointer;
   transition: transform var(--dur-fast) var(--ease-out);
 }
@@ -4916,7 +4922,7 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   font-weight: 800;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 .mood-stat-value small { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-left: 1px; }
 .mood-stat-value .mood-stat-face { width: 18px; height: 18px; display: inline-flex; }
@@ -5051,3 +5057,413 @@ a:focus-visible,
 .search-result-main { display: block; }
 .search-result-title, .search-result-sub { display: block; }
 .diary-view-seg { margin-left: auto; }
+
+/* =====================================================================
+   v2.0.10 — 독 모션 · D-Day 고정 강조 · 신호등 하루 1개 · 메모 폴더/정렬 · 자간
+   ===================================================================== */
+
+/* ---------- 자간: SUIT를 한 단계 더 쫀쫀하게 ---------- */
+body { letter-spacing: -0.04em; }
+html[data-theme="retro"] body { letter-spacing: -0.04em; }
+.app-title { letter-spacing: -0.05em; }
+.cal-month-title, .mood-cal-title, .mood-total b, .section-title, .sheet-title,
+.form-title-input, .confirm-title { letter-spacing: -0.048em; }
+
+/* ---------- 하단 독: 터치 제스처를 브라우저가 가로채지 않게 + 드래그 상태 ---------- */
+.dock { touch-action: none; }
+.dock .haptic-overlay, .dock .haptic-overlay input { touch-action: none; }
+.dock.dragging { cursor: grabbing; }
+.dock.dragging .dock-btn { transition: color 0.18s ease; }
+.dock.dragging .dock-btn:active { transform: none; }
+
+/* ---------- 월간 달력: 어디를 잡고 쓸어도 세로 스크롤 ---------- */
+.cal-grid, .mood-grid { touch-action: pan-y; overflow: visible; }
+.day-cell, .week-day-tile, .mood-day { touch-action: pan-y; }
+
+/* ---------- D-Day 고정 카드: 한눈에 보이게 (Liquid Glass) ---------- */
+html:not([data-theme="retro"]) .dday-card { overflow: hidden; }
+html:not([data-theme="retro"]) .dday-card.pinned {
+  background:
+    linear-gradient(180deg, rgba(46, 143, 255, 0.14) 0%, rgba(46, 143, 255, 0.06) 58%, rgba(46, 143, 255, 0.02) 100%),
+    var(--glass-bg-strong);
+  border: 1px solid rgba(0, 122, 255, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 1.5px rgba(0, 122, 255, 0.18), 0 10px 24px rgba(0, 122, 255, 0.22);
+}
+html:not([data-theme="retro"]) .dday-card.pinned::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #5ab0ff 0%, #0a72f0 100%);
+  box-shadow: 0 0 10px rgba(10, 114, 240, 0.5);
+}
+html:not([data-theme="retro"]) .dday-pin-badge {
+  color: #fff;
+  background: linear-gradient(180deg, #3a9bff 0%, #0a72f0 100%);
+  box-shadow: 0 2px 6px rgba(10, 114, 240, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  padding: 3px 8px 3px 6px;
+  font-size: 10.5px;
+  letter-spacing: -0.035em;
+}
+html:not([data-theme="retro"]) .dday-pin-badge svg { width: 11px; height: 11px; fill: #fff; }
+html:not([data-theme="retro"]) .dday-pin-toggle {
+  border: 1px solid var(--glass-border-subtle);
+  background: var(--chip-bg);
+  color: var(--text-muted);
+}
+html:not([data-theme="retro"]) .dday-pin-toggle.on {
+  color: #fff;
+  border-color: rgba(0, 122, 255, 0.55);
+  background: linear-gradient(180deg, #3a9bff 0%, #0a72f0 100%);
+  box-shadow: 0 3px 9px rgba(10, 114, 240, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+html:not([data-theme="retro"]) .dday-pin-toggle.on svg { fill: #fff; }
+
+/* ---------- D-Day 고정 카드: 한눈에 보이게 (Retro iOS 6) ---------- */
+html[data-theme="retro"] .dday-card { overflow: hidden; }
+html[data-theme="retro"] .dday-card.pinned {
+  background: linear-gradient(180deg, #e9f4ff 0%, #d3e5fb 52%, #c4daf6 100%) !important;
+  border: 1.5px solid #2c6fd0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 1px rgba(44, 111, 208, 0.35), 0 2px 5px rgba(22, 79, 150, 0.30) !important;
+}
+html[data-theme="retro"] .dday-card.pinned::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(180deg, #7bb8f8 0%, #4a94ea 48%, #2678d9 52%, #1a64bc 100%);
+  box-shadow: 0 1px 2px rgba(22, 79, 150, 0.35);
+}
+html[data-theme="retro"] .dday-pin-badge {
+  border-radius: 4px;
+  color: #fff;
+  background: linear-gradient(180deg, #6fb0f7 0%, #3a8ae2 48%, #2678d9 52%, #1a64bc 100%);
+  border: 1px solid #164f96;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 1px rgba(0, 0, 0, 0.2);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  padding: 2px 7px 2px 5px;
+}
+html[data-theme="retro"] .dday-pin-badge svg { width: 11px; height: 11px; fill: #fff; }
+html[data-theme="retro"] .dday-pin-toggle {
+  border: 1px solid #9ea8b4;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe4ea 100%);
+  color: #8a95a3;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 1px rgba(0, 0, 0, 0.12);
+}
+html[data-theme="retro"] .dday-pin-toggle.on {
+  color: #fff;
+  border-color: #164f96;
+  background: linear-gradient(180deg, #6fb0f7 0%, #3a8ae2 48%, #2678d9 52%, #1a64bc 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(22, 79, 150, 0.4);
+}
+html[data-theme="retro"] .dday-pin-toggle.on svg { fill: #fff; }
+
+/* ---------- 메모: 검색창 + 컴팩트 정렬 버튼 + 옵션 팝오버 ---------- */
+.notes-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.notes-topbar .search-bar {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+  height: 42px;
+}
+.notes-sort-wrap { position: relative; flex-shrink: 0; }
+.notes-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease;
+}
+.notes-sort-btn .notes-sort-ic { display: inline-flex; color: var(--text-muted); }
+.notes-sort-btn svg { width: 13px; height: 13px; }
+.notes-sort-btn:active { transform: scale(0.95); }
+.notes-sort-btn.open { color: var(--accent); }
+.notes-sort-btn.open .notes-sort-ic { color: var(--accent); }
+.notes-sort-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 158px;
+  padding: 5px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  transform-origin: 90% 0;
+  animation: sortMenuIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes sortMenuIn {
+  from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.notes-sort-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.notes-sort-opt.active { color: var(--accent); font-weight: 800; background: var(--accent-soft); }
+.notes-sort-opt.active::after { content: "✓"; font-size: 12px; font-weight: 800; }
+.notes-sort-opt:active { transform: scale(0.98); }
+
+/* ---------- 메모: 폴더 칩 바 ---------- */
+.notes-folder-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 10px;
+  margin: 0 -2px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+.notes-folder-bar::-webkit-scrollbar { display: none; }
+.folder-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border-subtle);
+  background: var(--chip-bg);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: transform 0.24s cubic-bezier(0.22, 1.36, 0.36, 1), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.folder-chip .folder-ic { display: inline-flex; color: var(--text-muted); }
+.folder-chip .folder-count { font-size: 10.5px; font-weight: 800; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.folder-chip:active { transform: scale(0.95); }
+.folder-chip.active {
+  color: var(--accent);
+  border-color: rgba(0, 122, 255, 0.30);
+  background: var(--accent-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 8px rgba(0, 122, 255, 0.14);
+}
+.folder-chip.active .folder-ic,
+.folder-chip.active .folder-count { color: var(--accent); }
+.folder-more {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: -6px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 122, 255, 0.14);
+  color: var(--accent);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.folder-chip.active .folder-more { display: inline-flex; }
+.folder-add-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px dashed var(--glass-border-subtle);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s cubic-bezier(0.22, 1.36, 0.36, 1), color 0.18s ease, border-color 0.18s ease;
+}
+.folder-add-btn svg { width: 13px; height: 13px; }
+.folder-add-btn:active { transform: scale(0.95); }
+
+/* 드래그 중 폴더 위에 올라갔을 때: 스프링처럼 살짝 커지며 하이라이트 */
+.folder-chip.drag-over {
+  transform: scale(1.08) translateY(-1px);
+  color: var(--accent);
+  border-color: rgba(0, 122, 255, 0.55);
+  background: rgba(0, 122, 255, 0.16);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16), 0 6px 16px rgba(0, 122, 255, 0.24);
+}
+.folder-chip.drag-over .folder-ic,
+.folder-chip.drag-over .folder-count { color: var(--accent); }
+@keyframes folderDropBounce {
+  0% { transform: scale(1); }
+  28% { transform: scale(1.14); }
+  58% { transform: scale(0.96); }
+  80% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+.folder-chip.folder-drop-bounce { animation: folderDropBounce 0.46s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ---------- 메모: 길게 눌러 드래그 ---------- */
+.note-card {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.note-card.note-drag-source { opacity: 0.26; transform: scale(0.97); }
+.note-drag-ghost {
+  position: fixed;
+  z-index: 95;
+  margin: 0;
+  pointer-events: none;
+  animation: none !important;
+  opacity: 0.98;
+  will-change: transform, opacity;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: var(--glass-rim), 0 22px 48px rgba(24, 34, 58, 0.26), 0 6px 14px rgba(24, 34, 58, 0.14);
+  backface-visibility: hidden;
+}
+.note-drag-ghost.note-drag-drop {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s cubic-bezier(0.4, 0, 0.6, 1);
+}
+.note-drag-ghost.note-drag-return {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+html.note-dragging, html.note-dragging body { -webkit-user-select: none; user-select: none; }
+
+/* ---------- 메모 카드 하단: 시간 + 폴더 태그 ---------- */
+.note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.note-foot .note-time { margin-top: 0; }
+.note-folder-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 62%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.note-folder-tag span { overflow: hidden; text-overflow: ellipsis; }
+.note-folder-tag svg { width: 11px; height: 11px; flex-shrink: 0; }
+
+/* ---------- 메모 시트: 폴더 선택 칩 ---------- */
+.folder-pick-row { flex-wrap: wrap; }
+.folder-pick-row .cat-chip { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-pick-add { border-style: dashed !important; color: var(--text-muted) !important; }
+
+/* ---------- 폴더 이름 모달 ---------- */
+#folderEditModal { z-index: 82; align-items: center; }
+.folder-edit-card .confirm-title { text-align: center; }
+.folder-name-input {
+  width: 100%;
+  height: 44px;
+  margin: 6px 0 14px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: 1px solid var(--glass-border-subtle);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+}
+.folder-name-input:focus { border-color: var(--focus-ring); box-shadow: 0 0 0 2px var(--focus-ring); }
+
+/* ---------- Retro (iOS 6) 메모 도구들 ---------- */
+html[data-theme="retro"] .notes-sort-btn {
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #e8ecf1 100%);
+  border: 1px solid #8a94a0;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0, 0, 0, 0.12);
+  color: #2c3e55;
+}
+html[data-theme="retro"] .notes-sort-menu { border-radius: 8px; }
+html[data-theme="retro"] .notes-sort-opt { border-radius: 5px; color: #1c2430; }
+html[data-theme="retro"] .notes-sort-opt.active {
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 52%, #1a64bc 100%);
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+html[data-theme="retro"] .folder-chip {
+  border-radius: 6px;
+  background: linear-gradient(180deg, #f7f9fb 0%, #dfe4ea 100%);
+  border: 1px solid #9ea8b4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 1px rgba(0, 0, 0, 0.1);
+  color: #3a4a5e;
+}
+html[data-theme="retro"] .folder-chip.active {
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%);
+  border-color: #164f96;
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+html[data-theme="retro"] .folder-chip.active .folder-ic,
+html[data-theme="retro"] .folder-chip.active .folder-count { color: #fff; }
+html[data-theme="retro"] .folder-more { background: rgba(255, 255, 255, 0.28); color: #fff; }
+html[data-theme="retro"] .folder-add-btn { border-radius: 6px; }
+html[data-theme="retro"] .note-folder-tag { border-radius: 4px; background: rgba(38, 120, 217, 0.16); color: #164f96; }
+html[data-theme="retro"] .note-drag-ghost { border-radius: 10px; }
+html[data-theme="retro"] .folder-name-input {
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #8a94a0;
+  color: #1c2430;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-sort-menu, .folder-chip.folder-drop-bounce { animation: none !important; }
+  .note-drag-ghost.note-drag-drop, .note-drag-ghost.note-drag-return { transition: opacity 0.1s linear !important; }
+}

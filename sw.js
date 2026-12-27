@@ -1,8 +1,8 @@
-// 일정 PWA service worker — schedule-pwa-v19
-// build: 2026-12-27 (v2.0.9 · 정적 자산 cache-first / HTML network-first)
+// 일정 PWA service worker — schedule-pwa-v20
+// build: 2026-12-27 (v2.0.10 · 독 모션·스크롤·신호등 하루 1개·메모 폴더/정렬·자간)
 // · Fonts / icons / CSS / JS / manifest: cache-first (instant, offline-safe)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
-const CACHE = 'schedule-pwa-v19';
+const CACHE = 'schedule-pwa-v20';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v2-192.png',
