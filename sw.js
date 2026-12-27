@@ -1,9 +1,9 @@
-// 일정 PWA service worker — schedule-pwa-v22
-// build: 2026-12-27 (v2.1.0 · 클린 플랫 테마 · 애플 메모 스타일 편집기 · D-Day 고정 배지 제거 · 메모 롱프레스 햅틱 보강)
+// 일정 PWA service worker — schedule-pwa-v23
+// build: 2026-12-27 (v2.1.1 · 클린 플랫 투톤 블루 #4124B2/#94D5E9 풀 컬러 덩어리 리디자인 · 상단 상태바 #FFFFFF 통일 · 메모 가운데 안내문 제거 · 메모 롱프레스 햅틱 보강)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
 // · Fonts / icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v22';
+const CACHE = 'schedule-pwa-v23';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v2-192.png',
@@ -36,7 +36,7 @@ function isNavigation(request, url) {
     (request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(url.pathname));
 }
 
-// 버전 쿼리(?v=22)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
+// 버전 쿼리(?v=23)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
 function cacheKeyFor(url) {
   return new URL(url.pathname, self.location.origin).href;
 }

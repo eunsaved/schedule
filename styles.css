@@ -5518,15 +5518,15 @@ html[data-theme="retro"] .folder-name-input {
   height: 40px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid #E8ECF2;
-  background: #FFFFFF;
-  color: #0F172A;
+  border: 0;
+  background: #F2F4F8;
+  color: #111827;
   font-family: var(--font);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.18s cubic-bezier(0.22, 1.36, 0.36, 1), background-color 0.16s ease, opacity 0.16s ease;
 }
-.note-round-btn:active { transform: scale(0.92); background: #F1F5F9; }
+.note-round-btn:active { transform: scale(0.92); background: #E5EAF1; }
 .note-round-btn svg { width: 19px; height: 19px; }
 .note-undo-btn.is-disabled { opacity: 0.36; }
 .note-more-btn { width: 46px; border-radius: 999px; }
@@ -5535,14 +5535,14 @@ html[data-theme="retro"] .folder-name-input {
   height: 40px;
   padding: 0 14px 0 11px;
   border-radius: 999px;
-  border-color: #2563EB;
-  background: #2563EB;
+  border: 0;
+  background: #4124B2;
   color: #FFFFFF;
   font-size: 13.5px;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
-.note-done-btn:active { background: #1D4ED8; }
+.note-done-btn:active { background: #35208F; }
 .note-done-btn svg { width: 15px; height: 15px; stroke-width: 3; }
 .note-done-btn-bottom {
   width: 46px;
@@ -5629,22 +5629,14 @@ html[data-theme="retro"] .folder-name-input {
 .note-toggles { margin-top: 14px; }
 .note-toggle-list { display: flex; flex-direction: column; gap: 8px; }
 .note-toggle-empty {
-  padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px dashed #E2E8F0;
-  background: #F8FAFC;
-  color: #64748B;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.5;
-  text-align: center;
+  /* v2.1.1: 가운데 안내 멘트·점선 박스 삭제 — 남아 있어도 보이지 않게 */
+  display: none !important;
 }
-.note-toggle-empty b { color: #2563EB; font-weight: 800; }
 .note-toggle-card {
-  border-radius: 14px;
+  border-radius: 18px;
   padding: 4px 6px 6px;
-  background: #F8FAFC;
-  border: 1px solid #EEF2F7;
+  background: #F2F4F8;
+  border: 0;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -5667,8 +5659,8 @@ html[data-theme="retro"] .folder-name-input {
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: transparent;
-  color: #475569;
+  background: #FFFFFF;
+  color: #4124B2;
   cursor: pointer;
   transition: transform 0.2s cubic-bezier(0.22, 1.36, 0.36, 1), color 0.18s ease;
 }
@@ -5753,7 +5745,7 @@ html[data-theme="retro"] .folder-name-input {
   gap: 10px;
   padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
   background: #FFFFFF;
-  border-top: 1px solid #EEF2F7;
+  border-top: 0;
 }
 .note-tool-pill {
   display: inline-flex;
@@ -5761,8 +5753,8 @@ html[data-theme="retro"] .folder-name-input {
   gap: 2px;
   padding: 5px;
   border-radius: 999px;
-  background: #FFFFFF;
-  border: 1px solid #E8ECF2;
+  background: #F2F4F8;
+  border: 0;
   box-shadow: none;
 }
 .note-tool-btn {
@@ -5774,17 +5766,17 @@ html[data-theme="retro"] .folder-name-input {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #0F172A;
+  color: #4124B2;
   font-family: var(--font);
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.03em;
   cursor: pointer;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.16s cubic-bezier(0.22, 1.36, 0.36, 1), background-color 0.16s ease;
 }
-.note-tool-btn:active { transform: scale(0.95); background: #F1F5F9; }
+.note-tool-btn:active { transform: scale(0.95); background: #94D5E9; }
 .note-tool-btn svg { width: 18px; height: 18px; }
 .note-tool-label { max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
 .note-tool-color-dot { width: 16px; height: 16px; border-radius: 50%; background: #2f7cf6; flex-shrink: 0; }
@@ -5801,11 +5793,11 @@ html[data-theme="retro"] .folder-name-input {
   max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 150px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 6px;
-  border-radius: 18px;
+  padding: 8px;
+  border-radius: 22px;
   background: #FFFFFF;
-  border: 1px solid #E8ECF2;
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+  border: 0;
+  box-shadow: 0 16px 38px rgba(17, 24, 39, 0.18), 0 2px 6px rgba(17, 24, 39, 0.06);
   transform-origin: 92% 0;
   animation: noteOptIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -5840,13 +5832,13 @@ html[data-theme="retro"] .folder-name-input {
   right: 12px;
   top: 0;
   height: 1px;
-  background: #EEF2F7;
+  background: #F2F4F8;
 }
 .note-meta-label {
   flex-shrink: 0;
   font-size: 13.5px;
   font-weight: 700;
-  color: #0F172A;
+  color: #111827;
   letter-spacing: -0.04em;
 }
 .note-meta-row-chips {
@@ -5864,8 +5856,9 @@ html[data-theme="retro"] .folder-name-input {
 .note-meta-row .tint-row { gap: 12px; }
 .note-options .note-page-delete { margin: 6px 0 2px; }
 
-/* iOS 숨김 switch (햅틱 펄스용) */
-.ios-haptic-pulse {
+/* iOS 숨김 switch (햅틱 펄스용) — v2.1.1: label[for] 로 감싸 라벨 활성화(진짜 탭 경로)도 가능하게 */
+.ios-haptic-pulse,
+.ios-haptic-pulse-input {
   position: fixed;
   left: -9999px;
   top: -9999px;
@@ -5874,6 +5867,11 @@ html[data-theme="retro"] .folder-name-input {
   margin: 0;
   opacity: 0;
   pointer-events: none;
+  overflow: hidden;
+}
+.ios-haptic-pulse-input {
+  -webkit-appearance: switch;
+  appearance: auto;
 }
 
 /* ---------- Retro (iOS 6): 전체 화면 메모 페이지 ---------- */
@@ -6244,592 +6242,944 @@ html[data-theme="retro"] .note-ctx-sep { background: #c8ced6; box-shadow: 0 1px 
 .folder-pick-plus { font-size: 14px; font-weight: 800; line-height: 1; }
 
 /* =====================================================================
-   v2.1.0 — ‘리퀴드’ 자리 디자인 전면 교체: 클린 플랫 (Clean Flat · Minimal)
-   · 그라데이션 NO · backdrop-filter 리퀴드 글라스 NO · 과한 블러/글로우/드롭섀도우 NO
-   · 단색 화이트/쿨오프화이트 서피스 + 얇은 1px #E8ECF2 보더 + 선명한 블루 #2563EB
+   v2.1.1 — ‘클린 플랫’ 투톤 블루 (Whitepaper + Two-tone Blue) 전면 리디자인
+   · 배경: 순수 흰색 #FFFFFF  ·  포인트 컬러 2개: #4124B2 (딥 인디고) · #94D5E9 (스카이)
+   · 1px 테두리/그라데이션/블러 없음 — 풀 컬러 솔리드 채움 덩어리(블록/필/카드) UI
+   · 보조 중립 면은 #F2F4F8 최소 사용, 기본 텍스트 #111827 · 보조 #64748B
    · 적용 범위: html:not([data-theme="retro"]) — 레트로(iOS 6) 테마는 그대로 보존
    ===================================================================== */
 html:not([data-theme="retro"]) {
-  --flat-surface: #FFFFFF;
-  --flat-surface-2: #F8FAFC;
-  --flat-surface-3: #F1F5F9;
-  --flat-line: #E8ECF2;
-  --flat-line-2: #EEF2F7;
-  --flat-control-border: #E2E8F0;
-  --flat-blue: #2563EB;
-  --flat-blue-soft: #EFF6FF;
-  --flat-blue-line: #BFDBFE;
-  --flat-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --pin-surface: #F4F8FF;
-  --pin-border: #3B82F6;
-  --pin-fill: #3B82F6;
-  --pin-idle-border: #E2E8F0;
-  --pin-idle-bg: #FFFFFF;
+  /* --- 투톤 블루 팔레트 (라이트) --- */
+  --tw-deep: #4124B2;        /* COLOR 2 — 주 강조 풀 컬러 채움 (흰 글자) */
+  --tw-deep-press: #35208F;
+  --tw-on-deep: #FFFFFF;
+  --tw-on-deep-soft: #CFC6F4;
+  --tw-sky: #94D5E9;         /* COLOR 1 — 보조 강조 풀 컬러 채움 (딥 인디고 글자) */
+  --tw-sky-press: #7CC6DC;
+  --tw-on-sky: #4124B2;
+  --tw-paper: #FFFFFF;       /* 순수 흰 배경 */
+  --tw-mist: #F2F4F8;        /* 보조 중립 면 (최소 사용) */
+  --tw-mist-2: #E5EAF1;
+  --tw-ink: #111827;
+  --tw-ink-2: #475569;
+  --tw-muted: #64748B;
+  --tw-danger: #C81E3A;
+  --tw-danger-bg: #FCE4E8;
 
-  --bg-base: #F6F7FA;
+  /* --- 기존 토큰을 투톤 블루로 재매핑 --- */
+  --bg-base: var(--tw-paper);
   --mesh-1: transparent;
   --mesh-2: transparent;
   --mesh-3: transparent;
   --mesh-4: transparent;
-  --glass-bg: #FFFFFF;
-  --glass-bg-strong: #FFFFFF;
-  --glass-bg-soft: #F8FAFC;
-  --glass-border: #E8ECF2;
-  --glass-border-subtle: #E8ECF2;
+  --glass-bg: var(--tw-paper);
+  --glass-bg-strong: var(--tw-paper);
+  --glass-bg-soft: var(--tw-mist);
+  --glass-border: transparent;
+  --glass-border-subtle: transparent;
   --glass-rim: 0 0 0 0 rgba(0, 0, 0, 0);
   --glass-shine-rim: 0 0 0 0 rgba(0, 0, 0, 0);
-  --glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --glass-shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
-  --accent: #2563EB;
-  --accent-soft: #EFF6FF;
-  --accent-glow: rgba(37, 99, 235, 0.16);
-  --cat-personal: #2563EB;
-  --cat-official: #E11D48;
-  --cat-leisure: #059669;
-  --cat-holiday: #DB2777;
-  --cat-local: #7C3AED;
-  --prio-high: #E11D48;
-  --prio-mid: #2563EB;
-  --prio-low: #059669;
-  --dock-bg: #FFFFFF;
-  --dock-lens: #EFF6FF;
+  --glass-shadow: none;
+  --glass-shadow-lg: 0 18px 44px rgba(17, 24, 39, 0.16);
+  --text-primary: var(--tw-ink);
+  --text-secondary: var(--tw-ink-2);
+  --text-muted: var(--tw-muted);
+  --accent: var(--tw-deep);
+  --accent-soft: var(--tw-sky);
+  --accent-glow: transparent;
+  --cat-personal: var(--tw-deep);
+  --cat-official: var(--tw-sky);
+  --cat-leisure: var(--tw-deep);
+  --cat-holiday: var(--tw-sky);
+  --cat-local: var(--tw-deep);
+  --prio-high: var(--tw-deep);
+  --prio-mid: var(--tw-sky);
+  --prio-low: var(--tw-muted);
+  --dock-bg: var(--tw-mist);
+  --dock-lens: var(--tw-deep);
   --dock-lens-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
-  --input-bg: #FFFFFF;
-  --chip-bg: #F8FAFC;
-  --sheet-overlay: rgba(15, 23, 42, 0.30);
-  --search-bg: #FFFFFF;
-  --top-veil: #F6F7FA;
-  --top-veil-mid: rgba(246, 247, 250, 0);
-  --mood-empty: #F1F5F9;
-  --mood-empty-text: #64748B;
-  --focus-ring: rgba(37, 99, 235, 0.55);
-  --radius-xl: 22px;
-  --radius-lg: 18px;
-  --radius-md: 14px;
-  --radius-sm: 10px;
+  --input-bg: var(--tw-mist);
+  --chip-bg: var(--tw-mist);
+  --sheet-overlay: rgba(17, 24, 39, 0.32);
+  --search-bg: var(--tw-paper);
+  --top-veil: var(--tw-paper);
+  --top-veil-mid: rgba(255, 255, 255, 0);
+  --mood-empty: var(--tw-paper);
+  --mood-empty-text: var(--tw-muted);
+  --mood-today: var(--tw-deep);
+  --focus-ring: var(--tw-deep);
+  --pin-surface: var(--tw-deep);
+  --pin-border: var(--tw-deep);
+  --pin-fill: var(--tw-deep);
+  --pin-idle-border: transparent;
+  --pin-idle-bg: rgba(255, 255, 255, 0.66);
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="retro"]) {
-    --flat-surface: #111827;
-    --flat-surface-2: #182231;
-    --flat-surface-3: #1F2937;
-    --flat-line: #1F2937;
-    --flat-line-2: #1F2937;
-    --flat-control-border: #334155;
-    --flat-blue: #3B82F6;
-    --flat-blue-soft: rgba(59, 130, 246, 0.16);
-    --flat-blue-line: rgba(59, 130, 246, 0.45);
-    --flat-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
-    --pin-surface: #16233B;
-    --pin-border: #3B82F6;
-    --pin-fill: #3B82F6;
-    --pin-idle-border: #334155;
-    --pin-idle-bg: #111827;
-
-    --bg-base: #0B1220;
-    --mesh-1: transparent;
-    --mesh-2: transparent;
-    --mesh-3: transparent;
-    --mesh-4: transparent;
-    --glass-bg: #111827;
-    --glass-bg-strong: #111827;
-    --glass-bg-soft: #182231;
-    --glass-border: #1F2937;
-    --glass-border-subtle: #1F2937;
-    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
-    --glass-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
-    --text-primary: #F8FAFC;
-    --text-secondary: #CBD5E1;
-    --text-muted: #94A3B8;
-    --accent: #3B82F6;
-    --accent-soft: rgba(59, 130, 246, 0.16);
-    --accent-glow: rgba(59, 130, 246, 0.20);
-    --dock-bg: #111827;
-    --dock-lens: rgba(59, 130, 246, 0.16);
-    --input-bg: #111827;
-    --chip-bg: #182231;
-    --sheet-overlay: rgba(0, 0, 0, 0.56);
-    --search-bg: #0B1220;
-    --top-veil: #0B1220;
-    --top-veil-mid: rgba(11, 18, 32, 0);
-    --mood-empty: #1F2937;
-    --mood-empty-text: #94A3B8;
+    --tw-deep: #94D5E9;
+    --tw-deep-press: #7CC6DC;
+    --tw-on-deep: #1B0F52;
+    --tw-on-deep-soft: #3A2A8F;
+    --tw-sky: #4124B2;
+    --tw-sky-press: #35208F;
+    --tw-on-sky: #FFFFFF;
+    --tw-paper: #0D0B22;
+    --tw-mist: #1B1645;
+    --tw-mist-2: #27205C;
+    --tw-ink: #F5F3FF;
+    --tw-ink-2: #C7C0E8;
+    --tw-muted: #9C94C8;
+    --tw-danger: #FF8A9C;
+    --tw-danger-bg: #3A1626;
+    --pin-idle-bg: rgba(255, 255, 255, 0.10);
+    --top-veil: #0D0B22;
+    --top-veil-mid: rgba(13, 11, 34, 0);
+    --sheet-overlay: rgba(0, 0, 0, 0.58);
   }
 }
 
-/* 페이지 캔버스 — 평평한 단색 */
-html:not([data-theme="retro"]) body { background: var(--bg-base); }
+/* ---------- 페이지 캔버스: 순백 + 흰색 상단 veil(회색 띠 없음) ---------- */
+html:not([data-theme="retro"]),
+html:not([data-theme="retro"]) body { background: var(--tw-paper); }
 html:not([data-theme="retro"]) .ambient-bg {
-  background: var(--bg-base);
+  background: var(--tw-paper);
   background-image: none;
 }
 html:not([data-theme="retro"]) .top-blur {
   display: block;
-  height: calc(env(safe-area-inset-top, 0px) + 12px);
-  background: var(--bg-base);
+  height: env(safe-area-inset-top, 0px);
+  background: var(--tw-paper);
+  background-image: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   -webkit-mask-image: none;
   mask-image: none;
+  box-shadow: none;
 }
 html:not([data-theme="retro"]) .app-shell {
   padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
 }
 
-/* 표면(카드) — 단색 + 1px 보더, 블러·광택·그림자 없음 */
-html:not([data-theme="retro"]) .glass {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--flat-shadow);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
+/* 표면(카드) — 테두리·그림자·블러 없이 깔끔한 솔리드 */
+html:not([data-theme="retro"]) .glass,
 html:not([data-theme="retro"]) .glass-strong {
-  background: var(--glass-bg-strong);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow-lg);
+  background: var(--glass-bg);
+  border: 0;
+  box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 html:not([data-theme="retro"]) .dock::after,
 html:not([data-theme="retro"]) .sync-btn::after { display: none; }
 
-/* 헤더 */
-html:not([data-theme="retro"]) .app-title { color: var(--text-primary); }
-html:not([data-theme="retro"]) .version-pill { background: var(--flat-surface-2); color: var(--text-muted); border-color: var(--flat-line); }
-html:not([data-theme="retro"]) .sync-btn,
+/* ---------- 헤더 ---------- */
+html:not([data-theme="retro"]) .app-title { color: var(--tw-ink); font-weight: 900; letter-spacing: -0.055em; }
+html:not([data-theme="retro"]) .date-subtitle { color: var(--tw-muted); font-weight: 600; }
+html:not([data-theme="retro"]) .version-pill {
+  background: var(--tw-sky);
+  color: var(--tw-on-sky);
+  border: 0;
+  padding: 3px 8px;
+  font-weight: 800;
+  border-radius: 999px;
+}
 html:not([data-theme="retro"]) .search-open-btn {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
+  width: 44px;
+  height: 44px;
+  background: var(--tw-sky);
+  border: 0;
   box-shadow: none;
+  color: var(--tw-on-sky);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  color: var(--text-primary);
 }
+html:not([data-theme="retro"]) .sync-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--tw-deep);
+  border: 0;
+  box-shadow: none;
+  color: var(--tw-on-deep);
+  font-weight: 800;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:not([data-theme="retro"]) .sync-btn:active { background: var(--tw-deep-press); }
+html:not([data-theme="retro"]) .sync-dot { background: var(--tw-on-deep); }
+html:not([data-theme="retro"]) .sync-dot.busy { background: var(--tw-on-deep); }
 
-/* D-Day */
-html:not([data-theme="retro"]) .dday-head-label { color: var(--text-secondary); }
+/* ---------- D-Day (두 카드 = 두 포인트 컬러 그대로: 일반=스카이 / 고정=딥 인디고) ---------- */
+html:not([data-theme="retro"]) .dday-head-label { color: var(--tw-ink); font-weight: 900; font-size: 13px; }
 html:not([data-theme="retro"]) .dday-sort {
-  background: var(--flat-surface-2);
-  border: 1px solid var(--flat-line);
+  background: var(--tw-mist);
+  border: 0;
+  padding: 3px;
 }
-html:not([data-theme="retro"]) .dday-sort-btn { color: var(--text-secondary); }
+html:not([data-theme="retro"]) .dday-sort-btn { color: var(--tw-muted); font-weight: 800; }
 html:not([data-theme="retro"]) .dday-sort-btn.active {
-  background: var(--flat-blue-soft);
-  color: var(--flat-blue);
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
   box-shadow: none;
 }
 html:not([data-theme="retro"]) .dday-card {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
-  box-shadow: var(--flat-shadow);
-  border-radius: 16px;
+  background: var(--tw-sky);
+  border: 0;
+  box-shadow: none;
+  border-radius: 22px;
+  padding: 14px 14px 38px;
+  overflow: hidden;
 }
-html:not([data-theme="retro"]) .dday-badge { text-shadow: none; }
+html:not([data-theme="retro"]) .dday-card .dday-badge {
+  background: var(--tw-deep) !important;
+  color: var(--tw-on-deep) !important;
+  text-shadow: none;
+  padding: 3px 9px;
+  font-weight: 900;
+}
+html:not([data-theme="retro"]) .dday-card .dday-cat { color: var(--tw-on-sky); opacity: 0.72; font-weight: 700; }
+html:not([data-theme="retro"]) .dday-card .dday-title { color: var(--tw-on-sky); font-weight: 800; }
+html:not([data-theme="retro"]) .dday-card .dday-date { color: var(--tw-on-sky); opacity: 0.72; font-weight: 600; }
+html:not([data-theme="retro"]) .dday-pin-toggle {
+  background: rgba(255, 255, 255, 0.62);
+  border: 0;
+  color: var(--tw-on-sky);
+}
+html:not([data-theme="retro"]) .dday-pin-toggle.on {
+  background: var(--tw-deep);
+  border: 0;
+  color: var(--tw-on-deep);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .dday-pin-toggle.on svg { fill: currentColor; }
+html:not([data-theme="retro"]) .dday-card.pinned {
+  background: var(--tw-deep);
+  border: 0;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .dday-card.pinned .dday-badge {
+  background: var(--tw-sky) !important;
+  color: var(--tw-on-sky) !important;
+}
+html:not([data-theme="retro"]) .dday-card.pinned .dday-cat,
+html:not([data-theme="retro"]) .dday-card.pinned .dday-date { color: var(--tw-on-deep-soft); opacity: 1; }
+html:not([data-theme="retro"]) .dday-card.pinned .dday-title { color: var(--tw-on-deep); }
+html:not([data-theme="retro"]) .dday-card.pinned .dday-pin-toggle { background: var(--tw-on-deep); color: var(--tw-deep); }
+html:not([data-theme="retro"]) .dday-card.pinned .dday-pin-toggle.on {
+  background: var(--tw-sky);
+  color: var(--tw-on-sky);
+}
 
-/* 달력 */
-html:not([data-theme="retro"]) .calendar-card { box-shadow: var(--flat-shadow); }
-html:not([data-theme="retro"]) .icon-btn {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
+/* ---------- 달력 (중립 #F2F4F8 덩어리 카드) ---------- */
+html:not([data-theme="retro"]) .calendar-card {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 30px;
+  padding: 18px 14px 16px;
+}
+html:not([data-theme="retro"]) .cal-month-title { color: var(--tw-ink); font-weight: 900; }
+html:not([data-theme="retro"]) .cal-view-seg {
+  background: var(--tw-paper);
+  border: 0;
+  padding: 3px;
+}
+html:not([data-theme="retro"]) .cal-view-btn { color: var(--tw-muted); font-weight: 800; }
+html:not([data-theme="retro"]) .cal-view-btn.active {
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
+  box-shadow: none;
 }
 html:not([data-theme="retro"]) .today-pill {
-  background: var(--flat-blue-soft);
-  border: 1px solid var(--flat-blue-line);
-  color: var(--flat-blue);
+  background: var(--tw-sky);
+  border: 0;
+  color: var(--tw-on-sky);
+  font-weight: 800;
 }
-html:not([data-theme="retro"]) .cal-view-seg {
-  background: var(--flat-surface-2);
-  border: 1px solid var(--flat-line);
-}
-html:not([data-theme="retro"]) .cal-view-btn { color: var(--text-secondary); }
-html:not([data-theme="retro"]) .cal-view-btn.active {
-  background: var(--flat-blue-soft);
-  color: var(--flat-blue);
+html:not([data-theme="retro"]) .icon-btn {
+  background: var(--tw-paper);
+  border: 0;
   box-shadow: none;
+  color: var(--tw-ink);
 }
-html:not([data-theme="retro"]) .day-cell.today .day-num { box-shadow: none; }
+html:not([data-theme="retro"]) .weekdays { font-weight: 800; color: var(--tw-muted); }
+html:not([data-theme="retro"]) .weekdays span:last-child { color: var(--tw-deep); }
+html:not([data-theme="retro"]) .day-cell { border-radius: 16px; }
+html:not([data-theme="retro"]) .day-cell.other-month { opacity: 0.38; }
+html:not([data-theme="retro"]) .day-cell.sat .day-num { color: var(--tw-deep); }
+html:not([data-theme="retro"]) .day-cell.today .day-num {
+  color: var(--tw-on-deep);
+  background: var(--tw-deep);
+  box-shadow: none;
+  font-weight: 800;
+}
 html:not([data-theme="retro"]) .day-cell.selected {
-  background: var(--flat-blue-soft);
-  border-color: var(--flat-blue-line);
+  background: var(--tw-sky);
+  border: 0;
   box-shadow: none;
 }
+html:not([data-theme="retro"]) .day-cell.selected:not(.today) .day-num { color: var(--tw-on-sky); font-weight: 800; }
+html:not([data-theme="retro"]) .day-cell.selected .day-ev-more { color: var(--tw-on-sky); }
+html:not([data-theme="retro"]) #monthViewWrap .day-ev-pill,
 html:not([data-theme="retro"]) .day-ev-pill {
-  background: var(--ev-b, #2563EB);
+  background: var(--ev-b, var(--tw-deep));
+  color: var(--ev-fg, #fff);
+  text-shadow: none;
+  border: 0;
+  font-weight: 800;
+}
+html:not([data-theme="retro"]) #monthViewWrap .day-ev-pill.is-timed,
+html:not([data-theme="retro"]) .day-ev-pill.is-timed {
+  background: var(--ev-a, var(--tw-deep));
+  color: var(--ev-fg, #fff);
+  border: 0;
   text-shadow: none;
 }
-html:not([data-theme="retro"]) .day-ev-pill.is-timed {
-  background: var(--ev-card-a, #EFF6FF);
-  border: 1px solid var(--ev-card-line, #BFDBFE);
-}
-html:not([data-theme="retro"]) .event-bar { border-radius: 999px; }
-html:not([data-theme="retro"]) .sec-add-btn {
-  background: var(--flat-blue-soft);
-  border: 1px solid var(--flat-blue-line);
-  color: var(--flat-blue);
-}
-html:not([data-theme="retro"]) .seg-thumb {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
-  box-shadow: none;
-}
-html:not([data-theme="retro"]) .seg-btn.active { color: var(--flat-blue); }
+html:not([data-theme="retro"]) .day-ev-more { color: var(--tw-muted); font-weight: 800; }
 
-/* 주 / 2주 보기 */
-html:not([data-theme="retro"]) .week-day-tile {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
-  box-shadow: none;
+/* 이벤트 분류 색 — 두 포인트 컬러만 교차 (딥 ↔ 스카이) */
+html:not([data-theme="retro"]) .ev-cat-default,
+html:not([data-theme="retro"]) .ev-cat-personal,
+html:not([data-theme="retro"]) .ev-cat-local {
+  --ev-a: var(--tw-deep); --ev-b: var(--tw-deep); --ev-fg: var(--tw-on-deep);
+  --ev-card-a: var(--tw-sky); --ev-card-b: var(--tw-sky); --ev-card-text: var(--tw-on-sky); --ev-card-line: transparent;
 }
-html:not([data-theme="retro"]) .week-day-tile.selected {
-  background: var(--flat-blue-soft);
-  box-shadow: none;
-  border-color: var(--flat-blue);
+html:not([data-theme="retro"]) .ev-cat-official,
+html:not([data-theme="retro"]) .ev-cat-leisure,
+html:not([data-theme="retro"]) .ev-cat-holiday {
+  --ev-a: var(--tw-sky); --ev-b: var(--tw-sky); --ev-fg: var(--tw-on-sky);
+  --ev-card-a: var(--tw-deep); --ev-card-b: var(--tw-deep); --ev-card-text: var(--tw-on-deep); --ev-card-line: transparent;
 }
-html:not([data-theme="retro"]) .week-day-tile.selected .wd-label {
-  background: var(--flat-blue);
-  color: #fff !important;
-}
-html:not([data-theme="retro"]) .week-day-tile.selected .wd-num {
-  background: transparent;
-  color: var(--flat-blue) !important;
-}
-html:not([data-theme="retro"]) .tl-card {
-  border: 1px solid var(--flat-line);
-  box-shadow: none;
+
+/* 2주 / 주 보기 */
+html:not([data-theme="retro"]) .twoweek-cell {
+  background: var(--tw-paper);
+  border: 0;
   border-radius: 16px;
 }
-html:not([data-theme="retro"]) .tl-now-pill { box-shadow: none; }
-html:not([data-theme="retro"]) .tl-dots {
-  background-image: none;
-  background: currentColor;
-  width: 2px;
-  opacity: 0.22;
+html:not([data-theme="retro"]) .twoweek-cell.selected {
+  background: var(--tw-sky);
+  border: 0;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .week-day-tile {
+  background: var(--tw-paper);
+  border: 0;
+  box-shadow: none;
+  border-radius: 16px;
+  overflow: hidden;
+}
+html:not([data-theme="retro"]) .week-day-tile .wd-label { color: var(--tw-muted); background: transparent; font-weight: 800; }
+html:not([data-theme="retro"]) .week-day-tile .wd-num { background: transparent; color: var(--tw-ink); }
+html:not([data-theme="retro"]) .week-day-tile.sun .wd-num, html:not([data-theme="retro"]) .week-day-tile.sun .wd-label { color: #E2557B; }
+html:not([data-theme="retro"]) .week-day-tile.sat .wd-num, html:not([data-theme="retro"]) .week-day-tile.sat .wd-label { color: var(--tw-deep); }
+html:not([data-theme="retro"]) .week-day-tile.selected { background: var(--tw-sky); box-shadow: none; }
+html:not([data-theme="retro"]) .week-day-tile.selected .wd-label { background: var(--tw-deep); color: var(--tw-on-deep) !important; }
+html:not([data-theme="retro"]) .week-day-tile.selected .wd-num { background: transparent; color: var(--tw-on-sky) !important; }
+html:not([data-theme="retro"]) .tl-card {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 22px;
+}
+html:not([data-theme="retro"]) .tl-now-pill { background: var(--tw-deep); color: var(--tw-on-deep); box-shadow: none; }
+html:not([data-theme="retro"]) .tl-dots { background-image: none; background: currentColor; width: 2px; opacity: 0.22; }
+html:not([data-theme="retro"]) .tl-card-badge { background: var(--tw-deep); color: var(--tw-on-deep); }
+html:not([data-theme="retro"]) .week-summary-title { color: var(--tw-ink); font-weight: 900; }
+
+/* 섹션 헤더 + 일정 카드 */
+html:not([data-theme="retro"]) .section-title { color: var(--tw-ink); font-weight: 900; }
+html:not([data-theme="retro"]) .section-count { color: var(--tw-muted); }
+html:not([data-theme="retro"]) .sec-add-btn {
+  background: var(--tw-deep);
+  border: 0;
+  color: var(--tw-on-deep);
+  height: 32px;
+  padding: 0 13px;
+  font-weight: 800;
+}
+html:not([data-theme="retro"]) .sec-add-btn:active { background: var(--tw-deep-press); }
+html:not([data-theme="retro"]) .event-card {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 22px;
+  padding: 15px 16px;
+}
+html:not([data-theme="retro"]) .event-bar { width: 8px; height: 42px; border-radius: 6px; }
+html:not([data-theme="retro"]) .event-title { color: var(--tw-ink); font-weight: 800; }
+html:not([data-theme="retro"]) .event-meta { color: var(--tw-muted); font-weight: 600; }
+html:not([data-theme="retro"]) .source-badge {
+  background: var(--tw-paper);
+  border: 0;
+  color: var(--tw-on-sky);
+  font-weight: 800;
+  padding: 3px 8px;
+}
+html:not([data-theme="retro"]) .repeat-tag { background: var(--tw-deep); color: var(--tw-on-deep); border: 0; font-weight: 800; }
+html:not([data-theme="retro"]) .empty-state {
+  background: var(--tw-mist);
+  border: 0;
+  border-radius: 22px;
+  color: var(--tw-muted);
 }
 
-/* 할 일 */
-html:not([data-theme="retro"]) .add-circle-btn { box-shadow: none; }
+/* ---------- 할 일 ---------- */
+html:not([data-theme="retro"]) .quick-bar {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 999px;
+  min-height: 56px;
+  padding: 8px 8px 8px 18px;
+}
+html:not([data-theme="retro"]) .quick-input { color: var(--tw-ink); font-weight: 600; }
+html:not([data-theme="retro"]) .quick-input::placeholder { color: var(--tw-muted); }
+html:not([data-theme="retro"]) .prio-cycle-btn {
+  background: var(--tw-paper);
+  border: 0;
+  color: var(--tw-on-sky);
+  height: 36px;
+  padding: 0 12px;
+  font-weight: 800;
+}
+html:not([data-theme="retro"]) .add-circle-btn {
+  width: 40px;
+  height: 40px;
+  background: var(--tw-deep);
+  box-shadow: none;
+  color: var(--tw-on-deep);
+}
+html:not([data-theme="retro"]) .segmented {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  padding: 4px;
+}
+html:not([data-theme="retro"]) .seg-thumb {
+  background: var(--tw-deep);
+  border: 0;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .seg-btn { color: var(--tw-muted); font-weight: 800; }
+html:not([data-theme="retro"]) .seg-btn.active { color: var(--tw-on-deep); font-weight: 800; }
+html:not([data-theme="retro"]) .todo-row {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 22px;
+  padding: 15px 16px;
+}
 html:not([data-theme="retro"]) .check-ring {
-  border-color: var(--flat-control-border);
-  background: var(--flat-surface);
+  border: 0;
+  background: var(--tw-sky);
+  color: transparent;
+  width: 28px;
+  height: 28px;
 }
-html:not([data-theme="retro"]) .check-ring.checked { box-shadow: none; }
-html:not([data-theme="retro"]) .quick-bar { box-shadow: var(--flat-shadow); }
+html:not([data-theme="retro"]) .check-ring.checked {
+  background: var(--tw-deep);
+  border: 0;
+  color: var(--tw-on-deep);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .check-ring.apple { background: transparent; border: 2px dashed var(--tw-muted); }
+html:not([data-theme="retro"]) .todo-title { color: var(--tw-ink); font-weight: 700; }
+html:not([data-theme="retro"]) .todo-meta { color: var(--tw-muted); }
+html:not([data-theme="retro"]) .mini-del-btn { color: var(--tw-muted); }
+html:not([data-theme="retro"]) .mini-del-btn:active { background: var(--tw-danger-bg); color: var(--tw-danger); }
+html:not([data-theme="retro"]) .subtask-add-btn { background: var(--tw-deep); color: var(--tw-on-deep); border: 0; }
+html:not([data-theme="retro"]) .subtask-add-row .form-flush-input { background: var(--tw-paper); border-radius: 12px; }
+html:not([data-theme="retro"]) input[type="date"].form-value-input,
+html:not([data-theme="retro"]) input[type="time"].form-value-input {
+  background: var(--tw-paper);
+  box-shadow: none;
+  border-radius: 12px;
+  color: var(--tw-ink);
+  font-weight: 800;
+}
+html:not([data-theme="retro"]) input[type="date"].form-value-input:focus,
+html:not([data-theme="retro"]) input[type="time"].form-value-input:focus { background: var(--tw-paper); box-shadow: none; }
 
-/* 일기 · 신호등 */
-html:not([data-theme="retro"]) .diary-write-toggle { box-shadow: none; }
-html:not([data-theme="retro"]) .diary-write-toggle.open { box-shadow: none; }
+/* ---------- 일기 · 신호등 ---------- */
+html:not([data-theme="retro"]) .diary-write-toggle {
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
+  border: 0;
+  box-shadow: none;
+  font-weight: 800;
+  height: 40px;
+  padding: 0 16px;
+}
+html:not([data-theme="retro"]) .diary-write-toggle.open { background: var(--tw-sky); color: var(--tw-on-sky); box-shadow: none; }
+html:not([data-theme="retro"]) .diary-card {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 30px;
+  padding: 16px 14px;
+}
+html:not([data-theme="retro"]) .diary-date-input {
+  background: var(--tw-paper);
+  border: 0;
+  color: var(--tw-ink);
+  font-weight: 800;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+}
+html:not([data-theme="retro"]) .diary-card .form-group-card { background: var(--tw-paper); border: 0; box-shadow: none; border-radius: 20px; }
 html:not([data-theme="retro"]) .mood-row {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
+  background: var(--tw-paper);
+  border: 0;
   box-shadow: none;
 }
 html:not([data-theme="retro"]) .mood-btn.traffic { box-shadow: none; }
-html:not([data-theme="retro"]) .mood-btn.traffic.selected {
-  box-shadow: 0 0 0 2px var(--flat-surface), 0 0 0 4px var(--flat-blue-line);
+html:not([data-theme="retro"]) .mood-btn.traffic.selected { box-shadow: 0 0 0 3px var(--tw-deep); }
+html:not([data-theme="retro"]) .diary-entry-card {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 22px;
+  padding: 16px;
 }
+html:not([data-theme="retro"]) .diary-entry-date { color: var(--tw-muted); }
+html:not([data-theme="retro"]) .diary-entry-title { color: var(--tw-ink); font-weight: 800; }
+html:not([data-theme="retro"]) .diary-entry-body { color: var(--tw-ink-2); }
+html:not([data-theme="retro"]) .diary-more-btn { background: var(--tw-paper); color: var(--tw-on-sky); border-radius: 50%; }
+
+/* 신호등 한눈에 */
+html:not([data-theme="retro"]) .mood-summary,
+html:not([data-theme="retro"]) .mood-cal-card {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 30px;
+}
+html:not([data-theme="retro"]) .mood-summary-head { color: var(--tw-on-sky); font-weight: 900; }
+html:not([data-theme="retro"]) .mood-summary-head b { color: var(--tw-ink); }
 html:not([data-theme="retro"]) .mood-orb {
   background: var(--orb-mid, #6bb659);
   background-image: none;
   box-shadow: none;
 }
 html:not([data-theme="retro"]) .mood-orb::after { content: none; display: none; }
-html:not([data-theme="retro"]) .mood-tile.multi .mood-mini-face .mood-orb {
-  box-shadow: 0 0 0 1.5px var(--flat-surface);
+html:not([data-theme="retro"]) .mood-face-count { color: var(--tw-ink); font-weight: 900; }
+html:not([data-theme="retro"]) .mood-total {
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
+  border-radius: 16px;
+  padding: 8px 12px;
+  min-height: 48px;
 }
-html:not([data-theme="retro"]) .mood-day.today .mood-tile {
-  box-shadow: 0 0 0 2px var(--flat-surface), 0 0 0 4px var(--flat-blue);
+html:not([data-theme="retro"]) .mood-total-chev { color: var(--tw-on-deep); }
+html:not([data-theme="retro"]) .mood-cal-title { color: var(--tw-ink); font-weight: 900; }
+html:not([data-theme="retro"]) .mood-nav-btn { background: var(--tw-paper); color: var(--tw-ink); border: 0; }
+html:not([data-theme="retro"]) .mood-tile.empty { background: var(--tw-paper); color: var(--tw-muted); font-weight: 800; }
+html:not([data-theme="retro"]) .mood-day.today .mood-tile { box-shadow: 0 0 0 2.5px var(--tw-mist), 0 0 0 5px var(--tw-deep); }
+html:not([data-theme="retro"]) .mood-day.today .mood-tile.empty { color: var(--tw-on-sky); font-weight: 900; background: var(--tw-sky); box-shadow: none; }
+html:not([data-theme="retro"]) .mood-analysis-toggle {
+  border-top: 0;
+  background: var(--tw-paper);
+  border-radius: 16px;
+  margin-top: 12px;
+  padding: 0 14px;
+  min-height: 48px;
+  font-weight: 800;
+  color: var(--tw-ink);
 }
-html:not([data-theme="retro"]) .mood-summary,
-html:not([data-theme="retro"]) .mood-cal-card { box-shadow: var(--flat-shadow); }
+html:not([data-theme="retro"]) .mood-analysis-chev { color: var(--tw-on-sky); }
+html:not([data-theme="retro"]) .mood-stat { background: var(--tw-paper); border: 0; border-radius: 16px; }
+html:not([data-theme="retro"]) .mood-stat-label { color: var(--tw-muted); font-weight: 800; }
+html:not([data-theme="retro"]) .mood-ratio-bar { background: var(--tw-mist-2); }
+html:not([data-theme="retro"]) .mood-ratio-title { color: var(--tw-ink-2); }
 
-/* 플로팅 + 버튼 · 하단 독 */
+/* ---------- 플로팅 + 버튼 · 하단 독 ---------- */
 html:not([data-theme="retro"]) .fab {
-  background: var(--flat-blue);
-  border: none;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+  width: 56px;
+  height: 56px;
+  background: var(--tw-deep);
+  border: 0;
+  box-shadow: none;
+  color: var(--tw-on-deep);
 }
+html:not([data-theme="retro"]) .fab:active { background: var(--tw-deep-press); }
 html:not([data-theme="retro"]) .dock {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  padding: 5px;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 html:not([data-theme="retro"]) .dock-lens {
-  background: var(--flat-blue-soft) !important;
+  background: var(--tw-deep) !important;
   box-shadow: none !important;
-  border-color: transparent;
+  border: 0;
 }
-html:not([data-theme="retro"]) .dock-btn { color: var(--text-muted); }
-html:not([data-theme="retro"]) .dock-btn.active { color: var(--flat-blue); transform: none; }
+html:not([data-theme="retro"]) .dock-btn { color: var(--tw-muted); font-weight: 700; }
+html:not([data-theme="retro"]) .dock-btn.active { color: var(--tw-on-deep); font-weight: 800; transform: none; }
 
-/* 시트 · 모달 · 폼 */
+/* ---------- 시트 · 모달 · 폼 ---------- */
 html:not([data-theme="retro"]) .sheet.sheet-editor {
-  background: var(--flat-surface);
+  background: var(--tw-paper);
+  border: 0;
+  box-shadow: 0 -14px 44px rgba(17, 24, 39, 0.18);
+  border-radius: 30px 30px 0 0;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid var(--flat-line);
-  border-bottom: 0;
-  box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.12);
 }
-html:not([data-theme="retro"]) .sheet-editor .sheet-handle { background: var(--flat-control-border); }
+html:not([data-theme="retro"]) .sheet.sheet-editor .sheet-handle { background: var(--tw-mist-2); }
 html:not([data-theme="retro"]) .sheet-nav-btn.cancel {
-  background: var(--flat-surface-3);
-  border: 1px solid var(--flat-line);
+  width: 36px;
+  height: 36px;
+  background: var(--tw-mist);
+  border: 0;
   box-shadow: none;
+  color: var(--tw-ink);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  color: var(--text-primary);
 }
 html:not([data-theme="retro"]) .sheet-nav-btn.save {
-  background: var(--flat-blue);
-  border: 1px solid var(--flat-blue);
+  height: 36px;
+  background: var(--tw-deep);
+  border: 0;
   box-shadow: none;
   text-shadow: none;
-  color: #fff;
+  color: var(--tw-on-deep);
+  padding: 0 18px;
 }
+html:not([data-theme="retro"]) .sheet-nav-btn.save:active { filter: none; background: var(--tw-deep-press); }
 html:not([data-theme="retro"]) .form-group-card {
-  background: var(--flat-surface-2);
-  border: 1px solid var(--flat-line);
+  background: var(--tw-mist);
+  border: 0;
   box-shadow: none;
+  border-radius: 22px;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border-radius: 16px;
 }
 html:not([data-theme="retro"]) .form-row + .form-row::before,
 html:not([data-theme="retro"]) .subtask-row + .subtask-row::before,
-html:not([data-theme="retro"]) .subtask-add-row::before { background: var(--flat-line-2); }
-html:not([data-theme="retro"]) input[type="date"].form-value-input,
-html:not([data-theme="retro"]) input[type="time"].form-value-input,
-html:not([data-theme="retro"]) .subtask-add-row .form-flush-input,
-html:not([data-theme="retro"]) .diary-card .diary-date-input {
-  background: var(--flat-surface-3);
-  box-shadow: none;
-}
-html:not([data-theme="retro"]) input[type="date"].form-value-input:focus,
-html:not([data-theme="retro"]) input[type="time"].form-value-input:focus { background: var(--flat-surface-3); box-shadow: none; }
+html:not([data-theme="retro"]) .subtask-add-row::before { background: var(--tw-mist-2); }
+html:not([data-theme="retro"]) .form-label { color: var(--tw-ink); }
 html:not([data-theme="retro"]) .cat-chip {
-  background: var(--flat-surface-3);
-  border: 1px solid var(--flat-line);
-  color: var(--text-secondary);
+  background: var(--tw-paper);
+  border: 0;
+  color: var(--tw-ink-2);
+  font-weight: 800;
+  height: 32px;
+  padding: 0 12px;
 }
 html:not([data-theme="retro"]) .cat-chip.selected {
-  background: var(--flat-blue);
-  border-color: var(--flat-blue);
-  color: #fff;
+  background: var(--tw-deep);
+  border: 0;
+  color: var(--tw-on-deep);
   box-shadow: none;
   text-shadow: none;
 }
 html:not([data-theme="retro"]) .tint-opt {
-  border: 2px solid var(--flat-surface);
-  box-shadow: 0 0 0 1px var(--flat-line);
+  border: 2px solid var(--tw-mist);
+  box-shadow: none;
 }
 html:not([data-theme="retro"]) .tint-opt.selected {
-  border-color: var(--flat-surface);
-  box-shadow: 0 0 0 2px var(--flat-blue);
+  border-color: var(--tw-mist);
+  box-shadow: 0 0 0 3px var(--tw-deep);
 }
 html:not([data-theme="retro"]) .toggle,
 html:not([data-theme="retro"]) .ios-switch {
-  background: var(--flat-control-border);
+  background: var(--tw-mist-2);
   box-shadow: none;
 }
 html:not([data-theme="retro"]) .toggle::after,
 html:not([data-theme="retro"]) .ios-switch::after {
   background: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.18);
 }
 html:not([data-theme="retro"]) .toggle.on,
-html:not([data-theme="retro"]) .ios-switch.on {
-  background: #34C759;
-  box-shadow: none;
-}
+html:not([data-theme="retro"]) .ios-switch.on { background: var(--tw-deep); box-shadow: none; }
 html:not([data-theme="retro"]) .sheet-delete-btn {
-  background: #FEF2F2;
-  border: 1px solid #FECACA;
-  color: #DC2626;
+  background: var(--tw-danger-bg);
+  border: 0;
+  color: var(--tw-danger);
+  border-radius: 18px;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border-radius: 14px;
 }
-html:not([data-theme="retro"]) .sheet-delete-btn:active { background: #FEE2E2; }
-html:not([data-theme="retro"]) .sheet-head .icon-btn {
-  background: var(--flat-surface-3);
-  border: 1px solid var(--flat-line);
-  box-shadow: none;
+html:not([data-theme="retro"]) .sheet-delete-btn:active { background: var(--tw-danger-bg); filter: brightness(0.96); }
+html:not([data-theme="retro"]) .sheet-head .icon-btn { background: var(--tw-mist); border: 0; box-shadow: none; }
+html:not([data-theme="retro"]) .confirm-card {
+  background: var(--tw-paper);
+  border: 0;
+  box-shadow: 0 22px 54px rgba(17, 24, 39, 0.24);
 }
-html:not([data-theme="retro"]) .confirm-card { box-shadow: var(--glass-shadow-lg); }
+html:not([data-theme="retro"]) .confirm-title { color: var(--tw-ink); }
+html:not([data-theme="retro"]) .confirm-sub { color: var(--tw-muted); }
 html:not([data-theme="retro"]) .confirm-danger-btn {
-  background: #E5484D;
+  background: var(--tw-deep);
+  border: 0;
   box-shadow: none;
   text-shadow: none;
+  color: var(--tw-on-deep);
 }
-html:not([data-theme="retro"]) .primary-btn { box-shadow: none; }
+html:not([data-theme="retro"]) .primary-btn {
+  background: var(--tw-deep);
+  box-shadow: none;
+  color: var(--tw-on-deep);
+  font-weight: 800;
+  min-height: 48px;
+}
+html:not([data-theme="retro"]) .primary-btn:active { background: var(--tw-deep-press); }
 html:not([data-theme="retro"]) .secondary-btn {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
+  background: var(--tw-sky);
+  border: 0;
+  color: var(--tw-on-sky);
+  font-weight: 800;
+  min-height: 46px;
 }
-html:not([data-theme="retro"]) .backup-box { background: var(--flat-surface-2); border-color: var(--flat-line); }
-html:not([data-theme="retro"]) .conn-pill.on .conn-dot { box-shadow: none; }
-html:not([data-theme="retro"]) .trash-item { background: var(--flat-surface-2); border-color: var(--flat-line); }
-html:not([data-theme="retro"]) .trash-empty-btn {
-  background: #FEF2F2;
-  border-color: #FECACA;
-}
-
-/* 통합 검색 */
-html:not([data-theme="retro"]) .search-panel {
-  background: var(--flat-surface) !important;
+html:not([data-theme="retro"]) .link-btn { color: var(--tw-on-sky); }
+html:not([data-theme="retro"]) .danger-btn { background: var(--tw-danger-bg); border: 0; color: var(--tw-danger); }
+html:not([data-theme="retro"]) .backup-box { background: var(--tw-mist); border: 0; border-radius: 20px; }
+html:not([data-theme="retro"]) .conn-pill { background: var(--tw-mist-2); color: var(--tw-muted); }
+html:not([data-theme="retro"]) .conn-pill.on { background: var(--tw-sky); color: var(--tw-on-sky); }
+html:not([data-theme="retro"]) .conn-pill.on .conn-dot { background: var(--tw-deep); box-shadow: none; }
+html:not([data-theme="retro"]) .connect-btn, html:not([data-theme="retro"]) .gdrive-auto-row { background: var(--tw-paper); border: 0; }
+html:not([data-theme="retro"]) .note-box { background: var(--tw-mist); color: var(--tw-ink-2); border: 0; }
+html:not([data-theme="retro"]) .settings-group {
+  background: var(--tw-mist);
+  border: 0;
   box-shadow: none;
+  border-radius: 24px;
 }
-html:not([data-theme="retro"]) .search-input-wrap {
-  background: var(--flat-surface-3);
-  border: 1px solid var(--flat-line);
-  box-shadow: none;
-}
-html:not([data-theme="retro"]) .search-chip { background: var(--flat-surface-2); border-color: var(--flat-line); }
-html:not([data-theme="retro"]) .search-chip.active {
-  background: var(--flat-blue);
-  border-color: var(--flat-blue);
-  box-shadow: none;
-}
-html:not([data-theme="retro"]) .search-result { background: var(--flat-surface-2); border-color: var(--flat-line); }
-html:not([data-theme="retro"]) .search-result:active { background: var(--flat-blue-soft); }
-
-/* 설정 */
+html:not([data-theme="retro"]) .settings-row { color: var(--tw-ink); font-weight: 700; }
+html:not([data-theme="retro"]) .settings-row + .settings-row { border-top: 0; }
 html:not([data-theme="retro"]) .theme-card {
-  background: var(--flat-surface-2);
-  border: 1.5px solid var(--flat-line);
-}
-html:not([data-theme="retro"]) .theme-card.selected {
-  border-color: var(--flat-blue);
-  background: var(--flat-blue-soft);
+  background: transparent;
+  border: 0;
   box-shadow: none;
+  border-radius: 20px;
+  padding: 10px;
 }
-html:not([data-theme="retro"]) .theme-swatch { border: 1px solid var(--flat-line); }
+html:not([data-theme="retro"]) .theme-card.selected { background: var(--tw-sky); box-shadow: none; }
+html:not([data-theme="retro"]) .theme-card.selected > div { color: var(--tw-on-sky) !important; }
+html:not([data-theme="retro"]) .theme-swatch { border: 0; border-radius: 14px; box-shadow: none; }
 html:not([data-theme="retro"]) .theme-swatch-clean {
   position: relative;
   overflow: hidden;
   display: block;
+  background: var(--tw-paper) !important;
 }
 html:not([data-theme="retro"]) .theme-swatch-clean-bar {
   position: absolute;
   left: 10px;
-  right: 10px;
   top: 9px;
-  height: 7px;
+  width: 24px;
+  height: 8px;
   border-radius: 4px;
-  background: #0F172A;
-  opacity: 0.85;
+  background: var(--tw-deep);
 }
 html:not([data-theme="retro"]) .theme-swatch-clean-dot {
   position: absolute;
   left: 10px;
-  top: 22px;
-  width: 11px;
-  height: 11px;
+  top: 21px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: #2563EB;
+  background: var(--tw-sky);
 }
-html:not([data-theme="retro"]) .settings-row + .settings-row { border-top: 1px solid var(--flat-line); }
+html:not([data-theme="retro"]) .theme-swatch-clean-dot2 {
+  position: absolute;
+  left: 26px;
+  top: 21px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--tw-deep);
+}
+html:not([data-theme="retro"]) .trash-item { background: var(--tw-mist); border: 0; border-radius: 18px; }
+html:not([data-theme="retro"]) .trash-empty-btn { background: var(--tw-danger-bg); border: 0; color: var(--tw-danger); }
+html:not([data-theme="retro"]) .trash-note { color: var(--tw-muted); }
 
-/* 메모 목록 · 폴더 · 정렬 */
-html:not([data-theme="retro"]) .notes-topbar .search-bar {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
+/* ---------- 통합 검색 ---------- */
+html:not([data-theme="retro"]) .search-panel {
+  background: var(--tw-paper) !important;
+  border: 0;
   box-shadow: none;
+}
+html:not([data-theme="retro"]) .search-grabber span { background: var(--tw-mist-2); }
+html:not([data-theme="retro"]) .search-input-wrap {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 20px;
+}
+html:not([data-theme="retro"]) .search-input-wrap:focus-within { box-shadow: none; }
+html:not([data-theme="retro"]) .search-close-btn { background: var(--tw-paper); color: var(--tw-on-sky); }
+html:not([data-theme="retro"]) .search-chip { background: var(--tw-mist); border: 0; color: var(--tw-ink-2); font-weight: 800; }
+html:not([data-theme="retro"]) .search-chip.active {
+  background: var(--tw-deep);
+  border: 0;
+  color: var(--tw-on-deep);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .search-result { background: var(--tw-mist); border: 0; border-radius: 18px; }
+html:not([data-theme="retro"]) .search-result:active { background: var(--tw-sky); }
+html:not([data-theme="retro"]) .search-result-title { color: var(--tw-ink); }
+html:not([data-theme="retro"]) .search-result-sub { color: var(--tw-muted); }
+html:not([data-theme="retro"]) .search-result mark { background: var(--tw-sky); color: var(--tw-on-sky); border-radius: 3px; }
+html:not([data-theme="retro"]) .search-section-title { color: var(--tw-on-sky); }
+
+/* ---------- 메모 목록 · 폴더 · 정렬 ---------- */
+html:not([data-theme="retro"]) .notes-topbar .search-bar {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 999px;
 }
 html:not([data-theme="retro"]) .notes-sort-btn {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
+  background: var(--tw-sky);
+  border: 0;
   box-shadow: none;
-  color: var(--text-secondary);
+  color: var(--tw-on-sky);
+  font-weight: 800;
+  height: 44px;
 }
+html:not([data-theme="retro"]) .notes-sort-btn .notes-sort-ic { color: var(--tw-on-sky); }
 html:not([data-theme="retro"]) .notes-sort-btn.open {
-  background: var(--flat-blue-soft);
-  border-color: var(--flat-blue-line);
-  color: var(--flat-blue);
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
 }
+html:not([data-theme="retro"]) .notes-sort-btn.open .notes-sort-ic { color: var(--tw-on-deep); }
 html:not([data-theme="retro"]) .notes-sort-menu {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  background: var(--tw-paper);
+  border: 0;
+  box-shadow: 0 16px 38px rgba(17, 24, 39, 0.18);
+  border-radius: 20px;
+  padding: 6px;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+html:not([data-theme="retro"]) .notes-sort-opt { color: var(--tw-ink); border-radius: 14px; font-weight: 700; }
+html:not([data-theme="retro"]) .notes-sort-opt.active { background: var(--tw-deep); color: var(--tw-on-deep); }
 html:not([data-theme="retro"]) .folder-chip {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
-  color: var(--text-secondary);
+  background: var(--tw-mist);
+  border: 0;
+  color: var(--tw-ink-2);
+  font-weight: 800;
+  height: 36px;
 }
+html:not([data-theme="retro"]) .folder-chip .folder-ic,
+html:not([data-theme="retro"]) .folder-chip .folder-count { color: var(--tw-muted); }
 html:not([data-theme="retro"]) .folder-chip.active {
-  color: var(--flat-blue);
-  border-color: var(--flat-blue-line);
-  background: var(--flat-blue-soft);
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
   box-shadow: none;
 }
+html:not([data-theme="retro"]) .folder-chip.active .folder-ic,
+html:not([data-theme="retro"]) .folder-chip.active .folder-count { color: var(--tw-on-deep-soft); }
+html:not([data-theme="retro"]) .folder-more { background: var(--tw-sky); color: var(--tw-on-sky); }
 html:not([data-theme="retro"]) .folder-chip.drag-over {
-  background: var(--flat-blue-soft);
-  box-shadow: 0 0 0 3px var(--flat-blue-soft);
+  background: var(--tw-sky);
+  color: var(--tw-on-sky);
+  box-shadow: none;
 }
-html:not([data-theme="retro"]) .folder-add-btn { border: 1px dashed var(--flat-control-border); }
-html:not([data-theme="retro"]) .note-card { box-shadow: var(--flat-shadow); }
-html:not([data-theme="retro"]) .note-mini-toggle {
-  background: var(--flat-surface-2);
-  border: 1px solid var(--flat-line-2);
+html:not([data-theme="retro"]) .folder-chip.drag-over .folder-ic,
+html:not([data-theme="retro"]) .folder-chip.drag-over .folder-count { color: var(--tw-on-sky); }
+html:not([data-theme="retro"]) .folder-add-btn {
+  background: var(--tw-sky);
+  color: var(--tw-on-sky);
+  border: 0;
+  height: 36px;
+  padding: 0 12px;
+  font-weight: 800;
 }
-html:not([data-theme="retro"]) .note-folder-tag { background: var(--flat-blue-soft); color: var(--flat-blue); }
 html:not([data-theme="retro"]) .folder-name-input {
-  background: var(--flat-surface-3);
-  border: 1px solid var(--flat-line);
+  background: var(--tw-mist);
+  border: 0;
+  border-radius: 16px;
+  color: var(--tw-ink);
 }
+html:not([data-theme="retro"]) .folder-pick-add { background: var(--tw-sky) !important; color: var(--tw-on-sky) !important; border: 0 !important; }
+html:not([data-theme="retro"]) .note-card {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 24px;
+  padding: 16px 16px 14px;
+}
+html:not([data-theme="retro"]) .note-title { color: var(--tw-ink); font-weight: 800; }
+html:not([data-theme="retro"]) .note-preview { color: var(--tw-ink-2); }
+html:not([data-theme="retro"]) .note-time { color: var(--tw-muted); }
+html:not([data-theme="retro"]) .note-folder-tag { background: var(--tw-sky); color: var(--tw-on-sky); font-weight: 800; }
+html:not([data-theme="retro"]) .note-mini-toggle { background: var(--tw-paper); border: 0; border-radius: 14px; }
+html:not([data-theme="retro"]) .note-mini-toggle-head { color: var(--tw-ink); }
+html:not([data-theme="retro"]) .note-mini-chev { color: var(--tw-on-sky); }
+html:not([data-theme="retro"]) .note-mini-toggle.is-static .note-mini-static-row { color: var(--tw-ink); }
+html:not([data-theme="retro"]) .note-mini-body-inner { color: var(--tw-ink-2); }
 
-/* 메모 길게 누르기: 눌림 피드백 · 드래그 고스트 · 딤 · 컨텍스트 메뉴 */
-html:not([data-theme="retro"]) .note-card { transition: transform 0.22s var(--spring), box-shadow 0.2s ease; }
+/* 메모 길게 누르기: 눌림 피드백 · 들림 팝 · 드래그 고스트 · 딤 · 컨텍스트 메뉴 */
+html:not([data-theme="retro"]) .note-card { transition: transform 0.22s var(--spring), box-shadow 0.2s ease, background-color 0.2s ease; }
 html:not([data-theme="retro"]) .note-card.note-pressing {
-  transform: scale(0.982);
-  box-shadow: 0 0 0 1.5px var(--flat-blue-line), var(--flat-shadow);
-  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+  transform: scale(0.975);
+  background: var(--tw-sky);
+  box-shadow: none;
+  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease), background-color 0.16s ease;
 }
+html:not([data-theme="retro"]) .note-card.note-drag-source { opacity: 0.3; }
 html:not([data-theme="retro"]) .note-drag-ghost {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-blue-line);
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+  background: var(--tw-paper);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px rgba(65, 36, 178, 0.26), 0 4px 10px rgba(17, 24, 39, 0.12);
+}
+html:not([data-theme="retro"]) .note-drag-ghost.note-lift-pop {
+  transition: transform 0.24s cubic-bezier(0.22, 1.45, 0.36, 1), box-shadow 0.24s ease, opacity 0.2s ease;
 }
 html:not([data-theme="retro"]).note-dragging body::after {
-  background: rgba(15, 23, 42, 0.10);
+  background: rgba(17, 24, 39, 0.10);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 html:not([data-theme="retro"]) .note-ctx-backdrop {
-  background: rgba(15, 23, 42, 0.20);
+  background: rgba(17, 24, 39, 0.18);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 html:not([data-theme="retro"]) .note-ctx {
-  background: var(--flat-surface);
+  background: var(--tw-paper);
+  border: 0;
+  box-shadow: 0 20px 48px rgba(17, 24, 39, 0.22);
+  border-radius: 24px;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid var(--flat-line);
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
-  border-radius: 18px;
 }
-html:not([data-theme="retro"]) .note-ctx-item:active { background: var(--flat-blue-soft); }
-html:not([data-theme="retro"]) .note-ctx-sep { background: var(--flat-line-2); }
-html:not([data-theme="retro"]) .note-ctx-folder.active { background: var(--flat-blue-soft); color: var(--flat-blue); }
+html:not([data-theme="retro"]) .note-ctx-title { color: var(--tw-muted); }
+html:not([data-theme="retro"]) .note-ctx-item { color: var(--tw-ink); }
+html:not([data-theme="retro"]) .note-ctx-item:active { background: var(--tw-sky); }
+html:not([data-theme="retro"]) .note-ctx-ic { color: var(--tw-on-sky); }
+html:not([data-theme="retro"]) .note-ctx-sep { background: var(--tw-mist); }
+html:not([data-theme="retro"]) .note-ctx-folder { color: var(--tw-ink); }
+html:not([data-theme="retro"]) .note-ctx-folder.active { background: var(--tw-deep); color: var(--tw-on-deep); }
+html:not([data-theme="retro"]) .note-ctx-folder.active .note-ctx-folder-ic,
+html:not([data-theme="retro"]) .note-ctx-folder.active .note-ctx-check { color: var(--tw-on-deep); }
+html:not([data-theme="retro"]) .note-ctx-item.danger,
+html:not([data-theme="retro"]) .note-ctx-item.danger .note-ctx-ic { color: var(--tw-danger); }
+html:not([data-theme="retro"]) .note-ctx-item.danger:active { background: var(--tw-danger-bg); }
 
-/* 토스트 */
+/* ---------- 토스트: 딥 인디고 풀 컬러 필 ---------- */
 html:not([data-theme="retro"]) .toast {
-  background: var(--flat-surface);
-  border: 1px solid var(--flat-line);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
-  color: var(--text-primary);
+  background: var(--tw-deep);
+  border: 0;
+  box-shadow: 0 10px 26px rgba(65, 36, 178, 0.30);
+  color: var(--tw-on-deep);
+  font-weight: 800;
+  padding: 12px 20px;
 }
 
 /* reduce motion */
 @media (prefers-reduced-motion: reduce) {
   html:not([data-theme="retro"]) .note-card.note-pressing { transform: none; }
+  html:not([data-theme="retro"]) .note-drag-ghost.note-lift-pop { transition: none !important; }
 }

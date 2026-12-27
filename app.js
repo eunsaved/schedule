@@ -44,8 +44,8 @@
   function normalizeMood(id) { return MOOD_ALIAS[id] || (MOODS.some((m) => m.id === id) ? id : "green"); }
 
   const NOTE_TINTS = [
-    { id: "blue", color: "#2f7cf6" },
-    { id: "violet", color: "#7c5cff" },
+    { id: "blue", color: "#4124B2" },
+    { id: "violet", color: "#94D5E9" },
     { id: "mint", color: "#14b89a" },
     { id: "coral", color: "#f2556b" },
     { id: "amber", color: "#f59e0b" }
@@ -526,11 +526,13 @@
   // iOS 26.5+ WebKit(285120)은 스크립트 click()의 Taptic 을 막지만, 그 이전 iOS 와 Android 진동은 이 경로로도 울린다.
   // (setTimeout 내부에서 부르면 사용자 제스처가 아니므로 울리지 않음 → 반드시 제스처 핸들러 안에서만 호출)
   function iosHapticPulse() {
-    const el = document.getElementById("iosHapticPulse");
-    if (!el) return;
+    // v2.1.1: label[for] 안에 든 숨김 switch 를 누른다(라벨 활성화 → switch 토글).
+    // 같은 사용자 제스처(pointerdown/pointerup/click) 안에서 "동기적으로" 불러야 Taptic 이 울린다.
     try {
-      el.checked = !el.checked;
-      el.click();
+      const lbl = document.getElementById("iosHapticPulseLabel");
+      if (lbl && typeof lbl.click === "function") { lbl.click(); return; }
+      const el = document.getElementById("iosHapticPulse");
+      if (el) el.click();
     } catch (_) {}
   }
 
@@ -1538,7 +1540,7 @@
   let tdSubtasks = [];
 
   const PRIO_LABEL = { none: "없음", low: "낮음", mid: "보통", high: "높음" };
-  const PRIO_COLOR = { none: "#94a3b8", low: "#12b886", mid: "#007aff", high: "#ff3b5c" };
+  const PRIO_COLOR = { none: "#94a3b8", low: "#94D5E9", mid: "#4124B2", high: "#D92D4B" };
   const REPEAT_LABEL = { none: "", daily: "매일", weekly: "매주", monthly: "매월" };
   const FLAG_ICON = `<svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="#ff3b5c" stroke="#ff3b5c" stroke-width="2" stroke-linejoin="round"><path d="M5 3v18M5 4h12l-2.8 4L17 12H5"/></svg>`;
 
@@ -2784,17 +2786,25 @@
     ghost.style.height = `${rect.height}px`;
     ghost.style.left = `${rect.left}px`;
     ghost.style.top = `${rect.top}px`;
-    ghost.style.transform = `translate3d(0, 0, 0) scale(${NOTE_LIFT_SCALE})`;
+    ghost.style.transform = "translate3d(0, 0, 0) scale(1)";
+    ghost.querySelectorAll(".haptic-overlay").forEach((n) => n.remove());
     document.body.appendChild(ghost);
+    // v2.1.1: 420ms 임계점 도달 순간 카드가 ‘탁’ 들리며 커지는 스프링 팝 (촉각 대체 시각 피드백)
+    ghost.classList.add("note-lift-pop");
+    requestAnimationFrame(() => {
+      if (noteDrag.ghostEl === ghost) ghost.style.transform = `translate3d(0, 0, 0) scale(${NOTE_LIFT_SCALE})`;
+    });
+    setTimeout(() => { if (ghost) ghost.classList.remove("note-lift-pop"); }, 260);
     card.classList.add("note-drag-source");
     try { window.getSelection && window.getSelection().removeAllRanges(); } catch (_) {}
     noteDrag.ghostEl = ghost;
     noteDrag.curX = noteDrag.startX;
     noteDrag.curY = noteDrag.startY;
     document.documentElement.classList.add("note-dragging");
-    triggerHaptic(12);
-    // v2.1.0: 420ms 롱프레스 발동 시점에도 iOS switch 햅틱 경로를 한 번 더 시도한다.
-    // (setTimeout 안이라 사용자 제스처가 아니므로 iOS WebKit 은 무시할 수 있음 — 그래도 가능한 경로는 모두 건다)
+    // v2.1.1: 420ms 임계점 — Android 진동(18ms) + iOS 숨김 switch 펄스를 한 번 더 시도한다.
+    //   (setTimeout 안이라 iOS 26.5+ WebKit 은 스크립트 Taptic 을 무시할 수 있다 — 그래도 가능한 경로는 모두 건다.
+    //    iOS 에서 실제로 진동이 확실한 경로는 카드 위 .haptic-overlay 의 진짜 switch 를 손가락으로 직접 누르는 것)
+    triggerHaptic(18);
     iosHapticPulse();
     // v2.0.10: edge auto-scroll (vertical page + horizontal folder bar) so far targets stay reachable
     clearInterval(noteDrag.autoTimer);
@@ -2848,8 +2858,10 @@
     noteDrag.pointerId = e.pointerId == null ? null : e.pointerId;
     noteDrag.startX = e.clientX;
     noteDrag.startY = e.clientY;
-    // v2.1.0: 롱프레스 시작 시점에도 즉시 햅틱(Android vibrate) + 시각적 ‘눌림’ 피드백
-    triggerHaptic(5);
+    // v2.1.1: 손가락이 카드에 닿는 순간 — 진짜 사용자 제스처(pointerdown) 안에서 동기적으로
+    //   숨김 switch 햅틱 펄스를 먼저 시도하고(즉각 Taptic), Android 진동 + 시각적 ‘눌림’을 준다.
+    if (e.pointerType !== "mouse") iosHapticPulse();
+    triggerHaptic(8);
     card.classList.add("note-pressing");
     noteDrag.timer = setTimeout(beginNoteDrag, NOTE_LONG_PRESS_MS);
   }
@@ -2917,9 +2929,15 @@
     }
     // v2.0.11: 카드가 들린 채 제자리에서 손을 떼면 → 메모 컨텍스트 옵션 메뉴 (스프링 애니메이션)
     if (!cancelled && !noteDrag.moved && noteId) {
-      openNoteContextMenu(noteId, card);
-      // v2.1.0: pointerup 은 직접 사용자 제스처 → 숨김 switch 토글로 Taptic 을 한 번 더 시도
+      // v2.1.1: iOS 네이티브 switch 햅틱은 손을 뗄 때(touch-up) 울린다.
+      //   카드 위 .haptic-overlay switch 가 자기 토글을 끝낼 수 있도록, 메뉴(백드롭 포함)는 한 틱(약 45ms) 뒤에 띄운다.
+      //   그 전에 직접 사용자 제스처(pointerup) 안에서 Android 진동 + iOS 숨김 switch 펄스를 한 번 더 시도한다.
+      triggerHaptic(16);
       iosHapticPulse();
+      const anchorCard = card;
+      noteDrag.sourceEl = null;
+      setTimeout(() => { openNoteContextMenu(noteId, anchorCard); }, 45);
+      return;
     }
     noteDrag.sourceEl = null;
   }
@@ -3400,7 +3418,8 @@
     const list = document.getElementById("ntToggleList");
     if (!list) return;
     if (!editingToggles.length) {
-      list.innerHTML = `<div class="note-toggle-empty">아래 도구 막대의 <b>토글</b> 버튼으로 접어 둘 내용을 만들어 보세요.</div>`;
+      // v2.1.1: 가운데 안내 멘트(점선 박스) 완전 삭제 — 토글이 없으면 빈 여백만 남긴다
+      list.innerHTML = "";
       return;
     }
     list.innerHTML = editingToggles.map((t, i) => {
@@ -5022,6 +5041,33 @@
     isIOS, forceHapticOverlays: () => refreshHapticOverlays(true)
   };
 
+  // v2.1.1: 상태바/theme-color 메타 동기화 — 클린 플랫은 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
+  const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", retro: "#f3f6fc" };
+  function syncThemeColorMeta(theme) {
+    const th = theme === "retro" ? "retro" : "liquid";
+    try {
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute("content", THEME_COLOR_BY_THEME[th]);
+    } catch (_) {}
+  }
+
+  // v2.1.1 test hook (two-tone clean flat theme / theme-color sync / note long-press haptics)
+  window.__scheduleV2111 = {
+    version: "2.1.1",
+    syncThemeColorMeta,
+    getThemeColorMeta: () => { const m = document.querySelector('meta[name="theme-color"]'); return m ? m.getAttribute("content") : null; },
+    setTheme: (th) => {
+      const t = th === "retro" ? "retro" : "liquid";
+      document.documentElement.setAttribute("data-theme", t);
+      try { localStorage.setItem("cfg:theme", t); } catch (_) {}
+      document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("selected", b.dataset.themeOpt === t));
+      syncThemeColorMeta(t);
+    },
+    openNoteSheet, closeSheet, openNoteContextMenu, closeNoteContextMenu, renderNotes, renderNoteToggles,
+    simulateNoteLongPress, noteDrag, isNoteCtxOpen: () => noteCtxOpen,
+    triggerHaptic, iosHapticPulse, isIOS, addNoteToggle: () => { const b = document.getElementById("ntToggleAddBtn"); if (b) b.click(); }
+  };
+
   // v2.1.0 test hook (Apple Notes-style editor / options popover / undo / long-press haptics / clean flat theme)
   window.__scheduleV2100 = {
     version: "2.1.0",
@@ -5036,6 +5082,7 @@
       document.documentElement.setAttribute("data-theme", th === "retro" ? "retro" : "liquid");
       try { localStorage.setItem("cfg:theme", th === "retro" ? "retro" : "liquid"); } catch (_) {}
       document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("selected", b.dataset.themeOpt === th));
+      syncThemeColorMeta(th);
     }
   };
 
@@ -5071,6 +5118,7 @@
     document.querySelectorAll("[data-theme-opt]").forEach((b) => {
       b.classList.toggle("selected", b.dataset.themeOpt === savedTheme);
     });
+    syncThemeColorMeta(savedTheme);
   } catch (_) {}
 
   document.querySelectorAll("[data-theme-opt]").forEach((btn) => {
@@ -5079,6 +5127,7 @@
       document.documentElement.setAttribute("data-theme", th);
       try { localStorage.setItem("cfg:theme", th); } catch (_) {}
       document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("selected", b === btn));
+      syncThemeColorMeta(th);
       triggerHaptic(10);
       showToast(th === "retro" ? "레트로 테마를 적용했어요" : "클린 플랫 테마를 적용했어요");
     });
