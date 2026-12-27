@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>v2.0.10 검증용 임시 시드</title>
+</head>
+<body>
+<script>
+(function () {
+  var now = Date.now();
+  var day = 86400000;
+  var items = {
+    "ev:seedPin1": { title: "원서 접수 마감", startDate: "2026-12-30", endDate: "2026-12-30", all_day: true, startTime: "", endTime: "", calendar: "내 일정", location: "", notes: "", repeat: "", repeatUntil: "", pinned: true, syncToApple: "pending" },
+    "ev:seedPin2": { title: "겨울방학 계획 정리", startDate: "2027-01-08", endDate: "2027-01-08", all_day: false, startTime: "14:00", endTime: "15:00", calendar: "개인", location: "", notes: "", repeat: "", repeatUntil: "", pinned: true, syncToApple: "pending" },
+    "ev:seedFree1": { title: "논술 가채점 정리", startDate: "2026-12-28", endDate: "2026-12-28", all_day: false, startTime: "10:00", endTime: "11:00", calendar: "공식", location: "", notes: "", repeat: "", repeatUntil: "", pinned: false, syncToApple: "pending" },
+    "ev:seedFree2": { title: "친구랑 영화 보기", startDate: "2027-01-05", endDate: "2027-01-05", all_day: false, startTime: "19:00", endTime: "21:00", calendar: "여가", location: "", notes: "", repeat: "", repeatUntil: "", pinned: false, syncToApple: "pending" },
+    "diary:2026-12-27": { mood: "green", title: "느긋한 일요일", body: "집에서 푹 쉬면서 일정 앱을 정리했다. 생각보다 손이 많이 가는 하루였다.", tags: [], updatedAt: now },
+    "diary:2026-12-26": { mood: "green", title: "친구랑 카페", body: "오랜만에 친구를 만나 수다를 떨었다. 날씨가 좋아서 기분이 좋았다.", tags: ["외출"], updatedAt: now - day },
+    "diary:2026-12-25": { mood: "red", title: "성탄절", body: "집에서 푹 쉬었다.", tags: [], updatedAt: now - 2 * day },
+    "diary:2026-12-24": { mood: "yellow", title: "평화로운 밤", body: "포장마차에서 따뜻한 어묵을 먹었다.", tags: [], updatedAt: now - 3 * day },
+    "diary:2026-12-20": { mood: "red", moods: ["red", "green"], title: "기복 있는 하루", body: "아침엔 힘들었지만 저녁엔 좋아졌다.", tags: [], updatedAt: now - 7 * day },
+    "diary:2026-12-18": { mood: "yellow", title: "무난한 하루", body: "평범하게 흘러갔다.", tags: [], updatedAt: now - 9 * day },
+    "diary:2026-12-14": { mood: "yellow", title: "주말", body: "집에서 영화를 봤다.", tags: [], updatedAt: now - 13 * day },
+    "diary:2026-12-10": { mood: "red", title: "시험", body: "논술 시험이 끝났다.", tags: ["시험"], updatedAt: now - 17 * day },
+    "diary:2026-12-03": { mood: "green", title: "첫 눈", body: "창밖에 눈이 내렸다.", tags: [], updatedAt: now - 24 * day },
+    "note:seedN1": { title: "수능 가채점 정리", body: "국어·수학·영어 가채점 점수와 예상 등급을 적어 두기.\n원서 접수 전에 꼭 다시 확인.", tint: "amber", pinned: false, folderId: "fld_study", createdAt: now - 9 * day, updatedAt: now - 1000 },
+    "note:seedN2": { title: "겨울방학 계획", body: "운동 주 3회, 책 두 권 읽기, 자격증 알아보기.", tint: "blue", pinned: false, folderId: null, createdAt: now - 5 * day, updatedAt: now - 5000 },
+    "note:seedN3": { title: "앱 아이디어 메모", body: "일정 앱에 메모 폴더랑 정렬 기능 추가하기.\n꾹 눌러서 옮기는 애니메이션도.", tint: "violet", pinned: false, folderId: "fld_ideas", createdAt: now - 3 * day, updatedAt: now - 3000 }
+  };
+  Object.keys(items).forEach(function (k) { localStorage.setItem(k, JSON.stringify(items[k])); });
+  localStorage.setItem("cfg:noteFolders", JSON.stringify([
+    { id: "fld_study", name: "공부", createdAt: now - 10 * day, order: 1 },
+    { id: "fld_ideas", name: "아이디어", createdAt: now - 8 * day, order: 2 }
+  ]));
+  localStorage.removeItem("cfg:noteSort");
+  localStorage.setItem("cfg:theme", "liquid");
+  localStorage.setItem("cfg:diaryView", "mood");
+  sessionStorage.setItem("activeTab", "calendar");
+  location.replace("./?v=20&seeded=1");
+})();
+</script>
+</body>
+</html>
