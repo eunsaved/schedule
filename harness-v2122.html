@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>v2.1.2 390px harness (temp)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #9aa3b2; }
+  #f { display: block; width: 390px; height: 941px; border: 0; background: #fff; margin: 0; }
+</style></head>
+<body>
+<iframe id="f" src="./?v=24&harness=1" title="일정 390px"></iframe>
+<script>
+  // iOS 처럼 오버레이 스크롤바(폭 0)로 390px 뷰포트를 그대로 재현하기 위한 하네스 전용 스타일 (임시 파일, 검증 후 삭제)
+  (function () {
+    var f = document.getElementById('f');
+    f.addEventListener('load', function () {
+      try {
+        var d = f.contentDocument;
+        var st = d.createElement('style');
+        st.id = 'harness-scrollbar';
+        st.textContent = 'html{scrollbar-width:none!important}::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}';
+        d.head.appendChild(st);
+      } catch (e) {}
+    });
+  })();
+</script>
+</body></html>
