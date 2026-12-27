@@ -7193,6 +7193,24 @@ html:not([data-theme="retro"]) .toast {
   padding: 12px 20px;
 }
 
+/* ---------- 시트/메뉴/휴지통 보완 (풀 컬러 채움) ---------- */
+html:not([data-theme="retro"]) .sheet { box-shadow: 0 18px 48px rgba(17, 24, 39, 0.20); }
+html:not([data-theme="retro"]) .diary-menu-item {
+  background: var(--tw-mist);
+  border: 0;
+  color: var(--tw-ink);
+  font-weight: 800;
+}
+html:not([data-theme="retro"]) .diary-menu-item.danger { background: var(--tw-danger-bg); color: var(--tw-danger); }
+html:not([data-theme="retro"]) .trash-note { background: var(--tw-sky); color: var(--tw-on-sky); font-weight: 700; }
+html:not([data-theme="retro"]) .trash-restore-btn { background: var(--tw-deep); border: 0; color: var(--tw-on-deep); }
+html:not([data-theme="retro"]) .trash-purge-btn { background: var(--tw-danger-bg); border: 0; color: var(--tw-danger); }
+html:not([data-theme="retro"]) .trash-kind-event,
+html:not([data-theme="retro"]) .trash-kind-todo,
+html:not([data-theme="retro"]) .trash-kind-diary,
+html:not([data-theme="retro"]) .trash-kind-note { background: var(--tw-deep); color: var(--tw-on-deep); }
+html:not([data-theme="retro"]) .trash-remain { color: var(--tw-danger); }
+
 /* reduce motion */
 @media (prefers-reduced-motion: reduce) {
   html:not([data-theme="retro"]) .note-card.note-pressing { transform: none; }
