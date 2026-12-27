@@ -20,6 +20,10 @@
     inbox: `<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5l2.2-7.2a2 2 0 0 1 1.9-1.4h7.8a2 2 0 0 1 1.9 1.4L20 13.5"/><path d="M4 13.5h4.4l1 2.2h5.2l1-2.2H20v3.7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3.7z"/></svg>`,
     sort: `<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5v15M8 19.5l-3-3M8 19.5l3-3M16 19.5v-15M16 4.5l-3 3M16 4.5l3 3"/></svg>`,
     folderPlus: `<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5A2 2 0 0 1 5.5 4.5h3.6a2 2 0 0 1 1.5.68l1.05 1.2h7.35a2 2 0 0 1 2 2v9.12a2 2 0 0 1-2 2h-13.5a2 2 0 0 1-2-2V6.5z"/><path d="M12 11.2v5.2M9.4 13.8h5.2"/></svg>`,
+    // v2.0.11: 토글 블록 + 메모 컨텍스트 메뉴 아이콘
+    chevDown: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+    pencil: `<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0 0-3L17.5 5.5a2.1 2.1 0 0 0-3 0L4 16v4z"/><path d="M13.8 5.8l4.4 4.4"/></svg>`,
+    copy: `<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.6"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>`,
     repeat: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3.5 3.5L17 9.5"/><path d="M3.5 11.5V9a3 3 0 0 1 3-3h14"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 12.5V15a3 3 0 0 1-3 3h-14"/></svg>`,
     settings: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
     apple: `<svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.8-3.5.8-.7 0-1.9-.8-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.4-.9-2.4-3.5zM14.2 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>`
@@ -494,7 +498,10 @@
     ".diary-entry-card", ".tl-card",
     ".search-open-btn", ".search-chip", ".search-result", ".search-close-btn",
     ".mood-nav-btn", ".mood-analysis-toggle", ".mood-total", ".dday-sort-btn", ".dday-pin-toggle",
-    ".notes-sort-btn", ".notes-sort-opt", ".folder-add-btn"
+    ".notes-sort-btn", ".notes-sort-opt", ".folder-add-btn",
+    // v2.0.11: 토글 블록 + 카드 내 토글 미리보기 + 메모 컨텍스트 메뉴
+    ".note-mini-toggle-head", ".note-toggle-add", ".note-toggle-chev", ".note-toggle-del",
+    ".note-ctx-item"
   ].join(",");
   // Never lay a native-switch overlay over scrollable grid cells.
   const NO_HAPTIC_OVERLAY_SELECTOR = ".day-cell, .week-day-tile, .mood-day";
@@ -2593,6 +2600,27 @@
     if (id) setTimeout(() => requestFolderDelete(id), 30);
   });
 
+  function noteSearchText(n) {
+    const tg = Array.isArray(n.toggles) ? n.toggles : [];
+    return [
+      n.title || "", n.body || "",
+      ...tg.map((t) => `${(t && t.title) || ""} ${(t && t.body) || ""}`)
+    ].join(" ").toLowerCase();
+  }
+
+  function noteDisplayTitle(n) {
+    if (n.title) return n.title;
+    const tg = Array.isArray(n.toggles) ? n.toggles.find((t) => t && String(t.title || "").trim()) : null;
+    if (tg) return String(tg.title).trim();
+    return "제목 없음";
+  }
+
+  function noteToggleList(n) {
+    // v2.0.11: 토글 블록 — 기존 메모에는 필드가 없으므로 항상 []로 정규화
+    return (Array.isArray(n && n.toggles) ? n.toggles : [])
+      .filter((t) => t && (String(t.title || "").trim() || String(t.body || "").trim()));
+  }
+
   function renderNotes() {
     const q = document.getElementById("noteSearchInput").value.trim().toLowerCase();
     const folders = getNoteFolders();
@@ -2607,7 +2635,7 @@
 
     const notes = allNotes
       .filter((n) => {
-        if (q && !((n.title || "").toLowerCase().includes(q) || (n.body || "").toLowerCase().includes(q))) return false;
+        if (q && !noteSearchText(n).includes(q)) return false;
         if (noteFolderFilter === "unfiled") return !n.folderId;
         if (noteFolderFilter !== "all") return n.folderId === noteFolderFilter;
         return true;
@@ -2631,16 +2659,36 @@
       const timeStr = `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       const folderName = n.folderId ? noteFolderName(n.folderId) : "";
       const folderTag = folderName ? `<span class="note-folder-tag">${ICONS.folder}<span>${esc(folderName)}</span></span>` : "";
+      // v2.0.11: 토글 블록 미리보기 — 탭 한 번으로 카드 안에서 바로 접고 펼친다 (길게 눌러 드래그와 충돌 없음)
+      const toggles = noteToggleList(n);
+      const toggleHtml = toggles.length ? `
+        <div class="note-card-toggles">
+          ${toggles.map((t, i) => {
+            const tTitle = esc(String(t.title || "").trim() || "토글");
+            const tBody = String(t.body || "").trim();
+            if (!tBody) {
+              return `<div class="note-mini-toggle is-static"><span class="note-mini-static-row">${tTitle}</span></div>`;
+            }
+            return `<div class="note-mini-toggle" data-minitgl="${i}">
+              <button type="button" class="note-mini-toggle-head" data-notetoggle="${i}" aria-expanded="false">
+                <span class="note-mini-chev" aria-hidden="true">${ICONS.chevR}</span>
+                <span class="note-mini-title">${tTitle}</span>
+              </button>
+              <div class="note-mini-body"><div class="note-mini-body-inner">${esc(tBody)}</div></div>
+            </div>`;
+          }).join("")}
+        </div>` : "";
       return `
         <div class="note-card glass" data-noteid="${esc(n.id)}">
           <div class="note-head">
             <div class="note-title-wrap">
               <span class="note-tint-dot" style="background:${tint}"></span>
-              <span class="note-title">${esc(n.title || "제목 없음")}</span>
+              <span class="note-title">${esc(noteDisplayTitle(n))}</span>
             </div>
-            ${n.pinned ? `<span style="color:var(--accent)">${ICONS.pin}</span>` : ""}
+            ${n.pinned ? `<span style="color:var(--accent);display:inline-flex;">${ICONS.pin}</span>` : ""}
           </div>
-          <div class="note-preview">${esc(n.body || "")}</div>
+          ${n.body ? `<div class="note-preview">${esc(n.body)}</div>` : ""}
+          ${toggleHtml}
           <div class="note-foot">
             <span class="note-time">${timeStr}</span>
             ${folderTag}
@@ -2648,6 +2696,18 @@
         </div>
       `;
     }).join("");
+
+    grid.querySelectorAll("[data-notetoggle]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const item = btn.closest(".note-mini-toggle");
+        if (!item) return;
+        const open = !item.classList.contains("open");
+        item.classList.toggle("open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        triggerHaptic(8);
+      });
+    });
 
     grid.querySelectorAll("[data-noteid]").forEach((card) => {
       card.addEventListener("click", () => {
@@ -2664,16 +2724,16 @@
 
   document.getElementById("noteSearchInput").addEventListener("input", renderNotes);
 
-  // ===== v2.0.10: 메모를 ~420ms 길게 누르면 들려서 손가락을 따라오고, 폴더 위에 놓으면 “쏙” —
-  //   · 10px 이상 움직이면 길게 누르기 취소 (평소 세로 스크롤을 절대 방해하지 않는다)
-  //   · 드래그 중에는 touchmove 기본 동작을 막아 스크롤 대신 카드가 움직인다
-  //   · 드롭: 미리보기가 폴더 중심으로 줄어들며 회전·소멸(300ms cubic-bezier(0.22,1,0.36,1)) + 폴더 톡 바운스
+  // ===== v2.0.11: 메모를 ~420ms 길게 누르면 카드가 들리며 햅틱 —
+  //   · 제자리에 가만히 떼면(드래그 없음) → 부드러운 스프링 애니메이션으로 메모 컨텍스트 메뉴
+  //   · 누른 채로 10px 이상 움직이면 → v2.0.10 드래그 앤 드롭(폴더 위에 “쏙”)으로 매끄럽게 전환
   const noteDrag = {
     timer: 0, pending: false, active: false, noteId: null, pointerId: null,
     startX: 0, startY: 0, curX: 0, curY: 0, sourceEl: null, ghostEl: null,
-    hoverEl: null, raf: 0, autoTimer: 0, suppressClickUntil: 0
+    hoverEl: null, raf: 0, autoTimer: 0, suppressClickUntil: 0, moved: false
   };
   const NOTE_LONG_PRESS_MS = 420;
+  const NOTE_LIFT_SCALE = 1.025;
 
   function cancelNotePressTimer() {
     clearTimeout(noteDrag.timer);
@@ -2696,6 +2756,7 @@
     noteDrag.pending = false;
     noteDrag.timer = 0;
     noteDrag.active = true;
+    noteDrag.moved = false;
     const rect = card.getBoundingClientRect();
     const ghost = card.cloneNode(true);
     ghost.classList.add("note-drag-ghost");
@@ -2704,7 +2765,7 @@
     ghost.style.height = `${rect.height}px`;
     ghost.style.left = `${rect.left}px`;
     ghost.style.top = `${rect.top}px`;
-    ghost.style.transform = "translate3d(0, 0, 0) scale(1.03)";
+    ghost.style.transform = `translate3d(0, 0, 0) scale(${NOTE_LIFT_SCALE})`;
     document.body.appendChild(ghost);
     card.classList.add("note-drag-source");
     try { window.getSelection && window.getSelection().removeAllRanges(); } catch (_) {}
@@ -2741,7 +2802,8 @@
     if (!noteDrag.active || !noteDrag.ghostEl) return;
     const dx = noteDrag.curX - noteDrag.startX;
     const dy = noteDrag.curY - noteDrag.startY;
-    noteDrag.ghostEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.03) rotate(-0.6deg)`;
+    if (Math.hypot(dx, dy) > 10) noteDrag.moved = true; // 10px 이상 이동 = 드래그(컨텍스트 메뉴 아님)
+    noteDrag.ghostEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${NOTE_LIFT_SCALE}) rotate(-0.6deg)`;
     let el = null;
     try {
       const hit = document.elementFromPoint(noteDrag.curX, noteDrag.curY);
@@ -2754,8 +2816,11 @@
     if (noteDrag.active) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (performance.now() < noteDrag.suppressClickUntil) return;
+    // v2.0.11: 카드 안의 토글 미리보기 버튼을 누를 때는 길게 누르기/드래그를 시작하지 않는다
+    if (e.target && e.target.closest && e.target.closest(".note-mini-toggle-head")) return;
     cancelNotePressTimer();
     noteDrag.pending = true;
+    noteDrag.moved = false;
     noteDrag.noteId = card.dataset.noteid;
     noteDrag.sourceEl = card;
     noteDrag.pointerId = e.pointerId == null ? null : e.pointerId;
@@ -2773,6 +2838,7 @@
     if (!noteDrag.active) return;
     noteDrag.curX = e.clientX;
     noteDrag.curY = e.clientY;
+    if (Math.hypot(e.clientX - noteDrag.startX, e.clientY - noteDrag.startY) > 10) noteDrag.moved = true;
     if (!noteDrag.raf) noteDrag.raf = requestAnimationFrame(moveNoteGhost);
     if (e.cancelable) e.preventDefault();
   }
@@ -2824,9 +2890,13 @@
       ghost.style.opacity = "0";
       setTimeout(() => { if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 240);
     }
+    // v2.0.11: 카드가 들린 채 제자리에서 손을 떼면 → 메모 컨텍스트 옵션 메뉴 (스프링 애니메이션)
+    if (!cancelled && !noteDrag.moved && noteId) {
+      openNoteContextMenu(noteId, card);
+    }
   }
 
-  function moveNoteToFolder(noteId, folderId) {
+  function moveNoteToFolder(noteId, folderId, instant) {
     const key = `note:${noteId}`;
     let data = null;
     try { data = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) {}
@@ -2841,6 +2911,10 @@
     if (typeof scheduleAutoGdriveBackup === "function") scheduleAutoGdriveBackup();
     triggerHaptic(14);
     showToast(`'${nextFolder ? noteFolderName(nextFolder) : "미분류"}'에 옮겼어요`);
+    if (instant) {
+      if (activeTab === "notes") renderNotes();
+      return true;
+    }
     // let the "쏙" + folder bounce finish before the list re-renders
     setTimeout(() => { if (activeTab === "notes" && !noteDrag.active) renderNotes(); }, 580);
     return true;
@@ -2881,6 +2955,262 @@
     return { ok: true, lifted, sourceDim, hovered, hoverClass, bounce, ghostDropping, activeAfter: noteDrag.active };
   }
 
+  // v2.0.11 verification helper: lifts the card and releases in place → should open the note context menu
+  function simulateNoteLongPress(noteId) {
+    const card = document.querySelector(`.note-card[data-noteid="${noteId}"]`);
+    if (!card) return { ok: false, reason: "card not found" };
+    const cr = card.getBoundingClientRect();
+    noteDrag.pending = true;
+    noteDrag.noteId = noteId;
+    noteDrag.sourceEl = card;
+    noteDrag.pointerId = 998;
+    noteDrag.moved = false;
+    noteDrag.startX = cr.left + cr.width / 2;
+    noteDrag.startY = cr.top + 20;
+    noteDrag.curX = noteDrag.startX;
+    noteDrag.curY = noteDrag.startY;
+    beginNoteDrag();
+    const lifted = !!noteDrag.ghostEl && document.body.contains(noteDrag.ghostEl);
+    const liftedScale = noteDrag.ghostEl ? noteDrag.ghostEl.style.transform : "";
+    const sourceDim = card.classList.contains("note-drag-source");
+    const veil = document.documentElement.classList.contains("note-dragging");
+    finishNoteDrag({ pointerId: 998 }, false);
+    return {
+      ok: true, lifted, liftedScale, sourceDim, veil, moved: noteDrag.moved,
+      activeAfter: noteDrag.active, ctxOpen: noteCtxOpen, ctxNoteId: noteCtxNoteId,
+      menuHidden: document.getElementById("noteCtxMenu").hidden
+    };
+  }
+
+  // ===== v2.0.11: 메모 길게 누르기 컨텍스트 메뉴 (편집 · 고정 · 폴더로 이동 · 복제 · 삭제) =====
+  let noteCtxNoteId = null;
+  let noteCtxAnchorEl = null;
+  let noteCtxOpen = false;
+  let noteCtxCloseTimer = 0;
+
+  function noteCtxData() {
+    if (!noteCtxNoteId) return null;
+    try { return JSON.parse(localStorage.getItem(`note:${noteCtxNoteId}`) || "null"); } catch (_) { return null; }
+  }
+
+  function positionNoteCtxMenu(anchorEl) {
+    const menu = document.getElementById("noteCtxMenu");
+    if (!menu) return;
+    const anchor = anchorEl || noteCtxAnchorEl || (noteCtxNoteId ? document.querySelector(`.note-card[data-noteid="${noteCtxNoteId}"]`) : null);
+    const mw = menu.offsetWidth || 272;
+    const mh = menu.offsetHeight || 260;
+    const vw = window.innerWidth || 390;
+    const vh = window.innerHeight || 844;
+    const pad = 12;
+    let left, top, originX = mw / 2, originY = mh / 2;
+    const rect = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+    if (rect && (rect.width || rect.height)) {
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      left = Math.max(pad, Math.min(cx - mw / 2, vw - mw - pad));
+      const gap = 10;
+      const roomAbove = rect.top - gap - pad;
+      const roomBelow = vh - rect.bottom - gap - pad;
+      if (roomAbove >= mh) top = rect.top - gap - mh;
+      else if (roomBelow >= mh) top = rect.bottom + gap;
+      else if (roomAbove >= roomBelow) top = Math.max(pad, rect.top - gap - mh);
+      else top = Math.min(vh - mh - pad, rect.bottom + gap);
+      top = Math.max(pad, Math.min(top, vh - mh - pad));
+      originX = Math.max(0, Math.min(mw, cx - left));
+      originY = Math.max(0, Math.min(mh, cy - top));
+    } else {
+      left = (vw - mw) / 2;
+      top = (vh - mh) / 2;
+    }
+    menu.style.left = `${Math.round(left)}px`;
+    menu.style.top = `${Math.round(top)}px`;
+    menu.style.transformOrigin = `${Math.round(originX)}px ${Math.round(originY)}px`;
+  }
+
+  function openNoteContextMenu(noteId, anchorEl) {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(`note:${noteId}`) || "null"); } catch (_) { data = null; }
+    if (!data) return false;
+    noteCtxNoteId = noteId;
+    noteCtxAnchorEl = anchorEl || document.querySelector(`.note-card[data-noteid="${noteId}"]`);
+    const menu = document.getElementById("noteCtxMenu");
+    const bd = document.getElementById("noteCtxBackdrop");
+    if (!menu || !bd) return false;
+    clearTimeout(noteCtxCloseTimer);
+    const tint = (NOTE_TINTS.find((t) => t.id === data.tint) || NOTE_TINTS[0]).color;
+    document.getElementById("noteCtxDot").style.background = tint;
+    const flat = String(data.body || "").replace(/\s+/g, " ").trim();
+    document.getElementById("noteCtxTitle").textContent = data.title || (flat ? flat.slice(0, 18) : noteDisplayTitle(data));
+    document.getElementById("noteCtxPinLabel").textContent = data.pinned ? "상단 고정 해제" : "상단 고정";
+    document.getElementById("noteCtxIcPin").innerHTML = data.pinned ? ICONS.pin : ICONS.pinOutline;
+    const main = document.getElementById("noteCtxMain");
+    const fol = document.getElementById("noteCtxFolders");
+    main.hidden = false;
+    fol.hidden = true;
+    main.classList.remove("ctx-panel-back", "ctx-panel-anim");
+    const folderBtn = main.querySelector('[data-ctxact="folder"]');
+    if (folderBtn) folderBtn.setAttribute("aria-expanded", "false");
+    menu.classList.remove("closing", "open");
+    menu.hidden = false;
+    positionNoteCtxMenu();
+    void menu.offsetWidth;
+    menu.classList.add("open");
+    bd.classList.add("open");
+    noteCtxOpen = true;
+    refreshHapticOverlays();
+    triggerHaptic(12);
+    return true;
+  }
+
+  function closeNoteContextMenu(immediate) {
+    if (!noteCtxOpen) return;
+    noteCtxOpen = false;
+    const menu = document.getElementById("noteCtxMenu");
+    const bd = document.getElementById("noteCtxBackdrop");
+    bd.classList.remove("open");
+    if (menu) {
+      menu.classList.remove("open");
+      menu.classList.add("closing");
+      clearTimeout(noteCtxCloseTimer);
+      const finish = () => {
+        menu.hidden = true;
+        menu.classList.remove("closing");
+        noteCtxNoteId = null;
+        noteCtxAnchorEl = null;
+      };
+      if (immediate) finish();
+      else noteCtxCloseTimer = setTimeout(finish, 190);
+    } else {
+      noteCtxNoteId = null;
+      noteCtxAnchorEl = null;
+    }
+  }
+
+  function noteCtxFolderItem(id, label, active, ic) {
+    const key = id === null ? "__none__" : id;
+    return `<button type="button" class="note-ctx-folder ${active ? "active" : ""}" data-ctxfolder="${esc(key)}" role="menuitemradio" aria-checked="${active ? "true" : "false"}">
+      <span class="note-ctx-folder-ic" aria-hidden="true">${ic}</span>
+      <span class="note-ctx-folder-name">${esc(label)}</span>
+      ${active ? `<span class="note-ctx-check" aria-hidden="true">${ICONS.check}</span>` : ""}
+    </button>`;
+  }
+
+  function renderNoteCtxFolders() {
+    const list = document.getElementById("noteCtxFolderList");
+    if (!list) return;
+    const data = noteCtxData() || {};
+    const folders = getNoteFolders();
+    const cur = data.folderId && folders.some((f) => f.id === data.folderId) ? data.folderId : null;
+    list.innerHTML = noteCtxFolderItem(null, "미분류", cur === null, ICONS.inbox)
+      + folders.map((f) => noteCtxFolderItem(f.id, f.name, cur === f.id, ICONS.folder)).join("");
+    list.querySelectorAll("[data-ctxfolder]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const raw = btn.dataset.ctxfolder;
+        handleNoteCtxAction("move", raw === "__none__" ? null : raw);
+      });
+    });
+    refreshHapticOverlays();
+  }
+
+  function showNoteCtxPanel(which) {
+    const main = document.getElementById("noteCtxMain");
+    const fol = document.getElementById("noteCtxFolders");
+    if (!main || !fol) return;
+    const toFolders = which === "folders";
+    if (toFolders) renderNoteCtxFolders();
+    main.hidden = toFolders;
+    fol.hidden = !toFolders;
+    const shown = toFolders ? fol : main;
+    shown.classList.remove("ctx-panel-anim");
+    void shown.offsetWidth;
+    shown.classList.add("ctx-panel-anim");
+    shown.classList.toggle("ctx-panel-back", !toFolders);
+    const folderBtn = main.querySelector('[data-ctxact="folder"]');
+    if (folderBtn) folderBtn.setAttribute("aria-expanded", toFolders ? "true" : "false");
+    positionNoteCtxMenu();
+    refreshHapticOverlays();
+    triggerHaptic(8);
+  }
+
+  function handleNoteCtxAction(act, arg) {
+    const id = noteCtxNoteId;
+    if (!id) return false;
+    const key = `note:${id}`;
+    const data = noteCtxData();
+    if (!data) { closeNoteContextMenu(); return false; }
+    if (act === "edit") {
+      closeNoteContextMenu();
+      openNoteSheet(id, data);
+      return true;
+    }
+    if (act === "pin") {
+      data.pinned = !data.pinned;
+      localStorage.setItem(key, JSON.stringify(data));
+      scheduleAutoGdriveBackup();
+      triggerHaptic(12);
+      showToast(data.pinned ? "상단에 고정했어요" : "상단 고정을 해제했어요");
+      closeNoteContextMenu();
+      renderNotes();
+      return true;
+    }
+    if (act === "folder") { showNoteCtxPanel("folders"); return true; }
+    if (act === "back") { showNoteCtxPanel("main"); return true; }
+    if (act === "move") {
+      const target = arg || null;
+      closeNoteContextMenu();
+      moveNoteToFolder(id, target, true);
+      return true;
+    }
+    if (act === "duplicate") {
+      const nowTs = Date.now();
+      const copyId = uid("note");
+      const copy = {
+        ...data,
+        title: data.title ? `${data.title} (사본)` : data.title,
+        pinned: false,
+        createdAt: nowTs,
+        updatedAt: nowTs,
+        toggles: (Array.isArray(data.toggles) ? data.toggles : []).map((t) => ({ ...t, id: uid("tgl") }))
+      };
+      localStorage.setItem(`note:${copyId}`, JSON.stringify(copy));
+      scheduleAutoGdriveBackup();
+      triggerHaptic(14);
+      showToast("메모를 복제했어요");
+      closeNoteContextMenu();
+      renderNotes();
+      return true;
+    }
+    if (act === "delete") {
+      const title = data.title || "";
+      closeNoteContextMenu();
+      moveToTrash(key, "note", title);
+      triggerHaptic(14);
+      showToast("메모를 삭제했어요");
+      renderNotes();
+      return true;
+    }
+    return false;
+  }
+
+  (function bindNoteContextMenu() {
+    const menu = document.getElementById("noteCtxMenu");
+    const bd = document.getElementById("noteCtxBackdrop");
+    if (!menu || !bd) return;
+    const ics = {
+      noteCtxIcEdit: ICONS.pencil, noteCtxIcFolder: ICONS.folder, noteCtxIcCopy: ICONS.copy,
+      noteCtxIcTrash: ICONS.trash, noteCtxFolderChev: ICONS.chevR, noteCtxBackChev: ICONS.chevL
+    };
+    Object.keys(ics).forEach((k) => { const el = document.getElementById(k); if (el) el.innerHTML = ics[k]; });
+    menu.querySelectorAll("[data-ctxact]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleNoteCtxAction(btn.dataset.ctxact);
+      });
+    });
+    bd.addEventListener("click", () => closeNoteContextMenu());
+    menu.addEventListener("click", (e) => e.stopPropagation());
+  })();
+
   function setNotePin(val) {
     ntPinned = !!val;
     const t = document.getElementById("ntPinToggle");
@@ -2890,14 +3220,111 @@
 
   document.getElementById("ntPinToggle").addEventListener("click", () => setNotePin(!ntPinned));
 
+  // ===== v2.0.11: 메모 토글 블록 (Notion / Apple Notes 스타일 접고 펴는 블록) — 전체 화면 편집기 =====
+  let editingToggles = []; // [{ id, title, body, open }]
+
+  function autoGrowTextarea(el) {
+    if (!el) return;
+    el.style.height = "auto";
+    const min = el.id === "ntBody" ? 150 : (el.classList.contains("note-toggle-body") ? 42 : 0);
+    const next = Math.max(el.scrollHeight || 0, min);
+    el.style.height = `${next}px`;
+  }
+
+  function growAllNoteTextareas() {
+    const body = document.getElementById("ntBody");
+    if (body) autoGrowTextarea(body);
+    document.querySelectorAll("#ntToggleList .note-toggle-body").forEach((ta) => autoGrowTextarea(ta));
+  }
+
+  function renderNoteToggles(focusIndex) {
+    const list = document.getElementById("ntToggleList");
+    if (!list) return;
+    if (!editingToggles.length) {
+      list.innerHTML = `<div class="note-toggle-empty">접어 둘 내용이 있다면 <b>+ 토글 추가</b>로 블록을 만들어 보세요.</div>`;
+      return;
+    }
+    list.innerHTML = editingToggles.map((t, i) => {
+      const open = t.open !== false;
+      return `
+        <div class="note-toggle-card glass ${open ? "" : "collapsed"}" data-tglicard="${i}">
+          <div class="note-toggle-head">
+            <button type="button" class="note-toggle-chev" data-tglchev="${i}" aria-expanded="${open ? "true" : "false"}" aria-label="${open ? "접기" : "펼치기"}">${ICONS.chevDown}</button>
+            <input type="text" class="note-toggle-title" data-tglfield="title" data-tglidx="${i}" placeholder="토글 제목…" value="${esc(t.title || "")}" autocomplete="off" autocorrect="off" enterkeyhint="next" aria-label="토글 제목">
+            <button type="button" class="note-toggle-del" data-tgldel="${i}" aria-label="토글 삭제">${ICONS.close}</button>
+          </div>
+          <div class="note-toggle-body-wrap">
+            <div class="note-toggle-body-inner">
+              <textarea class="note-toggle-body" data-tglfield="body" data-tglidx="${i}" placeholder="숨겨 둘 내용을 적어 보세요…" rows="2" aria-label="토글 내용">${esc(t.body || "")}</textarea>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+
+    list.querySelectorAll("[data-tglchev]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.tglchev);
+        const t = editingToggles[i];
+        if (!t) return;
+        const nextOpen = t.open === false;
+        t.open = nextOpen;
+        const cardEl = btn.closest(".note-toggle-card");
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        btn.setAttribute("aria-label", nextOpen ? "접기" : "펼치기");
+        if (cardEl) cardEl.classList.toggle("collapsed", !nextOpen);
+        if (nextOpen && cardEl) {
+          const ta = cardEl.querySelector(".note-toggle-body");
+          if (ta) requestAnimationFrame(() => autoGrowTextarea(ta));
+        }
+        triggerHaptic(8);
+      });
+    });
+    list.querySelectorAll("[data-tglfield]").forEach((el) => {
+      const i = Number(el.dataset.tglidx);
+      const field = el.dataset.tglfield;
+      el.addEventListener("input", () => {
+        if (editingToggles[i]) editingToggles[i][field] = el.value;
+        if (field === "body") autoGrowTextarea(el);
+      });
+    });
+    list.querySelectorAll("[data-tgldel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.tgldel);
+        editingToggles.splice(i, 1);
+        renderNoteToggles();
+        triggerHaptic(10);
+      });
+    });
+    list.querySelectorAll(".note-toggle-body").forEach((ta) => autoGrowTextarea(ta));
+    refreshHapticOverlays();
+    if (typeof focusIndex === "number") {
+      const target = list.querySelector(`.note-toggle-title[data-tglidx="${focusIndex}"]`);
+      if (target) {
+        try { target.focus(); } catch (_) {}
+        setTimeout(() => {
+          const cardEl = target.closest(".note-toggle-card");
+          if (cardEl && cardEl.scrollIntoView) cardEl.scrollIntoView({ block: "center", behavior: "smooth" });
+        }, 60);
+      }
+    }
+  }
+
+  document.getElementById("ntToggleAddBtn").addEventListener("click", () => {
+    editingToggles.push({ id: uid("tgl"), title: "", body: "", open: true });
+    renderNoteToggles(editingToggles.length - 1);
+    triggerHaptic(10);
+  });
+
+  document.getElementById("ntBody").addEventListener("input", (e) => autoGrowTextarea(e.target));
+
   function renderNoteFolderPicker() {
     const row = document.getElementById("ntFolderChips");
     if (!row) return;
     const folders = getNoteFolders();
     if (selectedNoteFolderId && !folders.some((f) => f.id === selectedNoteFolderId)) selectedNoteFolderId = null;
-    const chip = (id, label) => `<button type="button" class="cat-chip ${selectedNoteFolderId === id ? "selected" : ""}" data-ntfolder="${id === null ? "none" : esc(id)}">${esc(label)}</button>`;
-    row.innerHTML = chip(null, "미분류") + folders.map((f) => chip(f.id, f.name)).join("")
-      + `<button type="button" class="cat-chip folder-pick-add" id="ntFolderAddChip">+ 새 폴더</button>`;
+    const chip = (id, label, ic) => `<button type="button" class="cat-chip note-folder-chip ${selectedNoteFolderId === id ? "selected" : ""}" data-ntfolder="${id === null ? "none" : esc(id)}" aria-pressed="${selectedNoteFolderId === id ? "true" : "false"}">${ic}<span>${esc(label)}</span></button>`;
+    row.innerHTML = chip(null, "미분류", ICONS.inbox) + folders.map((f) => chip(f.id, f.name, ICONS.folder)).join("")
+      + `<button type="button" class="cat-chip folder-pick-add" id="ntFolderAddChip"><span class="folder-pick-plus" aria-hidden="true">+</span><span>새 폴더</span></button>`;
     row.querySelectorAll("[data-ntfolder]").forEach((b) => {
       b.addEventListener("click", () => {
         selectedNoteFolderId = b.dataset.ntfolder === "none" ? null : b.dataset.ntfolder;
@@ -2918,21 +3345,36 @@
     selectedNoteTint = data && data.tint ? data.tint : "blue";
     selectedNoteFolderId = data && data.folderId && getNoteFolders().some((f) => f.id === data.folderId) ? data.folderId : null;
     setNotePin(data ? !!data.pinned : false);
+    editingToggles = (data && Array.isArray(data.toggles) ? data.toggles : [])
+      .filter((t) => t && typeof t === "object")
+      .map((t) => ({ id: t.id || uid("tgl"), title: String(t.title || ""), body: String(t.body || ""), open: t.open !== false }));
     document.getElementById("ntDeleteBtn").style.display = id ? "block" : "none";
     renderNoteTints();
     renderNoteFolderPicker();
+    renderNoteToggles();
     const sheet = document.getElementById("noteSheet");
     sheet._hideToken = (sheet._hideToken || 0) + 1;
     clearTimeout(sheet._closeTimer);
     sheet.classList.remove("closing");
     sheet.classList.add("open");
+    const scroller = document.getElementById("notePageScroll");
+    if (scroller) scroller.scrollTop = 0;
+    requestAnimationFrame(() => growAllNoteTextareas());
     refreshHapticOverlays();
   }
 
   document.getElementById("ntSaveBtn").addEventListener("click", () => {
     const title = document.getElementById("ntTitle").value.trim();
     const body = document.getElementById("ntBody").value.trim();
-    if (!title && !body) { showToast("제목이나 내용을 입력해 주세요"); return; }
+    const toggles = editingToggles
+      .map((t) => ({
+        id: t.id || uid("tgl"),
+        title: String(t.title || "").trim(),
+        body: String(t.body || "").trim(),
+        open: t.open !== false
+      }))
+      .filter((t) => t.title || t.body);
+    if (!title && !body && !toggles.length) { showToast("제목이나 내용을 입력해 주세요"); return; }
     const id = editingNoteId || uid("note");
     let prev = null;
     if (editingNoteId) { try { prev = JSON.parse(localStorage.getItem(`note:${id}`) || "null"); } catch (_) {} }
@@ -2940,6 +3382,7 @@
     localStorage.setItem(`note:${id}`, JSON.stringify({
       title, body, tint: selectedNoteTint, pinned: ntPinned,
       folderId: selectedNoteFolderId || null,
+      toggles,
       createdAt: (prev && Number(prev.createdAt)) || nowTs,
       updatedAt: nowTs
     }));
@@ -3059,14 +3502,17 @@
     readPrefix("note:").forEach(({ key, data }) => {
       const id = key.slice(5);
       const bodyFlat = String(data.body || "").replace(/\s+/g, " ").trim();
+      const tg = Array.isArray(data.toggles) ? data.toggles : [];
+      const tgFlat = tg.map((t) => `${(t && t.title) || ""} ${(t && t.body) || ""}`).join(" ").replace(/\s+/g, " ").trim();
+      const firstToggle = tg.find((t) => t && String(t.title || "").trim());
       items.push({
         cat: "note",
         id,
         date: "",
         ts: data.updatedAt || 0,
-        title: data.title || (bodyFlat ? bodyFlat.slice(0, 24) : "(제목 없음)"),
-        haystack: searchNorm([data.title, data.body].join(" ")),
-        sub: [bodyFlat.slice(0, 60), data.updatedAt ? formatSearchStamp(new Date(data.updatedAt)) : ""].filter(Boolean).join(" · ")
+        title: data.title || (bodyFlat ? bodyFlat.slice(0, 24) : (firstToggle ? String(firstToggle.title).trim() : "(제목 없음)")),
+        haystack: searchNorm([data.title, data.body, tgFlat].join(" ")),
+        sub: [bodyFlat.slice(0, 60) || tgFlat.slice(0, 60), data.updatedAt ? formatSearchStamp(new Date(data.updatedAt)) : ""].filter(Boolean).join(" · ")
       });
     });
     return items;
@@ -3390,6 +3836,7 @@
       const sheet = zone.closest(".sheet");
       const bd = zone.closest(".sheet-backdrop");
       if (!sheet || !bd || !bd.classList.contains("open") || bd.classList.contains("closing")) return;
+      if (bd.id === "noteSheet") return; // v2.0.11: 전체 화면 메모 페이지는 끌어 내려 닫지 않는다
       drag.bd = bd; drag.sheet = sheet; drag.pointerId = e.pointerId;
       drag.startY = e.clientY; drag.dy = 0; drag.t0 = performance.now();
       drag.active = true; drag.crossed = false;
@@ -3459,6 +3906,7 @@
   // Escape closes the topmost open modal / sheet (confirm dialog first, then the last opened sheet).
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" && e.key !== "Esc") return;
+    if (noteCtxOpen) { closeNoteContextMenu(); e.preventDefault(); return; } // v2.0.11: 메모 컨텍스트 메뉴
     const confirm = document.getElementById("confirmDeleteModal");
     if (confirm && confirm.classList.contains("open")) { closeConfirmDelete(); e.preventDefault(); return; }
     const openBds = Array.from(document.querySelectorAll(".sheet-backdrop.open"));
@@ -4323,7 +4771,22 @@
     openFolderEdit, openFolderMenu, renderNotes, renderNoteFolderBar,
     simulateNoteDrag,
     noteDrag,
-    version: "2.0.10"
+    version: "2.0.11"
+  };
+
+  // v2.0.11 test hook (full-screen note editor / toggle blocks / long-press context menu / pin fix)
+  window.__scheduleV211 = {
+    version: "2.0.11",
+    switchTab, openNoteSheet, closeSheet, renderNotes,
+    autoGrowTextarea, growAllNoteTextareas,
+    renderNoteToggles, getEditingToggles: () => editingToggles,
+    addNoteToggle: () => { document.getElementById("ntToggleAddBtn").click(); },
+    toggleNoteChevron: (i) => { const b = document.querySelector(`[data-tglchev="${i}"]`); if (b) b.click(); },
+    openNoteContextMenu, closeNoteContextMenu, handleNoteCtxAction, showNoteCtxPanel,
+    isNoteCtxOpen: () => noteCtxOpen,
+    simulateNoteLongPress, simulateNoteDrag, noteDrag,
+    toggleEventPin, getNoteFolders, moveNoteToFolder, noteDisplayTitle, noteToggleList,
+    isIOS, forceHapticOverlays: () => refreshHapticOverlays(true)
   };
 
   // Initial render
@@ -4639,6 +5102,12 @@
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      try { reg.update(); } catch (_) {}
+      // v2.0.11: 앱을 다시 열 때마다 새 sw.js를 확인해 network-first 정책이 빠르게 반영되게 한다
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') { try { reg.update(); } catch (_) {} }
+      });
+    }).catch(() => {});
   });
 }

@@ -1,8 +1,10 @@
-// 일정 PWA service worker — schedule-pwa-v20
-// build: 2026-12-27 (v2.0.10 r3 · 독 모션·스크롤·신호등 하루 1개·메모 폴더/정렬·자간)
-// · Fonts / icons / CSS / JS / manifest: cache-first (instant, offline-safe)
+// 일정 PWA service worker — schedule-pwa-v21
+// build: 2026-12-27 (v2.0.11 · 캐시 분리 해소: HTML·CSS·JS 모두 network-first / 전체 화면 메모·토글·컨텍스트 메뉴·포커스 정리)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
-const CACHE = 'schedule-pwa-v20';
+// · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
+// · Fonts / icons: cache-first (instant, offline-safe)
+const CACHE = 'schedule-pwa-v21';
+const CODE_ASSETS = ['./styles.css', './app.js', './manifest.json'];
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v2-192.png',
@@ -35,6 +37,29 @@ function isNavigation(request, url) {
     url.pathname.endsWith('/index.html');
 }
 
+// 버전 쿼리(?v=21)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
+function cacheKeyFor(url) {
+  return new URL(url.pathname, self.location.origin).href;
+}
+
+function isCodeAsset(url) {
+  const p = url.pathname;
+  return /\/styles\.css$/.test(p) || /\/app\.js$/.test(p) || /\/manifest\.json$/.test(p) || /\/sw\.js$/.test(p);
+}
+
+function networkFirst(key, request) {
+  return fetch(request.url, { cache: 'no-store', credentials: 'same-origin' })
+    .then((res) => {
+      if (res && res.ok) {
+        const clone = res.clone();
+        caches.open(CACHE).then((c) => c.put(key, clone)).catch(() => {});
+      }
+      return res;
+    })
+    .catch(() => caches.match(key, { ignoreSearch: true })
+      .then((hit) => hit || Response.error()));
+}
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
@@ -47,7 +72,7 @@ self.addEventListener('fetch', (e) => {
         .then((res) => {
           if (res && res.ok) {
             const clone = res.clone();
-            caches.open(CACHE).then((c) => c.put('./index.html', clone));
+            caches.open(CACHE).then((c) => c.put('./index.html', clone)).catch(() => {});
           }
           return res;
         })
@@ -57,17 +82,24 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Static assets (SUIT font, icons, styles.css, app.js, manifest) → cache-first
+  // v2.0.11: CSS / JS / manifest → network-first (오프라인일 때만 캐시 폴백).
+  // 예전처럼 cache-first로 두면 새 index.html + 옛 styles.css/app.js가 섞여 UI가 깨진다.
+  if (isCodeAsset(url)) {
+    e.respondWith(networkFirst(cacheKeyFor(url), e.request));
+    return;
+  }
+
+  // Fonts / icons → cache-first
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(e.request).then((res) => {
         if (res && res.ok) {
           const clone = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, clone));
+          caches.open(CACHE).then((c) => c.put(e.request, clone)).catch(() => {});
         }
         return res;
-      });
+      }).catch(() => Response.error());
     })
   );
 });

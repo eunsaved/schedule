@@ -3388,7 +3388,7 @@ input[type="time"].form-value-input {
 input[type="date"].form-value-input::-webkit-date-and-time-value,
 input[type="time"].form-value-input::-webkit-date-and-time-value { text-align: center; }
 input[type="date"].form-value-input:focus,
-input[type="time"].form-value-input:focus { background: rgba(0, 122, 255, 0.10); box-shadow: inset 0 0 0 1.5px rgba(0, 122, 255, 0.55); }
+input[type="time"].form-value-input:focus { background: rgba(15, 23, 42, 0.05); box-shadow: none; }
 .form-datetime {
   flex: 1 1 auto;
   min-width: 0;
@@ -3783,7 +3783,7 @@ html[data-theme="retro"] input[type="date"].form-value-input:focus,
 html[data-theme="retro"] input[type="time"].form-value-input:focus {
   background: #ffffff;
   border-color: #1c6ad0;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 2px rgba(28, 106, 208, 0.22);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14);
 }
 html[data-theme="retro"] .form-select {
   color: #385487;
@@ -4041,16 +4041,17 @@ html[data-theme="retro"] .app-shell { transform: none; }
   will-change: transform, opacity;
 }
 
-/* Radix / Floating UI-style crisp focus ring on search bars and inputs (theme-aware) */
+/* v2.0.11: 입력창 포커스 시 파란 박스 제거 — 글자를 쓰는 동안 테두리·아웃라인이 튀지 않게 조용히 둔다 */
 :root { --focus-ring: rgba(47, 124, 246, 0.55); }
 html[data-theme="retro"] { --focus-ring: rgba(38, 120, 217, 0.65); }
-input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 2px solid var(--focus-ring) !important;
-  outline-offset: 1px;
+input, textarea, select { -webkit-tap-highlight-color: transparent; }
+input:focus, input:focus-visible, textarea:focus, textarea:focus-visible, select:focus, select:focus-visible {
+  outline: none !important;
+  box-shadow: none;
 }
 .quick-bar:focus-within, .search-bar:focus-within {
-  border-color: var(--focus-ring) !important;
-  box-shadow: 0 0 0 2px var(--focus-ring), var(--glass-shadow) !important;
+  border-color: var(--glass-border-subtle);
+  box-shadow: var(--glass-shadow);
 }
 
 /* dnd-kit / cmdk feel: refined press feedback on the remaining interactive rows (scroll-safe) */
@@ -4402,8 +4403,8 @@ html[data-theme="retro"] .google-conn-note {
   transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 .search-input-wrap:focus-within {
-  border-color: var(--focus-ring);
-  box-shadow: 0 0 0 2px var(--focus-ring);
+  border-color: var(--glass-border-subtle);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05), var(--glass-shine-rim);
 }
 .search-input-icon { display: inline-flex; color: var(--text-muted); flex-shrink: 0; }
 .search-input {
@@ -5426,7 +5427,7 @@ html.note-dragging, html.note-dragging body { -webkit-user-select: none; user-se
   font-weight: 600;
   outline: none;
 }
-.folder-name-input:focus { border-color: var(--focus-ring); box-shadow: 0 0 0 2px var(--focus-ring); }
+.folder-name-input:focus { border-color: rgba(0, 122, 255, 0.30); box-shadow: none; }
 
 /* ---------- Retro (iOS 6) 메모 도구들 ---------- */
 html[data-theme="retro"] .notes-sort-btn {
@@ -5475,3 +5476,713 @@ html[data-theme="retro"] .folder-name-input {
   .notes-sort-menu, .folder-chip.folder-drop-bounce { animation: none !important; }
   .note-drag-ghost.note-drag-drop, .note-drag-ghost.note-drag-return { transition: opacity 0.1s linear !important; }
 }
+
+/* =====================================================================
+   v2.0.11 — 전체 화면 메모 · 토글 블록 · 길게 누르기 컨텍스트 메뉴 · 포커스 정리 · D-Day 핀 수정
+   ===================================================================== */
+
+/* ---------- D-Day 고정 버튼이 카드 햅틱 오버레이(z-index 5) 위에 오도록 (v2.0.10 고정 무반응 수정) ---------- */
+.dday-card .dday-pin-toggle { z-index: 7; }
+
+/* ---------- 메모 상단 바 정돈: 검색창 · 정렬 버튼 · 폴더 칩 ---------- */
+.notes-topbar { gap: 9px; margin-bottom: 9px; }
+.notes-topbar .search-bar { height: 42px; }
+.notes-sort-btn { height: 42px; padding: 0 12px; gap: 5px; font-size: 12px; }
+.notes-sort-btn svg { width: 14px; height: 14px; }
+.notes-sort-btn.open {
+  border-color: rgba(0, 122, 255, 0.30);
+  background: var(--accent-soft);
+}
+.notes-folder-row { gap: 8px; margin-bottom: 10px; padding-bottom: 2px; }
+.notes-folder-bar { gap: 7px; padding: 2px 2px 4px; }
+.folder-add-btn { height: 34px; padding: 0 10px; }
+.notes-grid { gap: 12px; }
+
+/* ---------- 전체 화면 메모 페이지 (#noteSheet) ---------- */
+#noteSheet.note-page-backdrop {
+  padding: 0;
+  align-items: stretch;
+  background: transparent;
+  z-index: 70;
+}
+#noteSheet .note-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  background:
+    radial-gradient(120% 70% at 12% 0%, rgba(196, 219, 255, 0.55) 0%, rgba(196, 219, 255, 0) 58%),
+    radial-gradient(110% 70% at 100% 100%, rgba(226, 210, 255, 0.45) 0%, rgba(226, 210, 255, 0) 55%),
+    linear-gradient(180deg, #f5f8fd 0%, #eef3fb 48%, #e8effa 100%);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: notePageIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+}
+@keyframes notePageIn {
+  from { opacity: 0.5; transform: translate3d(0, 44px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes notePageOut {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0, 36px, 0); }
+}
+#noteSheet.open.closing { animation: fadeOut 0.2s ease forwards; }
+#noteSheet.open.closing .note-page { animation: notePageOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+#noteSheet .note-page-nav {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
+  background: rgba(247, 250, 254, 0.78);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+  touch-action: auto;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#noteSheet .note-page-nav .sheet-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  max-width: 56vw;
+  color: var(--text-primary);
+}
+#noteSheet .note-page-nav .sheet-nav-btn.cancel { justify-self: start; }
+#noteSheet .note-page-nav .sheet-nav-btn.save { justify-self: end; }
+
+#noteSheet .note-page-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 0 14px calc(env(safe-area-inset-bottom) + 34px);
+}
+#noteSheet .note-page-inner {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding-top: 14px;
+}
+
+/* 메모지: 제목 + 넉넉한 본문 (테두리·파란 박스 없이 메모장처럼) */
+.note-paper {
+  padding: 18px 18px 20px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 28px rgba(24, 34, 58, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+.note-title-input {
+  display: block;
+  width: 100%;
+  padding: 2px 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.3;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.note-body-input {
+  display: block;
+  width: 100%;
+  min-height: 180px;
+  padding: 12px 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.7;
+  resize: none;
+  overflow: hidden;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.note-title-input::placeholder,
+.note-body-input::placeholder,
+.note-toggle-title::placeholder,
+.note-toggle-body::placeholder {
+  color: var(--text-muted);
+  opacity: 0.75;
+  font-weight: 600;
+}
+.note-paper-rule { height: 1px; background: rgba(15, 23, 42, 0.07); margin: 0 0 2px; }
+
+/* ---------- 편집기의 토글 블록 ---------- */
+.note-toggles { margin-top: 14px; }
+.note-toggles-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 8px;
+}
+.note-toggles-label {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-secondary);
+}
+.note-toggle-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 122, 255, 0.26);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1.36, 0.36, 1), background-color 0.18s ease;
+}
+.note-toggle-add-ic { font-size: 15px; line-height: 1; font-weight: 800; margin-top: -1px; }
+.note-toggle-add:active { transform: scale(0.94); }
+.note-toggle-list { display: flex; flex-direction: column; gap: 9px; }
+.note-toggle-empty {
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px dashed var(--glass-border-subtle);
+  background: rgba(255, 255, 255, 0.42);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+.note-toggle-empty b { color: var(--text-secondary); font-weight: 800; }
+.note-toggle-card {
+  border-radius: 20px;
+  padding: 4px 6px 6px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 16px rgba(24, 34, 58, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  overflow: hidden;
+  transition: box-shadow 0.22s ease;
+}
+.note-toggle-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+}
+.note-toggle-chev {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1.36, 0.36, 1), color 0.18s ease;
+}
+.note-toggle-chev svg { width: 14px; height: 14px; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.note-toggle-chev:active { transform: scale(0.9); }
+.note-toggle-card.collapsed .note-toggle-chev svg { transform: rotate(-90deg); }
+.note-toggle-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.note-toggle-del {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: transform 0.18s var(--spring), color 0.18s ease, background-color 0.18s ease;
+}
+.note-toggle-del svg { width: 14px; height: 14px; }
+.note-toggle-del:active { transform: scale(0.9); background: rgba(242, 85, 107, 0.12); color: #f2556b; }
+.note-toggle-body-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+.note-toggle-card.collapsed .note-toggle-body-wrap {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.note-toggle-body-inner { min-height: 0; overflow: hidden; }
+.note-toggle-body {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  padding: 2px 12px 8px 38px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.65;
+  resize: none;
+  overflow: hidden;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.note-toggle-card.collapsed .note-toggle-body { pointer-events: none; }
+
+/* ---------- 편집기 메타 옵션 카드 (색상 · 고정 · 폴더) ---------- */
+.note-meta {
+  margin-top: 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 4px 16px rgba(24, 34, 58, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  overflow: hidden;
+}
+.note-meta-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 16px;
+}
+.note-meta-row + .note-meta-row::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: rgba(15, 23, 42, 0.07);
+}
+.note-meta-label {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.04em;
+}
+.note-meta-row-chips {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+.note-meta-row-chips .chip-row {
+  flex: 1 1 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 6px;
+}
+.note-meta-row .tint-row { gap: 12px; }
+.note-page-delete { margin-top: 18px; }
+
+/* ---------- Retro (iOS 6): 전체 화면 메모 페이지 ---------- */
+html[data-theme="retro"] #noteSheet .note-page {
+  background: repeating-linear-gradient(90deg, #d6dbe2 0px, #d6dbe2 2px, #cfd5dd 2px, #cfd5dd 4px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="retro"] #noteSheet .note-page-nav {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top) + 7px) 8px 7px;
+  border-radius: 0;
+  background: linear-gradient(180deg, #b0bccd 0%, #889bb3 50%, #788ca7 51%, #6d84a2 100%);
+  border-bottom: 1px solid #2d3642;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="retro"] #noteSheet .note-page-nav .sheet-title {
+  color: #ffffff;
+  font-size: 16px;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+html[data-theme="retro"] #noteSheet .note-page-nav .sheet-nav-btn.cancel { justify-self: start; }
+html[data-theme="retro"] #noteSheet .note-page-nav .sheet-nav-btn.save { justify-self: end; }
+html[data-theme="retro"] .note-paper,
+html[data-theme="retro"] .note-toggle-card,
+html[data-theme="retro"] .note-meta {
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fb 100%);
+  border: 1px solid #a1a9b3;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(255, 255, 255, 0.65), 0 1px 2px rgba(0, 0, 0, 0.10);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="retro"] .note-title-input { color: #1c2430; font-size: 18px; }
+html[data-theme="retro"] .note-body-input,
+html[data-theme="retro"] .note-toggle-body { color: #2a3543; }
+html[data-theme="retro"] .note-toggle-title { color: #1c2430; }
+html[data-theme="retro"] .note-toggles-label { color: #3a4a5e; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85); }
+html[data-theme="retro"] .note-toggle-add {
+  height: 30px;
+  border-radius: 5px;
+  border: 1px solid #124079;
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%);
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+html[data-theme="retro"] .note-toggle-empty {
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.7);
+  border-color: #a1a9b3;
+  color: #5a6878;
+}
+html[data-theme="retro"] .note-toggle-chev { color: #3a4a5e; }
+html[data-theme="retro"] .note-toggle-del { color: #7d8793; }
+html[data-theme="retro"] .note-meta-label { color: #1c2430; font-size: 15px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85); }
+html[data-theme="retro"] .note-meta-row + .note-meta-row::before { background: #c8ced6; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9); }
+html[data-theme="retro"] .note-paper-rule { background: #c8ced6; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9); }
+html[data-theme="retro"] .note-title-input::placeholder,
+html[data-theme="retro"] .note-body-input::placeholder,
+html[data-theme="retro"] .note-toggle-title::placeholder,
+html[data-theme="retro"] .note-toggle-body::placeholder { color: #8e98a5; opacity: 1; }
+
+/* ---------- 메모 카드 안 토글 미리보기 ---------- */
+.note-card-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+}
+.note-mini-toggle {
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.035);
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+.note-mini-toggle-head {
+  position: relative;
+  z-index: 7; /* 카드 햅틱 오버레이(z-index 5) 위에 올라가야 탭이 먹는다 */
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-align: left;
+  cursor: pointer;
+}
+.note-mini-toggle.is-static .note-mini-static-row {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-mini-chev {
+  display: inline-flex;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+}
+.note-mini-chev svg { width: 12px; height: 12px; }
+.note-mini-toggle.open > .note-mini-toggle-head .note-mini-chev { transform: rotate(90deg); color: var(--accent); }
+.note-mini-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-mini-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.note-mini-toggle.open > .note-mini-body { grid-template-rows: 1fr; opacity: 1; }
+.note-mini-body-inner {
+  min-height: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+.note-mini-toggle.open > .note-mini-body > .note-mini-body-inner { padding: 0 12px 10px 28px; }
+html[data-theme="retro"] .note-mini-toggle { border-radius: 6px; background: rgba(60, 80, 105, 0.07); border-color: #b6bec8; }
+html[data-theme="retro"] .note-mini-toggle-head { color: #1c2430; }
+
+/* ---------- 길게 눌러 카드가 들릴 때: 은은한 딤 + 블러 백드롭 ---------- */
+html.note-dragging body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.12);
+  -webkit-backdrop-filter: blur(3px) saturate(130%);
+  backdrop-filter: blur(3px) saturate(130%);
+  animation: noteVeilIn 0.22s ease both;
+}
+@keyframes noteVeilIn { from { opacity: 0; } to { opacity: 1; } }
+html[data-theme="retro"].note-dragging body::after {
+  background: rgba(30, 40, 55, 0.20);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---------- 메모 길게 누르기 컨텍스트 메뉴 ---------- */
+.note-ctx-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 93;
+  background: rgba(15, 23, 42, 0.16);
+  -webkit-backdrop-filter: blur(7px) saturate(140%);
+  backdrop-filter: blur(7px) saturate(140%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+.note-ctx-backdrop.open { opacity: 1; pointer-events: auto; }
+
+.note-ctx {
+  position: fixed;
+  z-index: 94;
+  width: min(272px, calc(100vw - 28px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 24px;
+  background: rgba(248, 250, 254, 0.80);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24), 0 6px 18px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.note-ctx[hidden] { display: none; }
+.note-ctx.open { animation: noteCtxIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.note-ctx.closing { animation: noteCtxOut 0.16s ease forwards; pointer-events: none; }
+@keyframes noteCtxIn {
+  0% { opacity: 0; transform: scale(0.92) translateY(-4px); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes noteCtxOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.94); }
+}
+.note-ctx-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px 7px;
+  min-width: 0;
+}
+.note-ctx-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.note-ctx-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  letter-spacing: -0.03em;
+}
+.note-ctx-panel { display: flex; flex-direction: column; gap: 1px; }
+.note-ctx-panel[hidden] { display: none; }
+.note-ctx-panel.ctx-panel-anim { animation: ctxPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.note-ctx-panel.ctx-panel-anim.ctx-panel-back { animation-name: ctxPanelBackIn; }
+@keyframes ctxPanelIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes ctxPanelBackIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+
+.note-ctx-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 15px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1.36, 0.36, 1), color 0.16s ease;
+}
+.note-ctx-item:active { transform: scale(0.97); background: rgba(0, 122, 255, 0.10); }
+.note-ctx-ic { display: inline-flex; width: 20px; justify-content: center; color: var(--text-secondary); flex-shrink: 0; }
+.note-ctx-label { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note-ctx-chev { display: inline-flex; color: var(--text-muted); flex-shrink: 0; }
+.note-ctx-chev svg { width: 14px; height: 14px; }
+.note-ctx-item.danger { color: #f2556b; }
+.note-ctx-item.danger .note-ctx-ic { color: #f2556b; }
+.note-ctx-item.danger:active { background: rgba(242, 85, 107, 0.12); }
+.note-ctx-sep { height: 1px; margin: 4px 10px; background: rgba(15, 23, 42, 0.08); }
+.note-ctx-back { min-height: 40px; color: var(--text-secondary); font-size: 13px; }
+.note-ctx-folder-list { display: flex; flex-direction: column; gap: 1px; max-height: 46dvh; overflow-y: auto; }
+.note-ctx-folder {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1.36, 0.36, 1), color 0.16s ease;
+}
+.note-ctx-folder.active { color: var(--accent); background: var(--accent-soft); }
+.note-ctx-folder:active { transform: scale(0.97); }
+.note-ctx-folder-ic { display: inline-flex; color: var(--text-muted); flex-shrink: 0; }
+.note-ctx-folder.active .note-ctx-folder-ic { color: var(--accent); }
+.note-ctx-folder-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-ctx-check { display: inline-flex; color: var(--accent); flex-shrink: 0; }
+.note-ctx-check svg { width: 14px; height: 14px; }
+
+/* Retro (iOS 6) 컨텍스트 메뉴 */
+html[data-theme="retro"] .note-ctx-backdrop {
+  background: rgba(30, 40, 55, 0.28);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="retro"] .note-ctx {
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f7f9fb 0%, #dfe4ea 100%);
+  border: 1px solid #6e7884;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="retro"] .note-ctx-head {
+  border-bottom: 1px solid #c8ced6;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  margin-bottom: 4px;
+  padding-bottom: 8px;
+}
+html[data-theme="retro"] .note-ctx-title { color: #3a4a5e; }
+html[data-theme="retro"] .note-ctx-item,
+html[data-theme="retro"] .note-ctx-folder { border-radius: 6px; color: #1c2430; font-weight: 800; }
+html[data-theme="retro"] .note-ctx-item:active { background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 52%, #1a64bc 100%); color: #fff; }
+html[data-theme="retro"] .note-ctx-item:active .note-ctx-ic { color: #fff; }
+html[data-theme="retro"] .note-ctx-item.danger { color: #c82b3f; }
+html[data-theme="retro"] .note-ctx-item.danger .note-ctx-ic { color: #c82b3f; }
+html[data-theme="retro"] .note-ctx-folder.active {
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%);
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+html[data-theme="retro"] .note-ctx-folder.active .note-ctx-folder-ic,
+html[data-theme="retro"] .note-ctx-folder.active .note-ctx-check { color: #fff; }
+html[data-theme="retro"] .note-ctx-sep { background: #c8ced6; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9); }
+
+@media (prefers-reduced-motion: reduce) {
+  #noteSheet .note-page, #noteSheet.open.closing .note-page, .note-ctx, .note-ctx-backdrop,
+  html.note-dragging body::after, .note-ctx-panel.ctx-panel-anim {
+    animation: none !important;
+    transition: none !important;
+  }
+  .note-toggle-body-wrap, .note-mini-body, .note-mini-chev, .note-toggle-chev svg { transition: none !important; }
+}
+
+/* ---------- v2.0.11: 편집기 폴더 선택 칩 (아이콘 + 라벨) ---------- */
+.note-folder-chip,
+.note-folder-chip.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 140px;
+  height: 34px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.note-folder-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-folder-chip svg { width: 12px; height: 12px; flex-shrink: 0; }
+.folder-pick-add { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; font-size: 12.5px; font-weight: 700; }
+.folder-pick-plus { font-size: 14px; font-weight: 800; line-height: 1; }
