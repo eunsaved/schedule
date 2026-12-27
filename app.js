@@ -371,6 +371,7 @@
   // v2.0.8 state
   let evPin = false;
   let evSheetReadonly = false;
+  let editingOccurrenceDate = ""; // v2.0.8: when a repeating occurrence is opened for edit, save keeps the viewed date
   let diaryView = "list"; // list | mood (한눈에)
   let moodYear = now.getFullYear();
   let moodMonth = now.getMonth();
@@ -1361,6 +1362,7 @@
     const isApple = ev && ev.source === "apple";
     evSheetReadonly = !!isApple;
     editingEventId = ev && ev.source === "local" ? ev.event_id : null;
+    editingOccurrenceDate = ev && ev.isOccurrence ? ev.occurrenceStart : "";
 
     // v2.0.8: a repeating occurrence keeps its series' original start/end in the editor
     const evStartKey = ev ? (ev.source === "apple" ? ev.startKey : parseDateKey(ev.startDate || ev.startKey)) : selectedDateKey;
@@ -1432,8 +1434,8 @@
     localStorage.setItem(`ev:${id}`, JSON.stringify(obj));
     scheduleAutoGdriveBackup(); // v2.0.5: event saved
     syncEventToGoogle(id); // v2.0.7: push to Google Calendar (silent unless a scoped cached token exists)
-    selectedDateKey = startDate;
-    const [y, m] = startDate.split("-").map(Number);
+    selectedDateKey = editingOccurrenceDate || startDate;
+    const [y, m] = selectedDateKey.split("-").map(Number);
     viewYear = y;
     viewMonth = m - 1;
     closeSheet("eventSheet");
@@ -2092,9 +2094,10 @@
         } else {
           tile = `<span class="mood-tile multi">${moods.slice(0, 2).map((m) => `<span class="mood-mini-face">${moodFaceSvg(m)}</span>`).join("")}</span>`;
         }
+        const [cy, cm, cd] = c.key.split("-").map(Number);
         const label = moods.length
-          ? `${month + 1}월 ${c.num}일 · ${moods.map(moodLabelOf).join(", ")} 기록`
-          : `${month + 1}월 ${c.num}일 · 기록 없음`;
+          ? `${cm}월 ${cd}일 · ${moods.map(moodLabelOf).join(", ")} 기록`
+          : `${cm}월 ${cd}일 · 기록 없음`;
         return `<button type="button" class="mood-day ${isToday ? "today" : ""} ${c.other ? "other" : ""}" data-mooddate="${c.key}" aria-label="${label}">${tile}</button>`;
       }).join("");
       grid.querySelectorAll("[data-mooddate]").forEach((btn) => {
@@ -2400,7 +2403,7 @@
         ts: dateKeyTs(ev.startKey),
         title: ev.title || "(제목 없음)",
         haystack: searchNorm([ev.title, ev.location, ev.notes, ev.calendar, repLabel].join(" ")),
-        sub: [formatKoreanDate(ev.startKey), ev.all_day ? "하루 종일" : (ev.startTime || ""), ev.location, (ev.calendar || "내 일정") + (repLabel ? ` · ${repLabel}` : "")].filter(Boolean).join(" · ")
+        sub: [formatKoreanDate(ev.startKey), ev.all_day ? "하루 종일" : (ev.startTime || ""), ev.location, (ev.calendar || "내 일정") + (repLabel ? ` · ${repLabel}` : ""), ev.notes ? String(ev.notes).slice(0, 40) : ""].filter(Boolean).join(" · ")
       });
     });
     const todosAll = getAllTodos();
@@ -2412,7 +2415,7 @@
         ts: t.createdAt || dateKeyTs(t.due),
         title: t.title || "(제목 없음)",
         haystack: searchNorm([t.title, t.notes, t.list, (t.subtasks || []).map((s) => s.title).join(" ")].join(" ")),
-        sub: [t.done ? "완료" : "진행 중", t.list || "개인", t.due ? formatKoreanDate(t.due) : "", t.dueTime || ""].filter(Boolean).join(" · ")
+        sub: [t.done ? "완료" : "진행 중", t.list || "개인", t.due ? formatKoreanDate(t.due) : "", t.dueTime || "", t.notes ? String(t.notes).slice(0, 40) : ""].filter(Boolean).join(" · ")
       });
     });
     todosAll.apple.forEach((t) => {
@@ -2478,13 +2481,14 @@
     return { query: q, results, counts, isRecent: false };
   }
 
-  function renderSearchGroup(cat, list, q, startIdx) {
+  function renderSearchGroup(cat, list, q, startIdx, totalCount) {
     const icon = cat.id === "event" ? ICONS.calendar : cat.id === "todo" ? ICONS.todo : cat.id === "diary" ? ICONS.diary : ICONS.notes;
+    const shownCount = typeof totalCount === "number" ? totalCount : list.length;
     return `
       <div class="search-section" data-searchsection="${cat.id}">
         <div class="search-section-head">
           <span class="search-section-title">${cat.label}</span>
-          <span class="search-section-count">${list.length}건</span>
+          <span class="search-section-count">${shownCount}건</span>
         </div>
         <div class="search-list">
           ${list.map((it, i) => `
@@ -2518,7 +2522,7 @@
       cats.forEach((c) => {
         const list = results.filter((r) => r.cat === c.id).slice(0, 4);
         if (!list.length) return;
-        html += renderSearchGroup(c, list, "", idx);
+        html += renderSearchGroup(c, list, "", idx, counts[c.id]);
         idx += list.length;
       });
       box.innerHTML = html;
