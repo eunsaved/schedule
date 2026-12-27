@@ -44,8 +44,8 @@
   function normalizeMood(id) { return MOOD_ALIAS[id] || (MOODS.some((m) => m.id === id) ? id : "green"); }
 
   const NOTE_TINTS = [
-    { id: "blue", color: "#4124B2" },
-    { id: "violet", color: "#94D5E9" },
+    { id: "blue", color: "var(--note-tint-blue, #4124B2)" },
+    { id: "violet", color: "var(--note-tint-violet, #94D5E9)" },
     { id: "mint", color: "#14b89a" },
     { id: "coral", color: "#f2556b" },
     { id: "amber", color: "#f59e0b" }
@@ -138,6 +138,11 @@
     el.classList.remove("num-tick");
     void el.offsetWidth;
     el.classList.add("num-tick");
+    // v2.1.2: 한 번 재생한 뒤 클래스를 제거해 두어, 탭을 다시 열 때 재생되지 않게 한다
+    clearTimeout(el.__tickTimer);
+    const done = () => el.classList.remove("num-tick");
+    el.addEventListener("animationend", done, { once: true });
+    el.__tickTimer = setTimeout(done, 340);
   }
 
   function relayoutToasts() {
@@ -452,6 +457,9 @@
   function switchTab(tab) {
     activeTab = tab;
     const idx = Math.max(0, TAB_ORDER.indexOf(tab));
+    // v2.1.2: 탭을 옮길 때 남아 있던 달력 슬라이드/제목 팝 애니메이션 클래스를 비운다
+    // (display:none → block으로 다시 그려질 때 CSS 애니메이션이 재생되지 않도록)
+    clearCalAnimClasses();
     // v2.0.10: translate3d keeps the traveling lens on the GPU compositor. The tab re-render is pushed
     // two frames out so the lens transition gets its first paint without competing with the innerHTML work.
     document.getElementById("dockLens").style.transform = `translate3d(${idx * 100}%, 0, 0)`;
@@ -1030,7 +1038,7 @@
     scheduleAutoGdriveBackup();
     syncEventToGoogle(id);
     triggerHaptic(10);
-    showToast(ev.pinned ? "D-Day에 고정했어요" : "D-Day 고정을 해제했어요");
+    // v2.1.2: 고정/해제 상단 토스트 제거 — 핀 버튼의 채움 상태와 햅틱만으로 표현
     renderCalendarAll();
   }
 
@@ -1074,7 +1082,7 @@
       return `
         <div class="dday-card glass ${ev.pinned ? "pinned" : ""}" data-jump="${esc(ev.startKey)}" data-pinned="${ev.pinned ? "1" : "0"}">
           <div class="dday-top">
-            <span class="dday-badge num-tick" style="background:${col}">${badge}</span>
+            <span class="dday-badge" style="background:${col}">${badge}</span>
             <span class="dday-cat">${esc(ev.calendar || "내 일정")}</span>
           </div>
           <div class="dday-title">${esc(ev.title)}</div>
@@ -1276,12 +1284,28 @@
     refreshHapticOverlays();
   }
 
+  function clearCalAnimClasses() {
+    ["calGrid", "weekStrip", "weekTimeline", "twoWeekGrid"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("slide-next", "slide-prev");
+    });
+    const title = document.getElementById("calMonthTitle");
+    if (title) title.classList.remove("pop");
+  }
+
   function animateCalSlide(elId, delta) {
     const el = document.getElementById(elId);
     if (!el) return;
     el.classList.remove("slide-next", "slide-prev");
     void el.offsetWidth;
     el.classList.add(delta > 0 ? "slide-next" : "slide-prev");
+    // v2.1.2: 애니메이션이 끝나면 클래스를 바로 제거 — 다른 탭을 갔다 와도 재생되지 않는다
+    const onEnd = (e) => {
+      if (e.target !== el) return;
+      el.classList.remove("slide-next", "slide-prev");
+      el.removeEventListener("animationend", onEnd);
+    };
+    el.addEventListener("animationend", onEnd);
   }
 
   function popCalTitle() {
@@ -1290,6 +1314,13 @@
     title.classList.remove("pop");
     void title.offsetWidth;
     title.classList.add("pop");
+    // v2.1.2: 팝 애니메이션 종료 후 클래스 제거
+    const onEnd = (e) => {
+      if (e.target !== title) return;
+      title.classList.remove("pop");
+      title.removeEventListener("animationend", onEnd);
+    };
+    title.addEventListener("animationend", onEnd);
   }
 
   function shiftMonth(delta) {
@@ -1540,7 +1571,7 @@
   let tdSubtasks = [];
 
   const PRIO_LABEL = { none: "없음", low: "낮음", mid: "보통", high: "높음" };
-  const PRIO_COLOR = { none: "#94a3b8", low: "#94D5E9", mid: "#4124B2", high: "#D92D4B" };
+  const PRIO_COLOR = { none: "var(--prio-dot-none, #94a3b8)", low: "var(--prio-dot-low, #94D5E9)", mid: "var(--prio-dot-mid, #4124B2)", high: "var(--prio-dot-high, #D92D4B)" };
   const REPEAT_LABEL = { none: "", daily: "매일", weekly: "매주", monthly: "매월" };
   const FLAG_ICON = `<svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="#ff3b5c" stroke="#ff3b5c" stroke-width="2" stroke-linejoin="round"><path d="M5 3v18M5 4h12l-2.8 4L17 12H5"/></svg>`;
 
@@ -2107,9 +2138,9 @@
     const ratioAria = MOODS.map((m) => `${moodLabelOf(m.id)} ${counts[m.id] || 0}건`).join(", ");
     panel.innerHTML = `
       <div class="mood-analysis-grid">
-        <div class="mood-stat"><div class="mood-stat-label">기록한 날</div><div class="mood-stat-value num-tick">${recordedDays}<small>일</small></div></div>
-        <div class="mood-stat"><div class="mood-stat-label">가장 많은 신호등</div><div class="mood-stat-value num-tick">${total ? `<span class="mood-stat-face">${moodFaceSvg(dominant.id)}</span>${pct}<small>%</small>` : "–"}</div></div>
-        <div class="mood-stat"><div class="mood-stat-label">연속 기록</div><div class="mood-stat-value num-tick">${streak}<small>일</small></div></div>
+        <div class="mood-stat"><div class="mood-stat-label">기록한 날</div><div class="mood-stat-value">${recordedDays}<small>일</small></div></div>
+        <div class="mood-stat"><div class="mood-stat-label">가장 많은 신호등</div><div class="mood-stat-value">${total ? `<span class="mood-stat-face">${moodFaceSvg(dominant.id)}</span>${pct}<small>%</small>` : "–"}</div></div>
+        <div class="mood-stat"><div class="mood-stat-label">연속 기록</div><div class="mood-stat-value">${streak}<small>일</small></div></div>
       </div>
       <div class="mood-ratio-title"><span>이번 달 신호등 비율</span><span>${total ? `${total}건` : "기록 없음"}</span></div>
       ${total
@@ -2135,11 +2166,11 @@
             ${MOODS.map((m) => `
               <div class="mood-face-stat" role="listitem" aria-label="${moodLabelOf(m.id)} ${ys.counts[m.id] || 0}건">
                 <span class="mood-face-icon">${moodFaceSvg(m.id)}</span>
-                <span class="mood-face-count num-tick">${ys.counts[m.id] || 0}</span>
+                <span class="mood-face-count">${ys.counts[m.id] || 0}</span>
               </div>`).join("")}
           </div>
           <button type="button" class="mood-total" id="moodTotalBtn" aria-label="${year}년 총 기록 ${ys.total}건, 월간 분석 보기">
-            <b class="num-tick">${ys.total}</b><span class="mood-total-chev">${ICONS.chevR}</span>
+            <b>${ys.total}</b><span class="mood-total-chev">${ICONS.chevR}</span>
           </button>
         </div>`;
       const totalBtn = document.getElementById("moodTotalBtn");
@@ -3197,7 +3228,7 @@
       localStorage.setItem(key, JSON.stringify(data));
       scheduleAutoGdriveBackup();
       triggerHaptic(12);
-      showToast(data.pinned ? "상단에 고정했어요" : "상단 고정을 해제했어요");
+      // v2.1.2: 메모 상단 고정/해제 토스트 제거 — 메모 목록 맨 위로 올라가는 것으로만 표현
       closeNoteContextMenu();
       renderNotes();
       return true;
@@ -5041,28 +5072,45 @@
     isIOS, forceHapticOverlays: () => refreshHapticOverlays(true)
   };
 
-  // v2.1.1: 상태바/theme-color 메타 동기화 — 클린 플랫은 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
-  const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", retro: "#f3f6fc" };
+  // v2.1.2: 상태바/theme-color 메타 동기화 — 수조(liquid)·기본(mono)은 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
+  const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", mono: "#FFFFFF", retro: "#f3f6fc" };
+  // v2.1.2: 테마 3종 — 수조(liquid) · 기본(mono) · 레트로(retro) (내부 키 liquid는 기존 저장값 호환용)
+  function normalizeTheme(theme) {
+    return theme === "retro" ? "retro" : (theme === "mono" ? "mono" : "liquid");
+  }
   function syncThemeColorMeta(theme) {
-    const th = theme === "retro" ? "retro" : "liquid";
+    const th = normalizeTheme(theme);
     try {
       const m = document.querySelector('meta[name="theme-color"]');
       if (m) m.setAttribute("content", THEME_COLOR_BY_THEME[th]);
     } catch (_) {}
   }
+  function applyTheme(theme) {
+    const th = normalizeTheme(theme);
+    document.documentElement.setAttribute("data-theme", th);
+    try { localStorage.setItem("cfg:theme", th); } catch (_) {}
+    document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("selected", b.dataset.themeOpt === th));
+    syncThemeColorMeta(th);
+    return th;
+  }
+  const THEME_TOAST_TEXT = { liquid: "수조 테마를 적용했어요", mono: "기본 테마를 적용했어요", retro: "레트로 테마를 적용했어요" };
+
+  // v2.1.2 test hook (theme 3-way / no pin toast / no tab-enter bounce)
+  window.__scheduleV212 = {
+    version: "2.1.2",
+    normalizeTheme, applyTheme, syncThemeColorMeta,
+    getThemeColorMeta: () => { const m = document.querySelector('meta[name="theme-color"]'); return m ? m.getAttribute("content") : null; },
+    setTheme: applyTheme,
+    toggleEventPin, switchTab, renderCalendarAll,
+    getToastCount: () => document.querySelectorAll(".toast").length
+  };
 
   // v2.1.1 test hook (two-tone clean flat theme / theme-color sync / note long-press haptics)
   window.__scheduleV2111 = {
     version: "2.1.1",
     syncThemeColorMeta,
     getThemeColorMeta: () => { const m = document.querySelector('meta[name="theme-color"]'); return m ? m.getAttribute("content") : null; },
-    setTheme: (th) => {
-      const t = th === "retro" ? "retro" : "liquid";
-      document.documentElement.setAttribute("data-theme", t);
-      try { localStorage.setItem("cfg:theme", t); } catch (_) {}
-      document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("selected", b.dataset.themeOpt === t));
-      syncThemeColorMeta(t);
-    },
+    setTheme: applyTheme,
     openNoteSheet, closeSheet, openNoteContextMenu, closeNoteContextMenu, renderNotes, renderNoteToggles,
     simulateNoteLongPress, noteDrag, isNoteCtxOpen: () => noteCtxOpen,
     triggerHaptic, iosHapticPulse, isIOS, addNoteToggle: () => { const b = document.getElementById("ntToggleAddBtn"); if (b) b.click(); }
@@ -5079,10 +5127,8 @@
     simulateNoteLongPress, noteDrag, toggleEventPin, renderNotes,
     triggerHaptic, iosHapticPulse, isIOS,
     setTheme: (th) => {
-      document.documentElement.setAttribute("data-theme", th === "retro" ? "retro" : "liquid");
-      try { localStorage.setItem("cfg:theme", th === "retro" ? "retro" : "liquid"); } catch (_) {}
-      document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("selected", b.dataset.themeOpt === th));
-      syncThemeColorMeta(th);
+      const t = applyTheme(th);
+      return t;
     }
   };
 
@@ -5111,9 +5157,9 @@
   refreshHapticOverlays();
 
 
-  // ===== v2.0.0 Theme (Liquid Glass / Retro) + Week Timeline (IMG_0891) =====
+  // ===== v2.0.0 Theme (수조 liquid / 기본 mono / Retro) + Week Timeline (IMG_0891) =====
   try {
-    const savedTheme = localStorage.getItem("cfg:theme") || "liquid";
+    const savedTheme = normalizeTheme(localStorage.getItem("cfg:theme") || "liquid");
     document.documentElement.setAttribute("data-theme", savedTheme);
     document.querySelectorAll("[data-theme-opt]").forEach((b) => {
       b.classList.toggle("selected", b.dataset.themeOpt === savedTheme);
@@ -5123,13 +5169,9 @@
 
   document.querySelectorAll("[data-theme-opt]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const th = btn.dataset.themeOpt;
-      document.documentElement.setAttribute("data-theme", th);
-      try { localStorage.setItem("cfg:theme", th); } catch (_) {}
-      document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("selected", b === btn));
-      syncThemeColorMeta(th);
+      const th = applyTheme(btn.dataset.themeOpt);
       triggerHaptic(10);
-      showToast(th === "retro" ? "레트로 테마를 적용했어요" : "클린 플랫 테마를 적용했어요");
+      showToast(THEME_TOAST_TEXT[th] || THEME_TOAST_TEXT.liquid);
     });
   });
 

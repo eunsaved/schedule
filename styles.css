@@ -371,19 +371,13 @@ html:not([data-theme="retro"]) .app-shell {
   50% { opacity: 0.45; transform: scale(0.8); }
 }
 
-/* Panels */
+/* Panels — v2.1.2: 탭 전환 진입 애니메이션(panelIn) 제거, 탭을 옮기면 즉시 차분하게 표시 */
 .view-panel {
   display: none;
-  animation: panelIn 0.28s var(--ease);
 }
 
 .view-panel.active {
   display: block;
-}
-
-@keyframes panelIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 /* D-day strip — generous vertical padding so Liquid Glass shadows never clip */
@@ -1629,10 +1623,6 @@ svg.ic {
   0% { opacity: 0; transform: translate3d(0, 7px, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-@keyframes cardSpringIn {
-  0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.985); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
 @keyframes checkPop {
   0% { transform: scale3d(0.78, 0.78, 1); }
   55% { transform: scale3d(1.16, 1.16, 1); }
@@ -1644,9 +1634,8 @@ svg.ic {
 .cal-grid.slide-prev { animation: calSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 .cal-month-title.pop { animation: monthOdometer 0.22s var(--spring-soft); will-change: transform, opacity; }
 
+/* v2.1.2: 목록 카드 진입 스프링 애니메이션(cardSpringIn) 제거 — 탭 전환·재렌더링 때 바운스 없이 바로 표시 */
 .event-card, .todo-card, .note-card, .diary-entry {
-  animation: cardSpringIn 0.3s var(--spring-soft) both;
-  animation-delay: calc(var(--i, 0) * 20ms);
   transform: translate3d(0, 0, 0);
 }
 
@@ -7223,4 +7212,119 @@ html:not([data-theme="retro"]) .trash-remain { color: var(--tw-danger); }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-theme="retro"]) .note-card.note-pressing { transform: none; }
   html:not([data-theme="retro"]) .note-drag-ghost.note-lift-pop { transition: none !important; }
+}
+
+/* =====================================================================
+   v2.1.2 — ‘기본’(mono) 테마 + 테마 3종(수조 · 기본 · 레트로) 3열 그리드
+   · ‘기본’은 수조(liquid)와 100% 같은 풀 컬러 덩어리 구조(테두리 0, 그라데이션/블러/그림자 제거)
+     — 3색만 교체: 흰 배경 #FFFFFF · 검정 #111827 · 옅은 회색 #E5E7EB (+ 보조 중립 면 #F3F4F6)
+   · 적용 범위: html[data-theme="mono"] — 수조·레트로 테마에는 영향 없음
+   ===================================================================== */
+:root {
+  --prio-dot-none: #94a3b8;
+  --prio-dot-low: #94D5E9;
+  --prio-dot-mid: #4124B2;
+  --prio-dot-high: #D92D4B;
+  --note-tint-blue: #4124B2;
+  --note-tint-violet: #94D5E9;
+}
+html[data-theme="mono"] {
+  --tw-deep: #111827;        /* 딥 인디고 역할 → 검정 */
+  --tw-deep-press: #030712;
+  --tw-on-deep: #FFFFFF;
+  --tw-on-deep-soft: #D1D5DB;
+  --tw-sky: #E5E7EB;         /* 스카이 역할 → 옅은 회색 (위 글자는 검정 고대비) */
+  --tw-sky-press: #D1D5DB;
+  --tw-on-sky: #111827;
+  --tw-paper: #FFFFFF;
+  --tw-mist: #F3F4F6;        /* 보조 중립 면 */
+  --tw-mist-2: #E5E7EB;
+  --tw-ink: #111827;
+  --tw-ink-2: #4B5563;
+  --tw-muted: #6B7280;
+  --tw-danger: #C81E3A;
+  --tw-danger-bg: #FCE4E8;
+  --pin-idle-bg: rgba(255, 255, 255, 0.66);
+  --top-veil: #FFFFFF;
+  --top-veil-mid: rgba(255, 255, 255, 0);
+  --sheet-overlay: rgba(17, 24, 39, 0.32);
+  /* 일정 분류 색 — 검정 · 짙은 회색 · 옅은 회색 톤 */
+  --cat-personal: #111827;
+  --cat-official: #6B7280;
+  --cat-leisure: #374151;
+  --cat-holiday: #9CA3AF;
+  --cat-local: #4B5563;
+  --prio-high: #111827;
+  --prio-mid: #6B7280;
+  --prio-low: #9CA3AF;
+  --prio-dot-none: #9CA3AF;
+  --prio-dot-low: #9CA3AF;
+  --prio-dot-mid: #111827;
+  --prio-dot-high: #374151;
+  --note-tint-blue: #111827;
+  --note-tint-violet: #9CA3AF;
+}
+/* 기본(mono) — 일요일 강조도 핑크 대신 짙은 회색 (토요일은 검정) */
+html[data-theme="mono"] .day-cell.sun:not(.today):not(.selected) .day-num,
+html[data-theme="mono"] .week-day-tile.sun:not(.selected) .wd-num,
+html[data-theme="mono"] .week-day-tile.sun:not(.selected) .wd-label { color: #4B5563; }
+/* 기본(mono) — 그림자도 보라 대신 중립 검정 */
+html[data-theme="mono"] .note-drag-ghost {
+  box-shadow: 0 18px 40px rgba(17, 24, 39, 0.24), 0 4px 10px rgba(17, 24, 39, 0.12);
+}
+html[data-theme="mono"] .toast {
+  box-shadow: 0 10px 26px rgba(17, 24, 39, 0.28);
+}
+
+/* ---------- 테마 선택 UI: 수조 · 기본 · 레트로 3장 카드 (390px에서도 말줄임·줄바꿈 없이) ---------- */
+.theme-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 12px 14px;
+}
+.theme-card {
+  min-width: 0;
+  padding: 8px;
+}
+html:not([data-theme="retro"]) .theme-card {
+  padding: 8px;
+}
+.theme-card .theme-swatch {
+  height: 42px;
+  margin-bottom: 7px;
+}
+.theme-card-name {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.theme-card-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 2px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  color: var(--text-muted);
+}
+/* 스와치 모티프 — 테마와 무관하게 각 테마의 실제 색을 보여 준다 */
+.theme-swatch-sujo {
+  background:
+    radial-gradient(circle at 21px 31px, #94D5E9 0 6.5px, transparent 7px),
+    radial-gradient(circle at 37px 31px, #4124B2 0 6.5px, transparent 7px),
+    linear-gradient(#4124B2, #4124B2) 12px 10px / 25px 7px no-repeat,
+    #FFFFFF;
+}
+.theme-swatch-mono {
+  background:
+    radial-gradient(circle at 21px 31px, #E5E7EB 0 6.5px, transparent 7px),
+    radial-gradient(circle at 37px 31px, #111827 0 6.5px, transparent 7px),
+    linear-gradient(#111827, #111827) 12px 10px / 25px 7px no-repeat,
+    #FFFFFF;
 }
