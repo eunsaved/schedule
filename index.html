@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="일정">
-<meta name="theme-color" content="#f3f6fc">
-<link rel="stylesheet" href="./styles.css?v=21">
+<meta name="theme-color" content="#f6f7fa">
+<link rel="stylesheet" href="./styles.css?v=22">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
@@ -23,7 +23,7 @@
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.0.11</span>
+        <span class="version-pill" id="versionPill">v2.1.0</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -226,9 +226,9 @@
       <div style="padding:14px 16px 4px;font-size:12.5px;font-weight:700;color:var(--text-muted);">테마</div>
       <div class="theme-grid">
         <button type="button" class="theme-card selected" data-theme-opt="liquid">
-          <div class="theme-swatch" style="background:linear-gradient(135deg,#eef2f9,#d6e6ff,#e8e0ff);"></div>
-          <div style="font-size:13.5px;font-weight:800;">리퀴드 글래스</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">투명 유리 · 기본</div>
+          <div class="theme-swatch theme-swatch-clean" style="background:#FFFFFF;border:1px solid #E8ECF2;"><span class="theme-swatch-clean-bar"></span><span class="theme-swatch-clean-dot"></span></div>
+          <div style="font-size:13.5px;font-weight:800;">클린 플랫</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">깔끔한 단색 · 기본</div>
         </button>
         <button type="button" class="theme-card" data-theme-opt="retro">
           <div class="theme-swatch" style="background:linear-gradient(180deg,#b8c6d8 0%,#6d84a0 45%,#cbd2da 46%,#e8ecef 100%);"></div>
@@ -249,7 +249,7 @@
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.11</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.0</span>
       </div>
     </div>
   </section>
@@ -366,57 +366,83 @@
   </div>
 </div>
 
-<!-- Note Editor Page — full-screen (v2.0.11) -->
+<!-- Note Editor Page — full-screen Apple Notes style (v2.1.0) -->
 <div class="sheet-backdrop editor-backdrop note-page-backdrop" id="noteSheet">
   <div class="note-page glass-strong" role="dialog" aria-modal="true" aria-labelledby="noteSheetTitle">
-    <div class="sheet-navbar note-page-nav">
-      <button type="button" class="sheet-nav-btn cancel" data-close="noteSheet" aria-label="닫기">
-        <span class="nav-txt-retro">취소</span><span class="nav-x" aria-hidden="true">✕</span>
+    <header class="note-topbar note-page-nav">
+      <button type="button" class="note-round-btn note-back-btn" id="ntBackBtn" data-close="noteSheet" aria-label="뒤로 가기">
+        <span id="ntBackIcon" aria-hidden="true"></span>
       </button>
-      <h2 class="sheet-title note-page-title" id="noteSheetTitle">새 메모</h2>
-      <button type="button" class="sheet-nav-btn save" id="ntSaveBtn">
-        <span class="nav-txt-retro">저장</span><span class="nav-txt-liquid">완료</span>
-      </button>
-    </div>
+      <h2 class="sr-only" id="noteSheetTitle">새 메모</h2>
+      <div class="note-top-actions">
+        <button type="button" class="note-round-btn note-undo-btn is-disabled" id="ntUndoBtn" aria-label="실행 취소" aria-disabled="true">
+          <span id="ntUndoIcon" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="note-round-btn note-done-btn" id="ntSaveBtn" aria-label="완료하고 저장">
+          <span id="ntDoneIcon" aria-hidden="true"></span><span class="note-done-label">완료</span>
+        </button>
+        <button type="button" class="note-round-btn note-more-btn" id="ntMoreBtn" aria-label="메모 설정" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntOptions">
+          <span id="ntMoreIcon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
 
     <div class="note-page-scroll" id="notePageScroll">
       <div class="note-page-inner">
         <div class="note-paper">
+          <div class="note-date-line" id="ntDateLabel"></div>
           <input type="text" class="note-title-input" id="ntTitle" placeholder="제목" aria-label="제목" autocomplete="off" autocorrect="off" enterkeyhint="next">
-          <div class="note-paper-rule" aria-hidden="true"></div>
-          <textarea class="note-body-input" id="ntBody" placeholder="자유롭게 적어 보세요…" aria-label="내용" rows="4"></textarea>
+          <textarea class="note-body-input" id="ntBody" placeholder="내용" aria-label="내용" rows="6"></textarea>
+
+          <section class="note-toggles" aria-label="토글 블록">
+            <div class="note-toggle-list" id="ntToggleList"></div>
+          </section>
         </div>
-
-        <section class="note-toggles" aria-label="토글 블록">
-          <div class="note-toggles-head">
-            <span class="note-toggles-label">토글</span>
-            <button type="button" class="note-toggle-add" id="ntToggleAddBtn">
-              <span class="note-toggle-add-ic" aria-hidden="true">+</span><span>토글 추가</span>
-            </button>
-          </div>
-          <div class="note-toggle-list" id="ntToggleList"></div>
-        </section>
-
-        <section class="note-meta" aria-label="메모 옵션">
-          <div class="note-meta-row">
-            <span class="note-meta-label">색상 포인트</span>
-            <div class="tint-row" id="noteTintRow"></div>
-          </div>
-          <div class="note-meta-row">
-            <span class="note-meta-label" id="ntPinLabel">상단 고정</span>
-            <button type="button" class="toggle" id="ntPinToggle" aria-pressed="false" aria-labelledby="ntPinLabel"></button>
-          </div>
-          <div class="note-meta-row note-meta-row-chips">
-            <span class="note-meta-label">폴더</span>
-            <div class="chip-row folder-pick-row" id="ntFolderChips" role="group" aria-label="폴더 선택"></div>
-          </div>
-        </section>
-
-        <button type="button" class="sheet-delete-btn note-page-delete" id="ntDeleteBtn" style="display:none;">삭제</button>
       </div>
+    </div>
+
+    <!-- 하단 고정 도구 바 -->
+    <footer class="note-toolbar">
+      <div class="note-tool-pill" role="toolbar" aria-label="메모 도구">
+        <button type="button" class="note-tool-btn" id="ntToggleAddBtn" aria-label="토글 추가">
+          <span id="ntToolToggleIcon" aria-hidden="true"></span><span class="note-tool-label">토글</span>
+        </button>
+        <button type="button" class="note-tool-btn" id="ntFolderQuickBtn" aria-label="폴더 지정">
+          <span id="ntToolFolderIcon" aria-hidden="true"></span><span class="note-tool-label" id="ntFolderQuickLabel">미분류</span>
+        </button>
+        <button type="button" class="note-tool-btn" id="ntColorQuickBtn" aria-label="색상 포인트">
+          <span class="note-tool-color-dot" id="ntColorQuickDot" aria-hidden="true"></span><span class="note-tool-label">색상</span>
+        </button>
+      </div>
+      <button type="button" class="note-round-btn note-done-btn note-done-btn-bottom" id="ntSaveBtnBottom" aria-label="완료하고 저장">
+        <span id="ntDoneIconBottom" aria-hidden="true"></span>
+      </button>
+    </footer>
+
+    <!-- ⋯ 설정 옵션 팝오버 -->
+    <div class="note-opt-backdrop" id="ntOptionsBackdrop" hidden></div>
+    <div class="note-options" id="ntOptions" role="dialog" aria-label="메모 설정" hidden>
+      <div class="note-meta">
+        <div class="note-meta-row">
+          <span class="note-meta-label">색상 포인트</span>
+          <div class="tint-row" id="noteTintRow"></div>
+        </div>
+        <div class="note-meta-row">
+          <span class="note-meta-label" id="ntPinLabel">상단 고정</span>
+          <button type="button" class="toggle" id="ntPinToggle" aria-pressed="false" aria-labelledby="ntPinLabel"></button>
+        </div>
+        <div class="note-meta-row note-meta-row-chips">
+          <span class="note-meta-label">폴더</span>
+          <div class="chip-row folder-pick-row" id="ntFolderChips" role="group" aria-label="폴더 선택"></div>
+        </div>
+      </div>
+      <button type="button" class="sheet-delete-btn note-page-delete" id="ntDeleteBtn" style="display:none;">삭제</button>
     </div>
   </div>
 </div>
+
+<!-- v2.1.0: iOS 숨김 switch 햅틱 펄스용 (사용자 제스처 안에서만 토글) -->
+<input type="checkbox" switch id="iosHapticPulse" class="ios-haptic-pulse" tabindex="-1" aria-hidden="true">
 
 <!-- Todo Sheet (Apple Reminders style) -->
 <div class="sheet-backdrop editor-backdrop" id="todoSheet">
@@ -708,7 +734,7 @@
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
-<script src="./app.js?v=21" defer></script>
+<script src="./app.js?v=22" defer></script>
 <script>
   // v2.0.11: 새 서비스 워커가 제어를 넘겨받으면(예: 예전 캐시 → network-first SW) 한 번 새로고침해
   // HTML·CSS·JS의 버전이 어긋난 채 화면에 남지 않게 한다.

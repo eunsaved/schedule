@@ -26,7 +26,11 @@
     copy: `<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.6"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>`,
     repeat: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3.5 3.5L17 9.5"/><path d="M3.5 11.5V9a3 3 0 0 1 3-3h14"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 12.5V15a3 3 0 0 1-3 3h-14"/></svg>`,
     settings: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
-    apple: `<svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.8-3.5.8-.7 0-1.9-.8-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.4-.9-2.4-3.5zM14.2 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>`
+    apple: `<svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.8-3.5.8-.7 0-1.9-.8-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.4-.9-2.4-3.5zM14.2 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>`,
+    // v2.1.0: 애플 메모 스타일 편집기 아이콘
+    dots: `<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>`,
+    undo: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7.5L4.5 12 9 16.5"/><path d="M4.5 12h9.2a5.8 5.8 0 0 1 5.8 5.8v.7"/></svg>`,
+    checklist: `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="7.5" r="2"/><circle cx="5" cy="16.5" r="2"/><path d="M10.5 7.5h9M10.5 16.5h9"/></svg>`
   };
 
   const MOODS = [
@@ -501,7 +505,9 @@
     ".notes-sort-btn", ".notes-sort-opt", ".folder-add-btn",
     // v2.0.11: 토글 블록 + 카드 내 토글 미리보기 + 메모 컨텍스트 메뉴
     ".note-mini-toggle-head", ".note-toggle-add", ".note-toggle-chev", ".note-toggle-del",
-    ".note-ctx-item"
+    ".note-ctx-item", ".note-ctx-folder", ".note-ctx-back",
+    // v2.1.0: 애플 메모 스타일 편집기 버튼
+    ".note-round-btn", ".note-tool-btn"
   ].join(",");
   // Never lay a native-switch overlay over scrollable grid cells.
   const NO_HAPTIC_OVERLAY_SELECTOR = ".day-cell, .week-day-tile, .mood-day";
@@ -513,6 +519,18 @@
     lastHapticAt = now;
     try {
       if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (_) {}
+  }
+
+  // v2.1.0: iOS 네이티브 switch 햅틱 트릭 — 숨김 switch 를 "진짜 사용자 제스처"(click/pointerup) 안에서 토글한다.
+  // iOS 26.5+ WebKit(285120)은 스크립트 click()의 Taptic 을 막지만, 그 이전 iOS 와 Android 진동은 이 경로로도 울린다.
+  // (setTimeout 내부에서 부르면 사용자 제스처가 아니므로 울리지 않음 → 반드시 제스처 핸들러 안에서만 호출)
+  function iosHapticPulse() {
+    const el = document.getElementById("iosHapticPulse");
+    if (!el) return;
+    try {
+      el.checked = !el.checked;
+      el.click();
     } catch (_) {}
   }
 
@@ -1047,9 +1065,7 @@
       const col = CAT_COLORS[ev.calendar] || "var(--accent)";
       const badge = diff === 0 ? "D-Day" : `D-${diff}`;
       const canPin = ev.source === "local";
-      // v2.0.10: pinned cards are unmistakable at a glance — filled blue “고정” badge, accent rim + left bar,
-      // blue-tinted glass; un-pinned cards stay calm with a light outlined pin button.
-      const pinnedBadge = ev.pinned ? `<span class="dday-pin-badge">${ICONS.pin}<span>고정</span></span>` : "";
+      // v2.1.0: '고정' 배지 완전 제거 — 우측 하단 핀 버튼이 파랗게 채워지는 것만으로 고정 상태를 표현한다.
       const pinBtn = canPin
         ? `<button type="button" class="dday-pin-toggle ${ev.pinned ? "on" : ""}" data-ddaypin="${esc(ev.event_id)}" aria-pressed="${ev.pinned ? "true" : "false"}" aria-label="${ev.pinned ? "D-Day 고정 해제" : "D-Day 고정"}">${ev.pinned ? ICONS.pin : ICONS.pinOutline}</button>`
         : "";
@@ -1057,7 +1073,6 @@
         <div class="dday-card glass ${ev.pinned ? "pinned" : ""}" data-jump="${esc(ev.startKey)}" data-pinned="${ev.pinned ? "1" : "0"}">
           <div class="dday-top">
             <span class="dday-badge num-tick" style="background:${col}">${badge}</span>
-            ${pinnedBadge}
             <span class="dday-cat">${esc(ev.calendar || "내 일정")}</span>
           </div>
           <div class="dday-title">${esc(ev.title)}</div>
@@ -2315,8 +2330,10 @@
       btn.addEventListener("click", () => {
         selectedNoteTint = btn.dataset.tint;
         renderNoteTints();
+        triggerHaptic(8);
       });
     });
+    if (typeof renderNoteQuickMeta === "function") renderNoteQuickMeta();
     refreshHapticOverlays();
   }
 
@@ -2739,6 +2756,7 @@
     clearTimeout(noteDrag.timer);
     noteDrag.timer = 0;
     noteDrag.pending = false;
+    if (noteDrag.sourceEl) noteDrag.sourceEl.classList.remove("note-pressing");
   }
 
   function setFolderHover(el) {
@@ -2757,6 +2775,7 @@
     noteDrag.timer = 0;
     noteDrag.active = true;
     noteDrag.moved = false;
+    if (card) card.classList.remove("note-pressing");
     const rect = card.getBoundingClientRect();
     const ghost = card.cloneNode(true);
     ghost.classList.add("note-drag-ghost");
@@ -2774,6 +2793,9 @@
     noteDrag.curY = noteDrag.startY;
     document.documentElement.classList.add("note-dragging");
     triggerHaptic(12);
+    // v2.1.0: 420ms 롱프레스 발동 시점에도 iOS switch 햅틱 경로를 한 번 더 시도한다.
+    // (setTimeout 안이라 사용자 제스처가 아니므로 iOS WebKit 은 무시할 수 있음 — 그래도 가능한 경로는 모두 건다)
+    iosHapticPulse();
     // v2.0.10: edge auto-scroll (vertical page + horizontal folder bar) so far targets stay reachable
     clearInterval(noteDrag.autoTimer);
     noteDrag.autoTimer = setInterval(noteDragAutoScroll, 16);
@@ -2826,6 +2848,9 @@
     noteDrag.pointerId = e.pointerId == null ? null : e.pointerId;
     noteDrag.startX = e.clientX;
     noteDrag.startY = e.clientY;
+    // v2.1.0: 롱프레스 시작 시점에도 즉시 햅틱(Android vibrate) + 시각적 ‘눌림’ 피드백
+    triggerHaptic(5);
+    card.classList.add("note-pressing");
     noteDrag.timer = setTimeout(beginNoteDrag, NOTE_LONG_PRESS_MS);
   }
 
@@ -2893,7 +2918,10 @@
     // v2.0.11: 카드가 들린 채 제자리에서 손을 떼면 → 메모 컨텍스트 옵션 메뉴 (스프링 애니메이션)
     if (!cancelled && !noteDrag.moved && noteId) {
       openNoteContextMenu(noteId, card);
+      // v2.1.0: pointerup 은 직접 사용자 제스처 → 숨김 switch 토글로 Taptic 을 한 번 더 시도
+      iosHapticPulse();
     }
+    noteDrag.sourceEl = null;
   }
 
   function moveNoteToFolder(noteId, folderId, instant) {
@@ -3104,8 +3132,11 @@
     list.innerHTML = noteCtxFolderItem(null, "미분류", cur === null, ICONS.inbox)
       + folders.map((f) => noteCtxFolderItem(f.id, f.name, cur === f.id, ICONS.folder)).join("");
     list.querySelectorAll("[data-ctxfolder]").forEach((btn) => {
+      btn.addEventListener("pointerdown", () => { triggerHaptic(5); }, { passive: true });
       btn.addEventListener("click", () => {
         const raw = btn.dataset.ctxfolder;
+        triggerHaptic(8);
+        iosHapticPulse();
         handleNoteCtxAction("move", raw === "__none__" ? null : raw);
       });
     });
@@ -3202,8 +3233,12 @@
     };
     Object.keys(ics).forEach((k) => { const el = document.getElementById(k); if (el) el.innerHTML = ics[k]; });
     menu.querySelectorAll("[data-ctxact]").forEach((btn) => {
+      btn.addEventListener("pointerdown", () => { triggerHaptic(5); }, { passive: true });
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
+        // v2.1.0: 항목 탭은 직접 사용자 제스처 — click 시점에 triggerHaptic + 숨김 switch 토글을 모두 실행
+        triggerHaptic(8);
+        iosHapticPulse();
         handleNoteCtxAction(btn.dataset.ctxact);
       });
     });
@@ -3223,6 +3258,130 @@
   // ===== v2.0.11: 메모 토글 블록 (Notion / Apple Notes 스타일 접고 펴는 블록) — 전체 화면 편집기 =====
   let editingToggles = []; // [{ id, title, body, open }]
 
+  // ===== v2.1.0: 애플 메모 스타일 편집기 — 실행 취소 스택 · 옵션 팝오버 · 하단 도구 바 =====
+  let noteUndoStack = [];
+  let noteLastSnap = null;
+  let noteUndoKey = null;
+  let noteUndoAt = 0;
+  let noteOptionsOpen = false;
+  let noteEditingStamp = Date.now();
+
+  function noteTakeSnap() {
+    const t = document.getElementById("ntTitle");
+    const b = document.getElementById("ntBody");
+    return {
+      title: t ? t.value : "",
+      body: b ? b.value : "",
+      toggles: editingToggles.map((x) => ({ ...x }))
+    };
+  }
+
+  function syncNoteUndoBtn() {
+    const btn = document.getElementById("ntUndoBtn");
+    if (!btn) return;
+    const can = noteUndoStack.length > 0;
+    btn.classList.toggle("is-disabled", !can);
+    btn.setAttribute("aria-disabled", can ? "false" : "true");
+  }
+
+  function noteResetUndo() {
+    noteUndoStack = [];
+    noteLastSnap = noteTakeSnap();
+    noteUndoKey = null;
+    noteUndoAt = 0;
+    syncNoteUndoBtn();
+  }
+
+  // 입력 직후 호출 — 700ms 안의 같은 입력칸 연속 타이핑은 한 번의 실행 취소로 묶는다
+  function noteUndoOnInput(key) {
+    const now = Date.now();
+    if (key === noteUndoKey && now - noteUndoAt < 700) {
+      noteUndoAt = now;
+      return;
+    }
+    if (noteLastSnap) {
+      noteUndoStack.push(noteLastSnap);
+      if (noteUndoStack.length > 80) noteUndoStack.shift();
+    }
+    noteUndoKey = key;
+    noteUndoAt = now;
+    noteLastSnap = noteTakeSnap();
+    syncNoteUndoBtn();
+  }
+
+  // 구조 변경(토글 추가/삭제 등) 직전에 현재 상태를 스택에 넣는다
+  function noteUndoPushCurrent() {
+    noteUndoStack.push(noteLastSnap || noteTakeSnap());
+    if (noteUndoStack.length > 80) noteUndoStack.shift();
+    noteUndoKey = null;
+    noteUndoAt = 0;
+    syncNoteUndoBtn();
+  }
+
+  function noteUndoCommit() {
+    noteLastSnap = noteTakeSnap();
+    noteUndoKey = null;
+    noteUndoAt = 0;
+    syncNoteUndoBtn();
+  }
+
+  function noteUndo() {
+    if (!noteUndoStack.length) {
+      showToast("되돌릴 내용이 없어요");
+      triggerHaptic(6);
+      return false;
+    }
+    const snap = noteUndoStack.pop();
+    noteLastSnap = snap;
+    noteUndoKey = null;
+    noteUndoAt = 0;
+    document.getElementById("ntTitle").value = snap.title;
+    document.getElementById("ntBody").value = snap.body;
+    editingToggles = snap.toggles.map((x) => ({ ...x }));
+    renderNoteToggles();
+    autoGrowTextarea(document.getElementById("ntBody"));
+    syncNoteUndoBtn();
+    triggerHaptic(8);
+    return true;
+  }
+
+  function formatNoteStamp(ts) {
+    const d = new Date(Number(ts) || Date.now());
+    return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function setNoteOptionsOpen(open, focusSection) {
+    const pop = document.getElementById("ntOptions");
+    const bd = document.getElementById("ntOptionsBackdrop");
+    const btn = document.getElementById("ntMoreBtn");
+    if (!pop || !bd) return;
+    noteOptionsOpen = !!open;
+    pop.hidden = !open;
+    bd.hidden = !open;
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      pop.classList.remove("open");
+      void pop.offsetWidth;
+      pop.classList.add("open");
+      refreshHapticOverlays();
+      if (focusSection === "folder") {
+        const chips = document.getElementById("ntFolderChips");
+        if (chips && chips.scrollIntoView) {
+          try { chips.scrollIntoView({ block: "nearest" }); } catch (_) {}
+        }
+      }
+    } else {
+      pop.classList.remove("open");
+    }
+  }
+
+  function renderNoteQuickMeta() {
+    const dot = document.getElementById("ntColorQuickDot");
+    if (dot) dot.style.background = (NOTE_TINTS.find((t) => t.id === selectedNoteTint) || NOTE_TINTS[0]).color;
+    const lbl = document.getElementById("ntFolderQuickLabel");
+    if (lbl) lbl.textContent = selectedNoteFolderId ? noteFolderName(selectedNoteFolderId) : "미분류";
+  }
+
   function autoGrowTextarea(el) {
     if (!el) return;
     el.style.height = "auto";
@@ -3241,7 +3400,7 @@
     const list = document.getElementById("ntToggleList");
     if (!list) return;
     if (!editingToggles.length) {
-      list.innerHTML = `<div class="note-toggle-empty">접어 둘 내용이 있다면 <b>+ 토글 추가</b>로 블록을 만들어 보세요.</div>`;
+      list.innerHTML = `<div class="note-toggle-empty">아래 도구 막대의 <b>토글</b> 버튼으로 접어 둘 내용을 만들어 보세요.</div>`;
       return;
     }
     list.innerHTML = editingToggles.map((t, i) => {
@@ -3283,15 +3442,18 @@
       const i = Number(el.dataset.tglidx);
       const field = el.dataset.tglfield;
       el.addEventListener("input", () => {
+        noteUndoOnInput(`tgl-${field}-${i}`);
         if (editingToggles[i]) editingToggles[i][field] = el.value;
         if (field === "body") autoGrowTextarea(el);
       });
     });
     list.querySelectorAll("[data-tgldel]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        noteUndoPushCurrent();
         const i = Number(btn.dataset.tgldel);
         editingToggles.splice(i, 1);
         renderNoteToggles();
+        noteUndoCommit();
         triggerHaptic(10);
       });
     });
@@ -3310,12 +3472,18 @@
   }
 
   document.getElementById("ntToggleAddBtn").addEventListener("click", () => {
+    noteUndoPushCurrent();
     editingToggles.push({ id: uid("tgl"), title: "", body: "", open: true });
     renderNoteToggles(editingToggles.length - 1);
+    noteUndoCommit();
     triggerHaptic(10);
   });
 
-  document.getElementById("ntBody").addEventListener("input", (e) => autoGrowTextarea(e.target));
+  document.getElementById("ntBody").addEventListener("input", (e) => {
+    noteUndoOnInput("body");
+    autoGrowTextarea(e.target);
+  });
+  document.getElementById("ntTitle").addEventListener("input", () => noteUndoOnInput("title"));
 
   function renderNoteFolderPicker() {
     const row = document.getElementById("ntFolderChips");
@@ -3334,6 +3502,7 @@
     });
     const addChip = document.getElementById("ntFolderAddChip");
     if (addChip) addChip.addEventListener("click", () => openFolderEdit(null, true));
+    renderNoteQuickMeta();
     refreshHapticOverlays();
   }
 
@@ -3342,6 +3511,10 @@
     document.getElementById("noteSheetTitle").textContent = id ? "메모 편집" : "새 메모";
     document.getElementById("ntTitle").value = data ? (data.title || "") : "";
     document.getElementById("ntBody").value = data ? (data.body || "") : "";
+    // v2.1.0: 가운데 작은 날짜·시각 (새 메모는 지금, 기존 메모는 마지막 저장 시각)
+    noteEditingStamp = data ? (Number(data.updatedAt) || Number(data.createdAt) || Date.now()) : Date.now();
+    const dateLbl = document.getElementById("ntDateLabel");
+    if (dateLbl) dateLbl.textContent = formatNoteStamp(noteEditingStamp);
     selectedNoteTint = data && data.tint ? data.tint : "blue";
     selectedNoteFolderId = data && data.folderId && getNoteFolders().some((f) => f.id === data.folderId) ? data.folderId : null;
     setNotePin(data ? !!data.pinned : false);
@@ -3352,6 +3525,8 @@
     renderNoteTints();
     renderNoteFolderPicker();
     renderNoteToggles();
+    setNoteOptionsOpen(false);
+    noteResetUndo();
     const sheet = document.getElementById("noteSheet");
     sheet._hideToken = (sheet._hideToken || 0) + 1;
     clearTimeout(sheet._closeTimer);
@@ -3359,11 +3534,14 @@
     sheet.classList.add("open");
     const scroller = document.getElementById("notePageScroll");
     if (scroller) scroller.scrollTop = 0;
-    requestAnimationFrame(() => growAllNoteTextareas());
+    requestAnimationFrame(() => {
+      growAllNoteTextareas();
+      noteLastSnap = noteTakeSnap();
+    });
     refreshHapticOverlays();
   }
 
-  document.getElementById("ntSaveBtn").addEventListener("click", () => {
+  function saveNoteFromEditor() {
     const title = document.getElementById("ntTitle").value.trim();
     const body = document.getElementById("ntBody").value.trim();
     const toggles = editingToggles
@@ -3374,7 +3552,7 @@
         open: t.open !== false
       }))
       .filter((t) => t.title || t.body);
-    if (!title && !body && !toggles.length) { showToast("제목이나 내용을 입력해 주세요"); return; }
+    if (!title && !body && !toggles.length) { showToast("제목이나 내용을 입력해 주세요"); return false; }
     const id = editingNoteId || uid("note");
     let prev = null;
     if (editingNoteId) { try { prev = JSON.parse(localStorage.getItem(`note:${id}`) || "null"); } catch (_) {} }
@@ -3387,9 +3565,18 @@
       updatedAt: nowTs
     }));
     scheduleAutoGdriveBackup(); // v2.0.5: note saved
+    setNoteOptionsOpen(false);
     closeSheet("noteSheet");
     renderNotes();
+    triggerHaptic(12);
     showToast(editingNoteId ? "메모를 수정했어요" : "메모를 저장했어요");
+    return true;
+  }
+
+  // v2.1.0: 상단 ‘완료’ 와 하단 원형 ‘완료’ 버튼 둘 다 저장
+  ["ntSaveBtn", "ntSaveBtnBottom"].forEach((bid) => {
+    const b = document.getElementById(bid);
+    if (b) b.addEventListener("click", saveNoteFromEditor);
   });
 
   document.getElementById("ntDeleteBtn").addEventListener("click", () => {
@@ -3398,10 +3585,56 @@
     let title = "";
     try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
     moveToTrash(key, "note", title);
+    setNoteOptionsOpen(false);
     closeSheet("noteSheet");
     renderNotes();
     showToast("메모를 삭제했어요");
   });
+
+  // ===== v2.1.0: 편집기 아이콘·옵션 팝오버·하단 도구 바 바인딩 =====
+  (function bindNoteEditorChrome() {
+    const setIc = (id, svg) => { const el = document.getElementById(id); if (el) el.innerHTML = svg; };
+    setIc("ntBackIcon", ICONS.chevL);
+    setIc("ntUndoIcon", ICONS.undo);
+    setIc("ntMoreIcon", ICONS.dots);
+    setIc("ntDoneIcon", ICONS.check);
+    setIc("ntDoneIconBottom", ICONS.check);
+    setIc("ntToolToggleIcon", ICONS.checklist);
+    setIc("ntToolFolderIcon", ICONS.folder);
+    const moreBtn = document.getElementById("ntMoreBtn");
+    if (moreBtn) moreBtn.addEventListener("click", () => {
+      setNoteOptionsOpen(!noteOptionsOpen);
+      triggerHaptic(8);
+    });
+    const undoBtn = document.getElementById("ntUndoBtn");
+    if (undoBtn) undoBtn.addEventListener("click", () => { noteUndo(); });
+    const folderQuick = document.getElementById("ntFolderQuickBtn");
+    if (folderQuick) folderQuick.addEventListener("click", () => {
+      setNoteOptionsOpen(true, "folder");
+      triggerHaptic(8);
+    });
+    const colorQuick = document.getElementById("ntColorQuickBtn");
+    if (colorQuick) colorQuick.addEventListener("click", () => {
+      setNoteOptionsOpen(true);
+      triggerHaptic(8);
+    });
+    const bd = document.getElementById("ntOptionsBackdrop");
+    if (bd) bd.addEventListener("click", () => setNoteOptionsOpen(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && noteOptionsOpen) setNoteOptionsOpen(false);
+    });
+    document.getElementById("noteSheet").addEventListener("click", (e) => {
+      if (!noteOptionsOpen) return;
+      const path = e.composedPath ? e.composedPath() : [];
+      const pop = document.getElementById("ntOptions");
+      const more = document.getElementById("ntMoreBtn");
+      if (pop && path.includes(pop)) return;
+      if (more && path.includes(more)) return;
+      const t = e.target;
+      if (t && t.closest && t.closest(".note-tool-btn")) return;
+      setNoteOptionsOpen(false);
+    });
+  })();
 
   function updateApplePendingBanner() {
     // Standalone Safari PWA stores data locally in this browser only.
@@ -4771,12 +5004,12 @@
     openFolderEdit, openFolderMenu, renderNotes, renderNoteFolderBar,
     simulateNoteDrag,
     noteDrag,
-    version: "2.0.11"
+    version: "2.1.0"
   };
 
   // v2.0.11 test hook (full-screen note editor / toggle blocks / long-press context menu / pin fix)
   window.__scheduleV211 = {
-    version: "2.0.11",
+    version: "2.1.0",
     switchTab, openNoteSheet, closeSheet, renderNotes,
     autoGrowTextarea, growAllNoteTextareas,
     renderNoteToggles, getEditingToggles: () => editingToggles,
@@ -4787,6 +5020,23 @@
     simulateNoteLongPress, simulateNoteDrag, noteDrag,
     toggleEventPin, getNoteFolders, moveNoteToFolder, noteDisplayTitle, noteToggleList,
     isIOS, forceHapticOverlays: () => refreshHapticOverlays(true)
+  };
+
+  // v2.1.0 test hook (Apple Notes-style editor / options popover / undo / long-press haptics / clean flat theme)
+  window.__scheduleV2100 = {
+    version: "2.1.0",
+    openNoteSheet, closeSheet, saveNoteFromEditor, noteUndo, noteResetUndo,
+    setNoteOptionsOpen, isNoteOptionsOpen: () => noteOptionsOpen,
+    renderNoteToggles, getEditingToggles: () => editingToggles,
+    getNoteUndoDepth: () => noteUndoStack.length,
+    openNoteContextMenu, closeNoteContextMenu, handleNoteCtxAction,
+    simulateNoteLongPress, noteDrag, toggleEventPin, renderNotes,
+    triggerHaptic, iosHapticPulse, isIOS,
+    setTheme: (th) => {
+      document.documentElement.setAttribute("data-theme", th === "retro" ? "retro" : "liquid");
+      try { localStorage.setItem("cfg:theme", th === "retro" ? "retro" : "liquid"); } catch (_) {}
+      document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("selected", b.dataset.themeOpt === th));
+    }
   };
 
   // Initial render
@@ -4830,7 +5080,7 @@
       try { localStorage.setItem("cfg:theme", th); } catch (_) {}
       document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("selected", b === btn));
       triggerHaptic(10);
-      showToast(th === "retro" ? "레트로 테마를 적용했어요" : "리퀴드 글래스 테마를 적용했어요");
+      showToast(th === "retro" ? "레트로 테마를 적용했어요" : "클린 플랫 테마를 적용했어요");
     });
   });
 

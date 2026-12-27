@@ -4235,19 +4235,6 @@ html[data-theme="retro"] .search-open-btn {
 .dday-card.pinned {
   box-shadow: var(--glass-rim), var(--glass-shine-rim), 0 0 0 1.5px var(--accent-glow), 0 10px 24px rgba(0, 122, 255, 0.14);
 }
-.dday-pin-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-radius: var(--radius-pill);
-  padding: 2px 6px;
-  margin-right: auto;
-  white-space: nowrap;
-}
 .dday-pin-toggle {
   position: absolute;
   right: 8px;
@@ -4283,11 +4270,6 @@ html[data-theme="retro"] .dday-sort-btn.active {
 html[data-theme="retro"] .dday-card.pinned {
   border-color: #2c6fd0 !important;
   box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(44, 111, 208, 0.45), 0 1px 3px rgba(0,0,0,0.16) !important;
-}
-html[data-theme="retro"] .dday-pin-badge {
-  border-radius: 4px;
-  color: #164f96;
-  background: rgba(38, 120, 217, 0.14);
 }
 
 /* ---------- Event sheet: repeat + D-Day pin rows ---------- */
@@ -5081,74 +5063,35 @@ html[data-theme="retro"] body { letter-spacing: -0.04em; }
 .cal-grid, .mood-grid { touch-action: pan-y; overflow: visible; }
 .day-cell, .week-day-tile, .mood-day { touch-action: pan-y; }
 
-/* ---------- D-Day 고정 카드: 한눈에 보이게 (Liquid Glass) ---------- */
+/* ---------- D-Day 고정 카드 (v2.1.0 · 클린 플랫): ‘고정’ 배지 없음 · 얇은 파란 테두리 + 파란 채움 핀 버튼만 ---------- */
 html:not([data-theme="retro"]) .dday-card { overflow: hidden; }
 html:not([data-theme="retro"]) .dday-card.pinned {
-  background:
-    linear-gradient(180deg, rgba(46, 143, 255, 0.14) 0%, rgba(46, 143, 255, 0.06) 58%, rgba(46, 143, 255, 0.02) 100%),
-    var(--glass-bg-strong);
-  border: 1px solid rgba(0, 122, 255, 0.44);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 1.5px rgba(0, 122, 255, 0.18), 0 10px 24px rgba(0, 122, 255, 0.22);
+  background: var(--pin-surface);
+  border: 1.5px solid var(--pin-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-html:not([data-theme="retro"]) .dday-card.pinned::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: linear-gradient(180deg, #5ab0ff 0%, #0a72f0 100%);
-  box-shadow: 0 0 10px rgba(10, 114, 240, 0.5);
-}
-html:not([data-theme="retro"]) .dday-pin-badge {
-  color: #fff;
-  background: linear-gradient(180deg, #3a9bff 0%, #0a72f0 100%);
-  box-shadow: 0 2px 6px rgba(10, 114, 240, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.42);
-  padding: 3px 8px 3px 6px;
-  font-size: 10.5px;
-  letter-spacing: -0.035em;
-}
-html:not([data-theme="retro"]) .dday-pin-badge svg { width: 11px; height: 11px; fill: #fff; }
+html:not([data-theme="retro"]) .dday-card.pinned::before { content: none; display: none; }
 html:not([data-theme="retro"]) .dday-pin-toggle {
-  border: 1px solid var(--glass-border-subtle);
-  background: var(--chip-bg);
-  color: var(--text-muted);
+  border: 1px solid var(--pin-idle-border);
+  background: var(--pin-idle-bg);
+  color: #94A3B8;
 }
 html:not([data-theme="retro"]) .dday-pin-toggle.on {
   color: #fff;
-  border-color: rgba(0, 122, 255, 0.55);
-  background: linear-gradient(180deg, #3a9bff 0%, #0a72f0 100%);
-  box-shadow: 0 3px 9px rgba(10, 114, 240, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  border-color: var(--pin-fill);
+  background: var(--pin-fill);
+  box-shadow: none;
 }
 html:not([data-theme="retro"]) .dday-pin-toggle.on svg { fill: #fff; }
 
-/* ---------- D-Day 고정 카드: 한눈에 보이게 (Retro iOS 6) ---------- */
+/* ---------- D-Day 고정 카드 (Retro iOS 6, v2.1.0 정리): 5px 파란 바·과한 글로우 제거, 단정한 블루 테두리 + 은은한 틴트 ---------- */
 html[data-theme="retro"] .dday-card { overflow: hidden; }
 html[data-theme="retro"] .dday-card.pinned {
-  background: linear-gradient(180deg, #e9f4ff 0%, #d3e5fb 52%, #c4daf6 100%) !important;
+  background: linear-gradient(180deg, #eef6ff 0%, #dcebfc 100%) !important;
   border: 1.5px solid #2c6fd0 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 1px rgba(44, 111, 208, 0.35), 0 2px 5px rgba(22, 79, 150, 0.30) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(22, 79, 150, 0.22) !important;
 }
-html[data-theme="retro"] .dday-card.pinned::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  height: 5px;
-  background: linear-gradient(180deg, #7bb8f8 0%, #4a94ea 48%, #2678d9 52%, #1a64bc 100%);
-  box-shadow: 0 1px 2px rgba(22, 79, 150, 0.35);
-}
-html[data-theme="retro"] .dday-pin-badge {
-  border-radius: 4px;
-  color: #fff;
-  background: linear-gradient(180deg, #6fb0f7 0%, #3a8ae2 48%, #2678d9 52%, #1a64bc 100%);
-  border: 1px solid #164f96;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 1px rgba(0, 0, 0, 0.2);
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
-  padding: 2px 7px 2px 5px;
-}
-html[data-theme="retro"] .dday-pin-badge svg { width: 11px; height: 11px; fill: #fff; }
+html[data-theme="retro"] .dday-card.pinned::before { content: none; display: none; }
 html[data-theme="retro"] .dday-pin-toggle {
   border: 1px solid #9ea8b4;
   border-radius: 6px;
@@ -5498,7 +5441,11 @@ html[data-theme="retro"] .folder-name-input {
 .folder-add-btn { height: 34px; padding: 0 10px; }
 .notes-grid { gap: 12px; }
 
-/* ---------- 전체 화면 메모 페이지 (#noteSheet) ---------- */
+/* =====================================================================
+   v2.1.0 — 애플 메모 스타일 전체 화면 편집기 (#noteSheet)
+   · 클린 플랫(리퀴드 자리): 단색 화이트 캔버스 · 카드/테두리/블러 없음
+   · 레트로(iOS 6)는 아래 html[data-theme="retro"] 블록에서 스큐어모픽 유지
+   ===================================================================== */
 #noteSheet.note-page-backdrop {
   padding: 0;
   align-items: stretch;
@@ -5520,10 +5467,7 @@ html[data-theme="retro"] .folder-name-input {
   border-radius: 0;
   overflow: hidden;
   color: var(--text-primary);
-  background:
-    radial-gradient(120% 70% at 12% 0%, rgba(196, 219, 255, 0.55) 0%, rgba(196, 219, 255, 0) 58%),
-    radial-gradient(110% 70% at 100% 100%, rgba(226, 210, 255, 0.45) 0%, rgba(226, 210, 255, 0) 55%),
-    linear-gradient(180deg, #f5f8fd 0%, #eef3fb 48%, #e8effa 100%);
+  background: #FFFFFF;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -5542,34 +5486,73 @@ html[data-theme="retro"] .folder-name-input {
 #noteSheet.open.closing { animation: fadeOut 0.2s ease forwards; }
 #noteSheet.open.closing .note-page { animation: notePageOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; }
 
-#noteSheet .note-page-nav {
+/* ---------- 상단 헤더: 〈 좌 / 실행취소 · 완료 · ⋯ 우 ---------- */
+#noteSheet .note-topbar {
+  position: relative;
+  z-index: 6;
   flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
   margin: 0;
-  padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
-  background: rgba(247, 250, 254, 0.78);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
-  backdrop-filter: blur(26px) saturate(180%);
-  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.7);
-  touch-action: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 8px;
+  background: #FFFFFF;
+  border: 0;
+  box-shadow: none;
   cursor: default;
   -webkit-user-select: none;
   user-select: none;
+  touch-action: auto;
 }
-#noteSheet .note-page-nav .sheet-title {
-  font-size: 17px;
+.note-top-actions { display: inline-flex; align-items: center; gap: 8px; }
+.note-round-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #E8ECF2;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-family: var(--font);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s cubic-bezier(0.22, 1.36, 0.36, 1), background-color 0.16s ease, opacity 0.16s ease;
+}
+.note-round-btn:active { transform: scale(0.92); background: #F1F5F9; }
+.note-round-btn svg { width: 19px; height: 19px; }
+.note-undo-btn.is-disabled { opacity: 0.36; }
+.note-more-btn { width: 46px; border-radius: 999px; }
+.note-done-btn {
+  width: auto;
+  height: 40px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-size: 13.5px;
   font-weight: 800;
-  letter-spacing: -0.045em;
-  max-width: 56vw;
-  color: var(--text-primary);
+  letter-spacing: -0.03em;
 }
-#noteSheet .note-page-nav .sheet-nav-btn.cancel { justify-self: start; }
-#noteSheet .note-page-nav .sheet-nav-btn.save { justify-self: end; }
+.note-done-btn:active { background: #1D4ED8; }
+.note-done-btn svg { width: 15px; height: 15px; stroke-width: 3; }
+.note-done-btn-bottom {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+}
+.note-done-btn-bottom svg { width: 18px; height: 18px; }
 
+/* ---------- 스크롤 본문: 날짜 · 제목 · 내용 · 토글 ---------- */
 #noteSheet .note-page-scroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -5578,24 +5561,23 @@ html[data-theme="retro"] .folder-name-input {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  padding: 0 14px calc(env(safe-area-inset-bottom) + 34px);
+  padding: 0 20px 24px;
 }
 #noteSheet .note-page-inner {
   width: 100%;
   max-width: 640px;
   margin: 0 auto;
-  padding-top: 14px;
+  padding-top: 4px;
 }
-
-/* 메모지: 제목 + 넉넉한 본문 (테두리·파란 박스 없이 메모장처럼) */
-.note-paper {
-  padding: 18px 18px 20px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.80);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8px 28px rgba(24, 34, 58, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
+.note-paper { display: block; padding: 0; }
+.note-date-line {
+  margin: 2px 0 16px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
 }
 .note-title-input {
   display: block;
@@ -5603,9 +5585,9 @@ html[data-theme="retro"] .folder-name-input {
   padding: 2px 0 8px;
   border: 0;
   background: transparent;
-  color: var(--text-primary);
+  color: #0F172A;
   font-family: var(--font);
-  font-size: 23px;
+  font-size: 25px;
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 1.3;
@@ -5617,16 +5599,16 @@ html[data-theme="retro"] .folder-name-input {
 .note-body-input {
   display: block;
   width: 100%;
-  min-height: 180px;
-  padding: 12px 0 2px;
+  min-height: 220px;
+  padding: 4px 0 2px;
   border: 0;
   background: transparent;
-  color: var(--text-primary);
+  color: #0F172A;
   font-family: var(--font);
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 1.7;
+  line-height: 1.72;
   resize: none;
   overflow: hidden;
   outline: none !important;
@@ -5638,67 +5620,34 @@ html[data-theme="retro"] .folder-name-input {
 .note-body-input::placeholder,
 .note-toggle-title::placeholder,
 .note-toggle-body::placeholder {
-  color: var(--text-muted);
-  opacity: 0.75;
+  color: #94A3B8;
+  opacity: 1;
   font-weight: 600;
 }
-.note-paper-rule { height: 1px; background: rgba(15, 23, 42, 0.07); margin: 0 0 2px; }
 
-/* ---------- 편집기의 토글 블록 ---------- */
+/* ---------- 토글 블록 ---------- */
 .note-toggles { margin-top: 14px; }
-.note-toggles-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 4px 8px;
-}
-.note-toggles-label {
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text-secondary);
-}
-.note-toggle-add {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(0, 122, 255, 0.26);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-family: var(--font);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.22, 1.36, 0.36, 1), background-color 0.18s ease;
-}
-.note-toggle-add-ic { font-size: 15px; line-height: 1; font-weight: 800; margin-top: -1px; }
-.note-toggle-add:active { transform: scale(0.94); }
-.note-toggle-list { display: flex; flex-direction: column; gap: 9px; }
+.note-toggle-list { display: flex; flex-direction: column; gap: 8px; }
 .note-toggle-empty {
   padding: 14px 16px;
-  border-radius: 18px;
-  border: 1px dashed var(--glass-border-subtle);
-  background: rgba(255, 255, 255, 0.42);
-  color: var(--text-muted);
+  border-radius: 14px;
+  border: 1px dashed #E2E8F0;
+  background: #F8FAFC;
+  color: #64748B;
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.5;
   text-align: center;
 }
-.note-toggle-empty b { color: var(--text-secondary); font-weight: 800; }
+.note-toggle-empty b { color: #2563EB; font-weight: 800; }
 .note-toggle-card {
-  border-radius: 20px;
+  border-radius: 14px;
   padding: 4px 6px 6px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 4px 16px rgba(24, 34, 58, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
+  background: #F8FAFC;
+  border: 1px solid #EEF2F7;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   overflow: hidden;
   transition: box-shadow 0.22s ease;
 }
@@ -5719,7 +5668,7 @@ html[data-theme="retro"] .folder-name-input {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--text-secondary);
+  color: #475569;
   cursor: pointer;
   transition: transform 0.2s cubic-bezier(0.22, 1.36, 0.36, 1), color 0.18s ease;
 }
@@ -5733,7 +5682,7 @@ html[data-theme="retro"] .folder-name-input {
   padding: 0 4px;
   border: 0;
   background: transparent;
-  color: var(--text-primary);
+  color: #0F172A;
   font-family: var(--font);
   font-size: 15px;
   font-weight: 800;
@@ -5754,7 +5703,7 @@ html[data-theme="retro"] .folder-name-input {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--text-muted);
+  color: #64748B;
   cursor: pointer;
   transition: transform 0.18s var(--spring), color 0.18s ease, background-color 0.18s ease;
 }
@@ -5778,7 +5727,7 @@ html[data-theme="retro"] .folder-name-input {
   padding: 2px 12px 8px 38px;
   border: 0;
   background: transparent;
-  color: var(--text-secondary);
+  color: #475569;
   font-family: var(--font);
   font-size: 14.5px;
   font-weight: 500;
@@ -5793,15 +5742,86 @@ html[data-theme="retro"] .folder-name-input {
 }
 .note-toggle-card.collapsed .note-toggle-body { pointer-events: none; }
 
-/* ---------- 편집기 메타 옵션 카드 (색상 · 고정 · 폴더) ---------- */
-.note-meta {
-  margin-top: 16px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.74);
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow: 0 4px 16px rgba(24, 34, 58, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
+/* ---------- 하단 고정 도구 바 ---------- */
+.note-toolbar {
+  position: relative;
+  z-index: 6;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  background: #FFFFFF;
+  border-top: 1px solid #EEF2F7;
+}
+.note-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #E8ECF2;
+  box-shadow: none;
+}
+.note-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #0F172A;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s cubic-bezier(0.22, 1.36, 0.36, 1), background-color 0.16s ease;
+}
+.note-tool-btn:active { transform: scale(0.95); background: #F1F5F9; }
+.note-tool-btn svg { width: 18px; height: 18px; }
+.note-tool-label { max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
+.note-tool-color-dot { width: 16px; height: 16px; border-radius: 50%; background: #2f7cf6; flex-shrink: 0; }
+
+/* ---------- ⋯ 설정 옵션 팝오버 (색상 · 상단 고정 · 폴더 · 삭제) ---------- */
+.note-opt-backdrop { position: absolute; inset: 0; z-index: 7; background: transparent; }
+.note-opt-backdrop[hidden] { display: none; }
+.note-options {
+  position: absolute;
+  z-index: 8;
+  top: calc(env(safe-area-inset-top, 0px) + 58px);
+  right: 14px;
+  width: min(324px, calc(100vw - 28px));
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 150px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1px solid #E8ECF2;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+  transform-origin: 92% 0;
+  animation: noteOptIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.note-options[hidden] { display: none; }
+@keyframes noteOptIn {
+  from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.note-options .note-meta {
+  margin: 0;
+  border-radius: 12px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   overflow: hidden;
 }
 .note-meta-row {
@@ -5810,23 +5830,23 @@ html[data-theme="retro"] .folder-name-input {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 52px;
-  padding: 8px 16px;
+  min-height: 50px;
+  padding: 8px 12px;
 }
 .note-meta-row + .note-meta-row::before {
   content: "";
   position: absolute;
-  left: 16px;
-  right: 0;
+  left: 12px;
+  right: 12px;
   top: 0;
   height: 1px;
-  background: rgba(15, 23, 42, 0.07);
+  background: #EEF2F7;
 }
 .note-meta-label {
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #0F172A;
   letter-spacing: -0.04em;
 }
 .note-meta-row-chips {
@@ -5842,7 +5862,19 @@ html[data-theme="retro"] .folder-name-input {
   gap: 6px;
 }
 .note-meta-row .tint-row { gap: 12px; }
-.note-page-delete { margin-top: 18px; }
+.note-options .note-page-delete { margin: 6px 0 2px; }
+
+/* iOS 숨김 switch (햅틱 펄스용) */
+.ios-haptic-pulse {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 
 /* ---------- Retro (iOS 6): 전체 화면 메모 페이지 ---------- */
 html[data-theme="retro"] #noteSheet .note-page {
@@ -5850,7 +5882,7 @@ html[data-theme="retro"] #noteSheet .note-page {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-html[data-theme="retro"] #noteSheet .note-page-nav {
+html[data-theme="retro"] #noteSheet .note-topbar {
   margin: 0;
   padding: calc(env(safe-area-inset-top) + 7px) 8px 7px;
   border-radius: 0;
@@ -5860,16 +5892,39 @@ html[data-theme="retro"] #noteSheet .note-page-nav {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-html[data-theme="retro"] #noteSheet .note-page-nav .sheet-title {
-  color: #ffffff;
-  font-size: 16px;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+html[data-theme="retro"] .note-round-btn {
+  border-radius: 6px;
+  border: 1px solid #5b6c81;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe4ea 100%);
+  color: #1c2430;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0, 0, 0, 0.18);
 }
-html[data-theme="retro"] #noteSheet .note-page-nav .sheet-nav-btn.cancel { justify-self: start; }
-html[data-theme="retro"] #noteSheet .note-page-nav .sheet-nav-btn.save { justify-self: end; }
+html[data-theme="retro"] .note-round-btn:active { background: linear-gradient(180deg, #e9edf2 0%, #cfd6df 100%); }
+html[data-theme="retro"] .note-done-btn {
+  color: #fff;
+  border-color: #124079;
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+html[data-theme="retro"] .note-toolbar {
+  background: linear-gradient(180deg, #b0bccd 0%, #889bb3 50%, #788ca7 51%, #6d84a2 100%);
+  border-top: 1px solid #2d3642;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  padding: 8px 12px calc(env(safe-area-inset-bottom) + 8px);
+}
+html[data-theme="retro"] .note-tool-pill {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid #2d3642;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+html[data-theme="retro"] .note-tool-btn { color: #fff; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45); }
+html[data-theme="retro"] .note-tool-btn:active { background: rgba(255, 255, 255, 0.18); }
+html[data-theme="retro"] #noteSheet .note-page-scroll { padding: 0 10px 20px; }
+html[data-theme="retro"] #noteSheet .note-page-inner { padding-top: 10px; }
 html[data-theme="retro"] .note-paper,
-html[data-theme="retro"] .note-toggle-card,
-html[data-theme="retro"] .note-meta {
+html[data-theme="retro"] .note-toggle-card {
   background: linear-gradient(180deg, #ffffff 0%, #f8f9fb 100%);
   border: 1px solid #a1a9b3;
   border-radius: 10px;
@@ -5877,35 +5932,36 @@ html[data-theme="retro"] .note-meta {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+html[data-theme="retro"] .note-paper { padding: 12px 10px 14px; }
+html[data-theme="retro"] .note-date-line { color: #5a6878; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85); font-size: 12px; }
 html[data-theme="retro"] .note-title-input { color: #1c2430; font-size: 18px; }
 html[data-theme="retro"] .note-body-input,
 html[data-theme="retro"] .note-toggle-body { color: #2a3543; }
 html[data-theme="retro"] .note-toggle-title { color: #1c2430; }
-html[data-theme="retro"] .note-toggles-label { color: #3a4a5e; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85); }
-html[data-theme="retro"] .note-toggle-add {
-  height: 30px;
-  border-radius: 5px;
-  border: 1px solid #124079;
-  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%);
-  color: #fff;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 1px rgba(0, 0, 0, 0.25);
-}
 html[data-theme="retro"] .note-toggle-empty {
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.7);
   border-color: #a1a9b3;
   color: #5a6878;
 }
+html[data-theme="retro"] .note-toggle-empty b { color: #164f96; }
 html[data-theme="retro"] .note-toggle-chev { color: #3a4a5e; }
 html[data-theme="retro"] .note-toggle-del { color: #7d8793; }
-html[data-theme="retro"] .note-meta-label { color: #1c2430; font-size: 15px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85); }
-html[data-theme="retro"] .note-meta-row + .note-meta-row::before { background: #c8ced6; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9); }
-html[data-theme="retro"] .note-paper-rule { background: #c8ced6; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9); }
 html[data-theme="retro"] .note-title-input::placeholder,
 html[data-theme="retro"] .note-body-input::placeholder,
 html[data-theme="retro"] .note-toggle-title::placeholder,
 html[data-theme="retro"] .note-toggle-body::placeholder { color: #8e98a5; opacity: 1; }
+html[data-theme="retro"] .note-options {
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f7f9fb 0%, #dfe4ea 100%);
+  border: 1px solid #6e7884;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="retro"] .note-options .note-meta { background: transparent; border: 0; box-shadow: none; }
+html[data-theme="retro"] .note-meta-label { color: #1c2430; font-size: 14px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85); }
+html[data-theme="retro"] .note-meta-row + .note-meta-row::before { background: #c8ced6; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9); }
 
 /* ---------- 메모 카드 안 토글 미리보기 ---------- */
 .note-card-toggles {
@@ -6186,3 +6242,594 @@ html[data-theme="retro"] .note-ctx-sep { background: #c8ced6; box-shadow: 0 1px 
 .note-folder-chip svg { width: 12px; height: 12px; flex-shrink: 0; }
 .folder-pick-add { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; font-size: 12.5px; font-weight: 700; }
 .folder-pick-plus { font-size: 14px; font-weight: 800; line-height: 1; }
+
+/* =====================================================================
+   v2.1.0 — ‘리퀴드’ 자리 디자인 전면 교체: 클린 플랫 (Clean Flat · Minimal)
+   · 그라데이션 NO · backdrop-filter 리퀴드 글라스 NO · 과한 블러/글로우/드롭섀도우 NO
+   · 단색 화이트/쿨오프화이트 서피스 + 얇은 1px #E8ECF2 보더 + 선명한 블루 #2563EB
+   · 적용 범위: html:not([data-theme="retro"]) — 레트로(iOS 6) 테마는 그대로 보존
+   ===================================================================== */
+html:not([data-theme="retro"]) {
+  --flat-surface: #FFFFFF;
+  --flat-surface-2: #F8FAFC;
+  --flat-surface-3: #F1F5F9;
+  --flat-line: #E8ECF2;
+  --flat-line-2: #EEF2F7;
+  --flat-control-border: #E2E8F0;
+  --flat-blue: #2563EB;
+  --flat-blue-soft: #EFF6FF;
+  --flat-blue-line: #BFDBFE;
+  --flat-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --pin-surface: #F4F8FF;
+  --pin-border: #3B82F6;
+  --pin-fill: #3B82F6;
+  --pin-idle-border: #E2E8F0;
+  --pin-idle-bg: #FFFFFF;
+
+  --bg-base: #F6F7FA;
+  --mesh-1: transparent;
+  --mesh-2: transparent;
+  --mesh-3: transparent;
+  --mesh-4: transparent;
+  --glass-bg: #FFFFFF;
+  --glass-bg-strong: #FFFFFF;
+  --glass-bg-soft: #F8FAFC;
+  --glass-border: #E8ECF2;
+  --glass-border-subtle: #E8ECF2;
+  --glass-rim: 0 0 0 0 rgba(0, 0, 0, 0);
+  --glass-shine-rim: 0 0 0 0 rgba(0, 0, 0, 0);
+  --glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --glass-shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent: #2563EB;
+  --accent-soft: #EFF6FF;
+  --accent-glow: rgba(37, 99, 235, 0.16);
+  --cat-personal: #2563EB;
+  --cat-official: #E11D48;
+  --cat-leisure: #059669;
+  --cat-holiday: #DB2777;
+  --cat-local: #7C3AED;
+  --prio-high: #E11D48;
+  --prio-mid: #2563EB;
+  --prio-low: #059669;
+  --dock-bg: #FFFFFF;
+  --dock-lens: #EFF6FF;
+  --dock-lens-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+  --input-bg: #FFFFFF;
+  --chip-bg: #F8FAFC;
+  --sheet-overlay: rgba(15, 23, 42, 0.30);
+  --search-bg: #FFFFFF;
+  --top-veil: #F6F7FA;
+  --top-veil-mid: rgba(246, 247, 250, 0);
+  --mood-empty: #F1F5F9;
+  --mood-empty-text: #64748B;
+  --focus-ring: rgba(37, 99, 235, 0.55);
+  --radius-xl: 22px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="retro"]) {
+    --flat-surface: #111827;
+    --flat-surface-2: #182231;
+    --flat-surface-3: #1F2937;
+    --flat-line: #1F2937;
+    --flat-line-2: #1F2937;
+    --flat-control-border: #334155;
+    --flat-blue: #3B82F6;
+    --flat-blue-soft: rgba(59, 130, 246, 0.16);
+    --flat-blue-line: rgba(59, 130, 246, 0.45);
+    --flat-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --pin-surface: #16233B;
+    --pin-border: #3B82F6;
+    --pin-fill: #3B82F6;
+    --pin-idle-border: #334155;
+    --pin-idle-bg: #111827;
+
+    --bg-base: #0B1220;
+    --mesh-1: transparent;
+    --mesh-2: transparent;
+    --mesh-3: transparent;
+    --mesh-4: transparent;
+    --glass-bg: #111827;
+    --glass-bg-strong: #111827;
+    --glass-bg-soft: #182231;
+    --glass-border: #1F2937;
+    --glass-border-subtle: #1F2937;
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --glass-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --text-primary: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --accent: #3B82F6;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --accent-glow: rgba(59, 130, 246, 0.20);
+    --dock-bg: #111827;
+    --dock-lens: rgba(59, 130, 246, 0.16);
+    --input-bg: #111827;
+    --chip-bg: #182231;
+    --sheet-overlay: rgba(0, 0, 0, 0.56);
+    --search-bg: #0B1220;
+    --top-veil: #0B1220;
+    --top-veil-mid: rgba(11, 18, 32, 0);
+    --mood-empty: #1F2937;
+    --mood-empty-text: #94A3B8;
+  }
+}
+
+/* 페이지 캔버스 — 평평한 단색 */
+html:not([data-theme="retro"]) body { background: var(--bg-base); }
+html:not([data-theme="retro"]) .ambient-bg {
+  background: var(--bg-base);
+  background-image: none;
+}
+html:not([data-theme="retro"]) .top-blur {
+  display: block;
+  height: calc(env(safe-area-inset-top, 0px) + 12px);
+  background: var(--bg-base);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html:not([data-theme="retro"]) .app-shell {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+}
+
+/* 표면(카드) — 단색 + 1px 보더, 블러·광택·그림자 없음 */
+html:not([data-theme="retro"]) .glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--flat-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:not([data-theme="retro"]) .glass-strong {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-lg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:not([data-theme="retro"]) .dock::after,
+html:not([data-theme="retro"]) .sync-btn::after { display: none; }
+
+/* 헤더 */
+html:not([data-theme="retro"]) .app-title { color: var(--text-primary); }
+html:not([data-theme="retro"]) .version-pill { background: var(--flat-surface-2); color: var(--text-muted); border-color: var(--flat-line); }
+html:not([data-theme="retro"]) .sync-btn,
+html:not([data-theme="retro"]) .search-open-btn {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--text-primary);
+}
+
+/* D-Day */
+html:not([data-theme="retro"]) .dday-head-label { color: var(--text-secondary); }
+html:not([data-theme="retro"]) .dday-sort {
+  background: var(--flat-surface-2);
+  border: 1px solid var(--flat-line);
+}
+html:not([data-theme="retro"]) .dday-sort-btn { color: var(--text-secondary); }
+html:not([data-theme="retro"]) .dday-sort-btn.active {
+  background: var(--flat-blue-soft);
+  color: var(--flat-blue);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .dday-card {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+  box-shadow: var(--flat-shadow);
+  border-radius: 16px;
+}
+html:not([data-theme="retro"]) .dday-badge { text-shadow: none; }
+
+/* 달력 */
+html:not([data-theme="retro"]) .calendar-card { box-shadow: var(--flat-shadow); }
+html:not([data-theme="retro"]) .icon-btn {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+}
+html:not([data-theme="retro"]) .today-pill {
+  background: var(--flat-blue-soft);
+  border: 1px solid var(--flat-blue-line);
+  color: var(--flat-blue);
+}
+html:not([data-theme="retro"]) .cal-view-seg {
+  background: var(--flat-surface-2);
+  border: 1px solid var(--flat-line);
+}
+html:not([data-theme="retro"]) .cal-view-btn { color: var(--text-secondary); }
+html:not([data-theme="retro"]) .cal-view-btn.active {
+  background: var(--flat-blue-soft);
+  color: var(--flat-blue);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .day-cell.today .day-num { box-shadow: none; }
+html:not([data-theme="retro"]) .day-cell.selected {
+  background: var(--flat-blue-soft);
+  border-color: var(--flat-blue-line);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .day-ev-pill {
+  background: var(--ev-b, #2563EB);
+  text-shadow: none;
+}
+html:not([data-theme="retro"]) .day-ev-pill.is-timed {
+  background: var(--ev-card-a, #EFF6FF);
+  border: 1px solid var(--ev-card-line, #BFDBFE);
+}
+html:not([data-theme="retro"]) .event-bar { border-radius: 999px; }
+html:not([data-theme="retro"]) .sec-add-btn {
+  background: var(--flat-blue-soft);
+  border: 1px solid var(--flat-blue-line);
+  color: var(--flat-blue);
+}
+html:not([data-theme="retro"]) .seg-thumb {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .seg-btn.active { color: var(--flat-blue); }
+
+/* 주 / 2주 보기 */
+html:not([data-theme="retro"]) .week-day-tile {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .week-day-tile.selected {
+  background: var(--flat-blue-soft);
+  box-shadow: none;
+  border-color: var(--flat-blue);
+}
+html:not([data-theme="retro"]) .week-day-tile.selected .wd-label {
+  background: var(--flat-blue);
+  color: #fff !important;
+}
+html:not([data-theme="retro"]) .week-day-tile.selected .wd-num {
+  background: transparent;
+  color: var(--flat-blue) !important;
+}
+html:not([data-theme="retro"]) .tl-card {
+  border: 1px solid var(--flat-line);
+  box-shadow: none;
+  border-radius: 16px;
+}
+html:not([data-theme="retro"]) .tl-now-pill { box-shadow: none; }
+html:not([data-theme="retro"]) .tl-dots {
+  background-image: none;
+  background: currentColor;
+  width: 2px;
+  opacity: 0.22;
+}
+
+/* 할 일 */
+html:not([data-theme="retro"]) .add-circle-btn { box-shadow: none; }
+html:not([data-theme="retro"]) .check-ring {
+  border-color: var(--flat-control-border);
+  background: var(--flat-surface);
+}
+html:not([data-theme="retro"]) .check-ring.checked { box-shadow: none; }
+html:not([data-theme="retro"]) .quick-bar { box-shadow: var(--flat-shadow); }
+
+/* 일기 · 신호등 */
+html:not([data-theme="retro"]) .diary-write-toggle { box-shadow: none; }
+html:not([data-theme="retro"]) .diary-write-toggle.open { box-shadow: none; }
+html:not([data-theme="retro"]) .mood-row {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .mood-btn.traffic { box-shadow: none; }
+html:not([data-theme="retro"]) .mood-btn.traffic.selected {
+  box-shadow: 0 0 0 2px var(--flat-surface), 0 0 0 4px var(--flat-blue-line);
+}
+html:not([data-theme="retro"]) .mood-orb {
+  background: var(--orb-mid, #6bb659);
+  background-image: none;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .mood-orb::after { content: none; display: none; }
+html:not([data-theme="retro"]) .mood-tile.multi .mood-mini-face .mood-orb {
+  box-shadow: 0 0 0 1.5px var(--flat-surface);
+}
+html:not([data-theme="retro"]) .mood-day.today .mood-tile {
+  box-shadow: 0 0 0 2px var(--flat-surface), 0 0 0 4px var(--flat-blue);
+}
+html:not([data-theme="retro"]) .mood-summary,
+html:not([data-theme="retro"]) .mood-cal-card { box-shadow: var(--flat-shadow); }
+
+/* 플로팅 + 버튼 · 하단 독 */
+html:not([data-theme="retro"]) .fab {
+  background: var(--flat-blue);
+  border: none;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+}
+html:not([data-theme="retro"]) .dock {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:not([data-theme="retro"]) .dock-lens {
+  background: var(--flat-blue-soft) !important;
+  box-shadow: none !important;
+  border-color: transparent;
+}
+html:not([data-theme="retro"]) .dock-btn { color: var(--text-muted); }
+html:not([data-theme="retro"]) .dock-btn.active { color: var(--flat-blue); transform: none; }
+
+/* 시트 · 모달 · 폼 */
+html:not([data-theme="retro"]) .sheet.sheet-editor {
+  background: var(--flat-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--flat-line);
+  border-bottom: 0;
+  box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.12);
+}
+html:not([data-theme="retro"]) .sheet-editor .sheet-handle { background: var(--flat-control-border); }
+html:not([data-theme="retro"]) .sheet-nav-btn.cancel {
+  background: var(--flat-surface-3);
+  border: 1px solid var(--flat-line);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--text-primary);
+}
+html:not([data-theme="retro"]) .sheet-nav-btn.save {
+  background: var(--flat-blue);
+  border: 1px solid var(--flat-blue);
+  box-shadow: none;
+  text-shadow: none;
+  color: #fff;
+}
+html:not([data-theme="retro"]) .form-group-card {
+  background: var(--flat-surface-2);
+  border: 1px solid var(--flat-line);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-radius: 16px;
+}
+html:not([data-theme="retro"]) .form-row + .form-row::before,
+html:not([data-theme="retro"]) .subtask-row + .subtask-row::before,
+html:not([data-theme="retro"]) .subtask-add-row::before { background: var(--flat-line-2); }
+html:not([data-theme="retro"]) input[type="date"].form-value-input,
+html:not([data-theme="retro"]) input[type="time"].form-value-input,
+html:not([data-theme="retro"]) .subtask-add-row .form-flush-input,
+html:not([data-theme="retro"]) .diary-card .diary-date-input {
+  background: var(--flat-surface-3);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) input[type="date"].form-value-input:focus,
+html:not([data-theme="retro"]) input[type="time"].form-value-input:focus { background: var(--flat-surface-3); box-shadow: none; }
+html:not([data-theme="retro"]) .cat-chip {
+  background: var(--flat-surface-3);
+  border: 1px solid var(--flat-line);
+  color: var(--text-secondary);
+}
+html:not([data-theme="retro"]) .cat-chip.selected {
+  background: var(--flat-blue);
+  border-color: var(--flat-blue);
+  color: #fff;
+  box-shadow: none;
+  text-shadow: none;
+}
+html:not([data-theme="retro"]) .tint-opt {
+  border: 2px solid var(--flat-surface);
+  box-shadow: 0 0 0 1px var(--flat-line);
+}
+html:not([data-theme="retro"]) .tint-opt.selected {
+  border-color: var(--flat-surface);
+  box-shadow: 0 0 0 2px var(--flat-blue);
+}
+html:not([data-theme="retro"]) .toggle,
+html:not([data-theme="retro"]) .ios-switch {
+  background: var(--flat-control-border);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .toggle::after,
+html:not([data-theme="retro"]) .ios-switch::after {
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
+}
+html:not([data-theme="retro"]) .toggle.on,
+html:not([data-theme="retro"]) .ios-switch.on {
+  background: #34C759;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .sheet-delete-btn {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #DC2626;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-radius: 14px;
+}
+html:not([data-theme="retro"]) .sheet-delete-btn:active { background: #FEE2E2; }
+html:not([data-theme="retro"]) .sheet-head .icon-btn {
+  background: var(--flat-surface-3);
+  border: 1px solid var(--flat-line);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .confirm-card { box-shadow: var(--glass-shadow-lg); }
+html:not([data-theme="retro"]) .confirm-danger-btn {
+  background: #E5484D;
+  box-shadow: none;
+  text-shadow: none;
+}
+html:not([data-theme="retro"]) .primary-btn { box-shadow: none; }
+html:not([data-theme="retro"]) .secondary-btn {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+}
+html:not([data-theme="retro"]) .backup-box { background: var(--flat-surface-2); border-color: var(--flat-line); }
+html:not([data-theme="retro"]) .conn-pill.on .conn-dot { box-shadow: none; }
+html:not([data-theme="retro"]) .trash-item { background: var(--flat-surface-2); border-color: var(--flat-line); }
+html:not([data-theme="retro"]) .trash-empty-btn {
+  background: #FEF2F2;
+  border-color: #FECACA;
+}
+
+/* 통합 검색 */
+html:not([data-theme="retro"]) .search-panel {
+  background: var(--flat-surface) !important;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .search-input-wrap {
+  background: var(--flat-surface-3);
+  border: 1px solid var(--flat-line);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .search-chip { background: var(--flat-surface-2); border-color: var(--flat-line); }
+html:not([data-theme="retro"]) .search-chip.active {
+  background: var(--flat-blue);
+  border-color: var(--flat-blue);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .search-result { background: var(--flat-surface-2); border-color: var(--flat-line); }
+html:not([data-theme="retro"]) .search-result:active { background: var(--flat-blue-soft); }
+
+/* 설정 */
+html:not([data-theme="retro"]) .theme-card {
+  background: var(--flat-surface-2);
+  border: 1.5px solid var(--flat-line);
+}
+html:not([data-theme="retro"]) .theme-card.selected {
+  border-color: var(--flat-blue);
+  background: var(--flat-blue-soft);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .theme-swatch { border: 1px solid var(--flat-line); }
+html:not([data-theme="retro"]) .theme-swatch-clean {
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+html:not([data-theme="retro"]) .theme-swatch-clean-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 9px;
+  height: 7px;
+  border-radius: 4px;
+  background: #0F172A;
+  opacity: 0.85;
+}
+html:not([data-theme="retro"]) .theme-swatch-clean-dot {
+  position: absolute;
+  left: 10px;
+  top: 22px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #2563EB;
+}
+html:not([data-theme="retro"]) .settings-row + .settings-row { border-top: 1px solid var(--flat-line); }
+
+/* 메모 목록 · 폴더 · 정렬 */
+html:not([data-theme="retro"]) .notes-topbar .search-bar {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .notes-sort-btn {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+  box-shadow: none;
+  color: var(--text-secondary);
+}
+html:not([data-theme="retro"]) .notes-sort-btn.open {
+  background: var(--flat-blue-soft);
+  border-color: var(--flat-blue-line);
+  color: var(--flat-blue);
+}
+html:not([data-theme="retro"]) .notes-sort-menu {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:not([data-theme="retro"]) .folder-chip {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+  color: var(--text-secondary);
+}
+html:not([data-theme="retro"]) .folder-chip.active {
+  color: var(--flat-blue);
+  border-color: var(--flat-blue-line);
+  background: var(--flat-blue-soft);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) .folder-chip.drag-over {
+  background: var(--flat-blue-soft);
+  box-shadow: 0 0 0 3px var(--flat-blue-soft);
+}
+html:not([data-theme="retro"]) .folder-add-btn { border: 1px dashed var(--flat-control-border); }
+html:not([data-theme="retro"]) .note-card { box-shadow: var(--flat-shadow); }
+html:not([data-theme="retro"]) .note-mini-toggle {
+  background: var(--flat-surface-2);
+  border: 1px solid var(--flat-line-2);
+}
+html:not([data-theme="retro"]) .note-folder-tag { background: var(--flat-blue-soft); color: var(--flat-blue); }
+html:not([data-theme="retro"]) .folder-name-input {
+  background: var(--flat-surface-3);
+  border: 1px solid var(--flat-line);
+}
+
+/* 메모 길게 누르기: 눌림 피드백 · 드래그 고스트 · 딤 · 컨텍스트 메뉴 */
+html:not([data-theme="retro"]) .note-card { transition: transform 0.22s var(--spring), box-shadow 0.2s ease; }
+html:not([data-theme="retro"]) .note-card.note-pressing {
+  transform: scale(0.982);
+  box-shadow: 0 0 0 1.5px var(--flat-blue-line), var(--flat-shadow);
+  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+html:not([data-theme="retro"]) .note-drag-ghost {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-blue-line);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+}
+html:not([data-theme="retro"]).note-dragging body::after {
+  background: rgba(15, 23, 42, 0.10);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:not([data-theme="retro"]) .note-ctx-backdrop {
+  background: rgba(15, 23, 42, 0.20);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:not([data-theme="retro"]) .note-ctx {
+  background: var(--flat-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--flat-line);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+  border-radius: 18px;
+}
+html:not([data-theme="retro"]) .note-ctx-item:active { background: var(--flat-blue-soft); }
+html:not([data-theme="retro"]) .note-ctx-sep { background: var(--flat-line-2); }
+html:not([data-theme="retro"]) .note-ctx-folder.active { background: var(--flat-blue-soft); color: var(--flat-blue); }
+
+/* 토스트 */
+html:not([data-theme="retro"]) .toast {
+  background: var(--flat-surface);
+  border: 1px solid var(--flat-line);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  color: var(--text-primary);
+}
+
+/* reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-theme="retro"]) .note-card.note-pressing { transform: none; }
+}
