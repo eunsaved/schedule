@@ -6539,6 +6539,13 @@ html:not([data-theme="retro"]) .day-ev-pill.is-timed {
   text-shadow: none;
 }
 html:not([data-theme="retro"]) .day-ev-more { color: var(--tw-muted); font-weight: 800; }
+html:not([data-theme="retro"]) .day-cell.selected .day-ev-pill,
+html:not([data-theme="retro"]) #monthViewWrap .day-cell.selected .day-ev-pill,
+html:not([data-theme="retro"]) .day-cell.selected .day-ev-pill.is-timed,
+html:not([data-theme="retro"]) #monthViewWrap .day-cell.selected .day-ev-pill.is-timed {
+  background: var(--tw-paper) !important;
+  color: var(--tw-on-sky) !important;
+}
 
 /* 이벤트 분류 색 — 두 포인트 컬러만 교차 (딥 ↔ 스카이) */
 html:not([data-theme="retro"]) .ev-cat-default,
@@ -7102,6 +7109,14 @@ html:not([data-theme="retro"]) .folder-name-input {
   color: var(--tw-ink);
 }
 html:not([data-theme="retro"]) .folder-pick-add { background: var(--tw-sky) !important; color: var(--tw-on-sky) !important; border: 0 !important; }
+html:not([data-theme="retro"]) .note-toggle-card {
+  background: var(--tw-mist);
+  border: 0;
+  box-shadow: none;
+  border-radius: 18px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 html:not([data-theme="retro"]) .note-card {
   background: var(--tw-mist);
   border: 0;
