@@ -2453,6 +2453,9 @@
         triggerHaptic(8);
         renderNotes();
       });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+      });
       // long-press a user folder chip → rename / delete sheet
       if (el.dataset.dropfolder && el.dataset.dropfolder !== "unfiled") {
         let pressTimer = 0;
@@ -2542,8 +2545,6 @@
       if (folderEditFromSheet) {
         selectedNoteFolderId = id;
         renderNoteFolderPicker();
-      } else {
-        noteFolderFilter = id;
       }
       showToast(`'${name}' 폴더를 만들었어요`);
     }
