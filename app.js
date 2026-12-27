@@ -1,0 +1,3961 @@
+(() => {
+  // 일정 GitHub Pages 앱용 기본 Google OAuth Web Client ID (공개 값, 시크릿 아님)
+  const DEFAULT_GOOGLE_CLIENT_ID = "428527213730-9iinun2navv7qeotapf03dupfkbvu6nm.apps.googleusercontent.com";
+  const ICONS = {
+    calendar: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="4.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.8h17"/><circle cx="8.5" cy="14" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+    todo: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.4l2.4 2.4 4.8-5.1"/></svg>`,
+    diary: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h11a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 0 5 22"/><path d="M5 7a2.5 2.5 0 0 1 2.5-2.5H19"/><path d="M5 7v12.5"/><path d="M9.5 10h6M9.5 13.8h4.5"/></svg>`,
+    notes: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5A2.5 2.5 0 0 1 8 3h8a2.5 2.5 0 0 1 2.5 2.5v8.8L13.8 19H8a2.5 2.5 0 0 1-2.5-2.5V5.5z"/><path d="M13.5 19v-3.2a1.5 1.5 0 0 1 1.5-1.5h3.5"/><path d="M9 8.5h6M9 12h4"/></svg>`,
+    plus: `<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+    chevL: `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>`,
+    chevR: `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`,
+    close: `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`,
+    check: `<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.8 4.8L19 7.8"/></svg>`,
+    trash: `<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M7.5 7l.8 12.2a1.6 1.6 0 0 0 1.6 1.5h4.2a1.6 1.6 0 0 0 1.6-1.5L16.5 7"/></svg>`,
+    search: `<svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>`,
+    pin: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14.7 3.3a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1-.4 1.65l-3.15.9-3.6 3.6.7 3.25a1 1 0 0 1-1.7.92l-2.85-2.85-4.7 4.7a.85.85 0 0 1-1.2-1.2l4.7-4.7-2.85-2.85a1 1 0 0 1 .92-1.7l3.25.7 3.6-3.6.9-3.15a1 1 0 0 1 .28-.42z"/></svg>`,
+    repeat: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3.5 3.5L17 9.5"/><path d="M3.5 11.5V9a3 3 0 0 1 3-3h14"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 12.5V15a3 3 0 0 1-3 3h-14"/></svg>`,
+    settings: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+    apple: `<svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.8-3.5.8-.7 0-1.9-.8-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.4-.9-2.4-3.5zM14.2 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>`
+  };
+
+  const MOODS = [
+    { id: "red", color: "#e66a4e" },
+    { id: "yellow", color: "#f6bc3f" },
+    { id: "green", color: "#6bb659" }
+  ];
+
+  // Legacy mood mapping for older saved diary entries
+  const MOOD_ALIAS = { happy: "green", calm: "green", excited: "green", bright: "green", tired: "yellow", sad: "red", cloudy: "red" };
+  function normalizeMood(id) { return MOOD_ALIAS[id] || (MOODS.some((m) => m.id === id) ? id : "green"); }
+
+  const NOTE_TINTS = [
+    { id: "blue", color: "#2f7cf6" },
+    { id: "violet", color: "#7c5cff" },
+    { id: "mint", color: "#14b89a" },
+    { id: "coral", color: "#f2556b" },
+    { id: "amber", color: "#f59e0b" }
+  ];
+
+  const CAT_COLORS = {
+    "개인": "var(--cat-personal)",
+    "공식": "var(--cat-official)",
+    "여가": "var(--cat-leisure)",
+    "대한민국 공휴일": "var(--cat-holiday)",
+    "내 일정": "var(--cat-local)"
+  };
+  const EV_CAT_CLASS = {
+    "개인": "ev-cat-personal",
+    "공식": "ev-cat-official",
+    "여가": "ev-cat-leisure",
+    "대한민국 공휴일": "ev-cat-holiday",
+    "내 일정": "ev-cat-local"
+  };
+
+  const PRIO_META = [
+    { key: "mid", label: "보통", color: "var(--prio-mid)" },
+    { key: "high", label: "높음", color: "var(--prio-high)" },
+    { key: "low", label: "낮음", color: "var(--prio-low)" }
+  ];
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[m]));
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+
+  function localDateKey(d = new Date()) {
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function parseDateKey(isoStr) {
+    if (!isoStr) return "";
+    return String(isoStr).slice(0, 10);
+  }
+
+  function parseTimeHM(isoStr) {
+    if (!isoStr || String(isoStr).length < 16) return "";
+    return String(isoStr).slice(11, 16);
+  }
+
+  function formatKoreanDate(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const wk = ["일", "월", "화", "수", "목", "금", "토"][dt.getDay()];
+    return `${m}월 ${d}일 (${wk})`;
+  }
+
+  function diffDaysFromToday(key) {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const [y, m, d] = key.split("-").map(Number);
+    const target = new Date(y, m - 1, d);
+    return Math.round((target - today) / 86400000);
+  }
+
+  function uid(prefix) {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  // Per-item localStorage helpers
+  function readPrefix(prefix) {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) {
+        try {
+          const val = JSON.parse(localStorage.getItem(k));
+          if (val && typeof val === "object") items.push({ key: k, data: val });
+        } catch (_) {}
+      }
+    }
+    return items;
+  }
+
+  // ===== v2.0.7: Sonner-style stacked toasts — up to 3 deep, spring enter/exit, tap to dismiss =====
+  const TOAST_MAX = 3;
+  const TOAST_MS = 2400;
+  const toastItems = [];
+  let toastSeq = 0;
+
+  // number-flow style: vertical roll/fade tick when a count / badge changes
+  function tickNumber(el) {
+    if (!el) return;
+    el.classList.remove("num-tick");
+    void el.offsetWidth;
+    el.classList.add("num-tick");
+  }
+
+  function relayoutToasts() {
+    const n = toastItems.length;
+    toastItems.forEach((t, idx) => {
+      t.el.style.setProperty("--i", String(n - 1 - idx)); // newest is frontmost (depth 0)
+    });
+  }
+
+  function dismissToast(item) {
+    if (!item || item.leaving) return;
+    item.leaving = true;
+    clearTimeout(item.timer);
+    const idx = toastItems.indexOf(item);
+    if (idx !== -1) toastItems.splice(idx, 1);
+    item.el.classList.remove("show");
+    item.el.classList.add("leaving");
+    relayoutToasts();
+    setTimeout(() => { if (item.el && item.el.parentNode) item.el.parentNode.removeChild(item.el); }, 240);
+  }
+
+  function showToast(msg) {
+    const stack = document.getElementById("toastStack");
+    if (!stack) return;
+    while (toastItems.length >= TOAST_MAX) dismissToast(toastItems[0]); // max 3 visible
+    const el = document.createElement("div");
+    el.className = "toast glass-strong";
+    el.setAttribute("role", "status");
+    el.textContent = String(msg ?? "");
+    const item = { id: ++toastSeq, el, timer: null, leaving: false };
+    el.addEventListener("click", () => dismissToast(item), { passive: true });
+    stack.appendChild(el);
+    toastItems.push(item);
+    relayoutToasts();
+    void el.offsetWidth;
+    el.classList.add("show");
+    item.timer = setTimeout(() => dismissToast(item), TOAST_MS);
+  }
+
+  // ===== v2.0.4: Trash (휴지통) — 30-day retention & auto-purge =====
+  const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+  const TRASH_KIND_LABEL = { event: "일정", todo: "할 일", diary: "일기", note: "메모" };
+
+  function moveToTrash(origKey, kind, title) {
+    const raw = localStorage.getItem(origKey);
+    if (raw === null) return null;
+    const id = uid("trash");
+    const item = {
+      id,
+      kind,
+      origKey,
+      rawValue: raw,
+      title: String(title || "").trim() || `${TRASH_KIND_LABEL[kind] || "항목"} (제목 없음)`,
+      deletedAt: Date.now()
+    };
+    localStorage.setItem(`trash:${id}`, JSON.stringify(item));
+    localStorage.removeItem(origKey);
+    updateTrashBadge();
+    scheduleAutoGdriveBackup(); // v2.0.5: data mutated (deleted → trash)
+    return item;
+  }
+
+  function purgeExpiredTrash() {
+    const nowMs = Date.now();
+    let removed = 0;
+    readPrefix("trash:").forEach(({ key, data }) => {
+      if (!data || typeof data.deletedAt !== "number" || nowMs - data.deletedAt >= TRASH_RETENTION_MS) {
+        localStorage.removeItem(key);
+        removed += 1;
+      }
+    });
+    if (removed) { updateTrashBadge(); scheduleAutoGdriveBackup(); }
+    return removed;
+  }
+
+  function getTrashItems() {
+    return readPrefix("trash:")
+      .map(({ key, data }) => ({ ...data, _key: key }))
+      .sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+  }
+
+  function updateTrashBadge() {
+    const el = document.getElementById("trashCountBadge");
+    if (!el) return;
+    const next = `${readPrefix("trash:").length}건`;
+    if (el.textContent !== next) { el.textContent = next; tickNumber(el); }
+  }
+
+  function trashRemainDays(item) {
+    const end = (item.deletedAt || 0) + TRASH_RETENTION_MS;
+    return Math.max(0, Math.ceil((end - Date.now()) / 86400000));
+  }
+
+  function renderTrash() {
+    const list = document.getElementById("trashList");
+    const emptyBtn = document.getElementById("trashEmptyBtn");
+    if (!list) return;
+    const items = getTrashItems();
+    if (emptyBtn) emptyBtn.disabled = !items.length;
+    if (!items.length) {
+      list.innerHTML = `<div class="trash-empty-state">휴지통이 비어 있어요.<br>삭제한 일정·할 일·일기·메모가 여기에 30일간 보관돼요.</div>`;
+      refreshHapticOverlays();
+      return;
+    }
+    list.innerHTML = items.map((it) => {
+      const kind = TRASH_KIND_LABEL[it.kind] ? it.kind : "note";
+      const d = new Date(it.deletedAt || Date.now());
+      const dstr = `${d.getMonth() + 1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `
+        <div class="trash-item" data-trashid="${esc(it.id)}">
+          <div>
+            <div class="trash-item-top">
+              <span class="trash-kind-badge trash-kind-${kind}">${TRASH_KIND_LABEL[kind]}</span>
+              <span class="trash-remain">D-${trashRemainDays(it)}</span>
+            </div>
+            <div class="trash-item-title">${esc(it.title || "제목 없음")}</div>
+            <div class="trash-item-meta">삭제 ${dstr}</div>
+          </div>
+          <div class="trash-item-actions">
+            <button type="button" class="trash-restore-btn" data-trashrestore="${esc(it.id)}">복원</button>
+            <button type="button" class="trash-purge-btn" data-trashpurge="${esc(it.id)}">영구 삭제</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    list.querySelectorAll("[data-trashrestore]").forEach((btn) => {
+      btn.addEventListener("click", () => restoreTrashItem(btn.dataset.trashrestore));
+    });
+    list.querySelectorAll("[data-trashpurge]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = getTrashItems().find((x) => x.id === btn.dataset.trashpurge);
+        if (!item) return;
+        openConfirmDelete({
+          title: "정말 삭제하시겠습니까?",
+          message: "이 항목을 영구 삭제하면 되돌릴 수 없어요.",
+          confirmText: "영구 삭제",
+          onConfirm: () => {
+            localStorage.removeItem(`trash:${item.id}`);
+            purgeExpiredTrash();
+            renderTrash();
+            updateTrashBadge();
+            scheduleAutoGdriveBackup(); // v2.0.5: trash permanently purged
+            triggerHaptic(14);
+            showToast("영구 삭제했어요");
+          }
+        });
+      });
+    });
+    refreshHapticOverlays();
+  }
+
+  function refreshAllDataViews() {
+    renderCalendarAll();
+    renderTodos();
+    renderDiary();
+    loadDiaryDate(document.getElementById("diaryDateInput").value || todayKey);
+    renderNotes();
+    updateSyncUI();
+  }
+
+  function restoreTrashItem(id) {
+    const raw = localStorage.getItem(`trash:${id}`);
+    if (!raw) return;
+    let item = null;
+    try { item = JSON.parse(raw); } catch (_) { return; }
+    if (!item || !item.origKey || typeof item.rawValue !== "string") return;
+    if (!/^(ev|todo|diary|note):/.test(item.origKey)) return;
+    localStorage.setItem(item.origKey, item.rawValue);
+    localStorage.removeItem(`trash:${id}`);
+    // v2.0.7: restored events/todos come back as brand-new Google items — clear the old remote id and push a create
+    if (item.origKey.startsWith("ev:")) {
+      try {
+        const ev = JSON.parse(localStorage.getItem(item.origKey) || "null");
+        if (ev && typeof ev === "object") {
+          if (ev.gcalId) { delete ev.gcalId; localStorage.setItem(item.origKey, JSON.stringify(ev)); }
+          syncEventToGoogle(item.origKey.slice(3));
+        }
+      } catch (_) {}
+    } else if (item.origKey.startsWith("todo:")) {
+      try {
+        const td = JSON.parse(localStorage.getItem(item.origKey) || "null");
+        if (td && typeof td === "object") {
+          if (td.gtaskId) { delete td.gtaskId; localStorage.setItem(item.origKey, JSON.stringify(td)); }
+          syncTodoToGoogle(item.origKey.slice(5));
+        }
+      } catch (_) {}
+    }
+    refreshAllDataViews();
+    purgeExpiredTrash();
+    renderTrash();
+    updateTrashBadge();
+    scheduleAutoGdriveBackup(); // v2.0.5: restored from trash
+    triggerHaptic(14);
+    showToast("복원했어요");
+  }
+
+  // ===== v2.0.4: Reusable confirm-delete modal (red destructive button LEFT, 취소 RIGHT) =====
+  function openConfirmDelete(opts) {
+    const o = opts || {};
+    document.getElementById("confirmDeleteTitle").textContent = o.title || "정말 삭제하시겠습니까?";
+    document.getElementById("confirmDeleteSub").textContent = o.message || "삭제한 항목은 휴지통에 30일간 보관된 후 영구 삭제돼요.";
+    document.getElementById("confirmDeleteOkBtn").textContent = o.confirmText || "삭제";
+    confirmAction = typeof o.onConfirm === "function" ? o.onConfirm : null;
+    document.getElementById("confirmDeleteModal").classList.add("open");
+    refreshHapticOverlays();
+  }
+
+  function closeConfirmDelete() {
+    hideBackdrop(document.getElementById("confirmDeleteModal"));
+    confirmAction = null;
+  }
+
+  document.getElementById("confirmDeleteCancelBtn").addEventListener("click", closeConfirmDelete);
+  document.getElementById("confirmDeleteOkBtn").addEventListener("click", () => {
+    const fn = confirmAction;
+    closeConfirmDelete();
+    if (fn) fn();
+  });
+  document.getElementById("confirmDeleteModal").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeConfirmDelete();
+  });
+
+  // App state
+  const now = new Date();
+  const todayKey = localDateKey(now);
+  let activeTab = "calendar";
+  let viewYear = now.getFullYear();
+  let viewMonth = now.getMonth();
+  let selectedDateKey = todayKey;
+  let calView = "month"; // month | twoweek | week
+  let twoWeekStartKey = "";
+  let diaryEditorOpen = false;
+  let diaryMenuDate = "";
+  let confirmAction = null;
+  let todoFilter = "all";
+  let quickPrioIdx = 0;
+  let selectedMood = "green";
+  let editingEventId = null;
+  let editingNoteId = null;
+  let selectedNoteTint = "blue";
+  let evAllDay = false;
+  let ntPinned = false;
+  let lastSyncAttempt = 0;
+  // v2.0.8 state
+  let evPin = false;
+  let evSheetReadonly = false;
+  let diaryView = "list"; // list | mood (한눈에)
+  let moodYear = now.getFullYear();
+  let moodMonth = now.getMonth();
+  let moodAnalysisOpen = false;
+  let searchCat = "all";
+  let searchQuery = "";
+  try { diaryView = localStorage.getItem("cfg:diaryView") === "mood" ? "mood" : "list"; } catch (_) {}
+
+  let appleData = {
+    events: [],
+    reminders: [],
+    calendarSyncedAt: "",
+    remindersSyncedAt: "",
+    calendarStatus: "cached",
+    remindersStatus: "cached"
+  };
+
+  if (window.initialData && typeof window.initialData === "object") {
+    appleData = { ...appleData, ...window.initialData };
+  }
+
+  // Init static icons
+  document.getElementById("prevMonthBtn").innerHTML = ICONS.chevL;
+  document.getElementById("nextMonthBtn").innerHTML = ICONS.chevR;
+  document.getElementById("quickTodoAddBtn").innerHTML = ICONS.plus;
+  document.getElementById("fabBtn").innerHTML = ICONS.plus;
+  document.getElementById("noteSearchIcon").innerHTML = ICONS.search;
+  document.getElementById("trashRowIcon").innerHTML = ICONS.trash;
+  // v2.0.8 icons
+  const openSearchBtnEl = document.getElementById("openSearchBtn");
+  if (openSearchBtnEl) openSearchBtnEl.insertAdjacentHTML("afterbegin", ICONS.search);
+  const moodPrevEl = document.getElementById("moodPrevBtn");
+  if (moodPrevEl) moodPrevEl.innerHTML = ICONS.chevL;
+  const moodNextEl = document.getElementById("moodNextBtn");
+  if (moodNextEl) moodNextEl.innerHTML = ICONS.chevR;
+  const searchInputIconEl = document.getElementById("searchInputIcon");
+  if (searchInputIconEl) searchInputIconEl.innerHTML = ICONS.search;
+  const searchCloseBtnEl = document.getElementById("searchCloseBtn");
+  if (searchCloseBtnEl) searchCloseBtnEl.innerHTML = ICONS.close;
+  const moodChevEl = document.querySelector(".mood-analysis-chev");
+  if (moodChevEl) moodChevEl.innerHTML = ICONS.chevR;
+  document.querySelectorAll("[data-close]").forEach((b) => { if (b.classList.contains("icon-btn")) b.innerHTML = ICONS.close; });
+
+  document.getElementById("dockCalendar").innerHTML = `${ICONS.calendar}<span>일정</span>`;
+  document.getElementById("dockTodo").innerHTML = `${ICONS.todo}<span>할 일</span>`;
+  document.getElementById("dockDiary").innerHTML = `${ICONS.diary}<span>일기</span>`;
+  document.getElementById("dockNotes").innerHTML = `${ICONS.notes}<span>메모</span>`;
+  document.getElementById("dockSettings").innerHTML = `${ICONS.settings}<span>설정</span>`;
+
+  document.getElementById("todaySubtitle").textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${["일", "월", "화", "수", "목", "금", "토"][now.getDay()]}요일`;
+
+  // Tab switching
+  const TAB_ORDER = ["calendar", "todo", "diary", "notes", "settings"];
+  const TAB_TITLES = { calendar: "일정", todo: "할 일", diary: "일기", notes: "메모", settings: "설정" };
+
+  function switchTab(tab) {
+    activeTab = tab;
+    const idx = TAB_ORDER.indexOf(tab);
+    document.getElementById("dockLens").style.transform = `translateX(${idx * 100}%)`;
+    document.querySelectorAll(".dock-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tab}`));
+    document.getElementById("headerTitle").textContent = TAB_TITLES[tab];
+
+    const fab = document.getElementById("fabBtn");
+    fab.classList.toggle("hidden", tab === "diary" || tab === "settings");
+
+    try { sessionStorage.setItem("activeTab", tab); } catch (_) {}
+    if (tab === "diary") renderDiary();
+    if (tab === "notes") renderNotes();
+    if (tab === "todo") renderTodos();
+    if (tab === "calendar") renderCalendarAll();
+  }
+
+  document.querySelectorAll(".dock-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  // ===== v2.0.3: Haptic feedback =====
+  // Android / non-iOS: navigator.vibrate.
+  // iOS 26.5+: scripted label.click() on <input type="checkbox" switch> is silent (WebKit bug 285120),
+  // so ONLY a physical tap landing directly on a native switch fires the Taptic Engine.
+  // On iOS we lay an invisible native switch (label.haptic-overlay) over every tappable control;
+  // the tap toggles the switch (haptic) and the click bubbles to the control exactly once.
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // v2.0.6: full Taptic coverage again — calendar dates, cards and every control get the native-switch
+  // overlay; scroll gestures can never toggle them because html.is-scrolling switches overlay
+  // pointer-events off mid-drag and the capture blockers below reject any trailing synthetic click.
+  // (Text/date/select inputs still never receive an overlay so typing and pickers stay usable.)
+  const HAPTIC_OVERLAY_SELECTOR = [
+    ".dock-btn", ".fab", ".primary-btn", ".secondary-btn", ".danger-btn", ".sync-btn", ".icon-btn",
+    ".sheet-nav-btn", ".sheet-delete-btn", ".subtask-add-btn", ".subtask-del", ".link-btn",
+    ".cal-view-btn", ".today-pill", ".seg-btn", ".add-circle-btn", ".diary-write-toggle",
+    ".diary-more-btn", ".diary-menu-item", ".confirm-danger-btn", ".trash-restore-btn",
+    ".trash-purge-btn", ".trash-empty-btn", ".check-ring", ".mini-del-btn", ".theme-card",
+    ".mood-btn", "button.settings-row", ".sec-add-btn", ".cat-chip", ".tint-opt", ".toggle",
+    ".ios-switch", ".prio-cycle-btn",
+    ".day-cell", ".week-day-tile", ".dday-card", ".event-card", ".todo-body", ".note-card",
+    ".diary-entry-card", ".tl-card",
+    ".search-open-btn", ".search-chip", ".search-result", ".search-close-btn", ".mood-day",
+    ".mood-nav-btn", ".mood-analysis-toggle", ".mood-total", ".dday-sort-btn", ".dday-pin-toggle"
+  ].join(",");
+
+  let lastHapticAt = 0;
+  function triggerHaptic(pattern = 10) {
+    const now = Date.now();
+    if (now - lastHapticAt < 35) return; // 35ms 디바운스
+    lastHapticAt = now;
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (_) {}
+  }
+
+  function attachHapticOverlay(el) {
+    if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+    if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT") return;
+    if (el.classList.contains("apple")) return; // non-interactive apple-sourced check ring
+    for (let i = 0; i < el.children.length; i++) {
+      if (el.children[i].classList && el.children[i].classList.contains("haptic-overlay")) return;
+    }
+    if (getComputedStyle(el).position === "static") el.style.position = "relative";
+    const lbl = document.createElement("label");
+    lbl.className = "haptic-overlay";
+    lbl.setAttribute("aria-hidden", "true");
+    const inp = document.createElement("input");
+    inp.type = "checkbox";
+    inp.setAttribute("switch", "");
+    inp.tabIndex = -1;
+    inp.setAttribute("aria-hidden", "true");
+    lbl.appendChild(inp);
+    el.appendChild(lbl);
+  }
+
+  function refreshHapticOverlays(force) {
+    if (!isIOS && !force) return; // non-iOS browsers never get the overlay
+    document.querySelectorAll(HAPTIC_OVERLAY_SELECTOR).forEach(attachHapticOverlay);
+  }
+
+  // ===== v2.0.5: Strict tap-only guard on calendar date grids =====
+  // A gesture that moves more than 8px is a scroll or swipe, never a date selection. We track the
+  // start point on touchstart/pointerdown, flag `moved` once past the slop, and after touchend/
+  // pointerup ignore any trailing synthetic click for 350ms. A fresh, stationary tap clears the
+  // ignore window at its own touchend, so rapid tap-after-scroll still works.
+  const TAP_SLOP_PX = 8;
+  const TAP_DRAG_IGNORE_MS = 350;
+  const tapGuard = { active: false, startX: 0, startY: 0, moved: false, ignoreClickUntil: 0 };
+  let tapGuardTouchDriving = false;
+
+  function tapGuardStart(x, y) {
+    tapGuard.active = true;
+    tapGuard.startX = x;
+    tapGuard.startY = y;
+    tapGuard.moved = false;
+  }
+
+  function tapGuardMove(x, y) {
+    if (!tapGuard.active || tapGuard.moved) return;
+    if (Math.hypot(x - tapGuard.startX, y - tapGuard.startY) > TAP_SLOP_PX) tapGuard.moved = true;
+  }
+
+  function tapGuardEnd() {
+    if (!tapGuard.active) return;
+    tapGuard.active = false;
+    if (tapGuard.moved) {
+      tapGuard.ignoreClickUntil = performance.now() + TAP_DRAG_IGNORE_MS;
+    } else {
+      tapGuard.ignoreClickUntil = 0; // clean tap: let its click through
+    }
+    tapGuard.moved = false;
+  }
+
+  function tapGuardAbort() {
+    // Browser took over the gesture (scroll started / pointercancelled) — suppress its trailing click.
+    tapGuard.active = false;
+    tapGuard.moved = false;
+    tapGuard.ignoreClickUntil = performance.now() + TAP_DRAG_IGNORE_MS;
+  }
+
+  function isTapGuardBlocking() {
+    if (tapGuard.active && tapGuard.moved) return true;
+    return performance.now() < tapGuard.ignoreClickUntil;
+  }
+
+  function bindTapOnlyGuard(el) {
+    if (!el || el.dataset.tapGuardBound === "1") return;
+    el.dataset.tapGuardBound = "1";
+    el.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length === 1) {
+        tapGuardTouchDriving = true;
+        if (!tapGuard.active) tapGuardStart(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true, capture: true });
+    el.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches.length === 1) tapGuardMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true, capture: true });
+    el.addEventListener("touchend", () => {
+      tapGuardTouchDriving = false;
+      tapGuardEnd(); // arms the 350ms ignore window right at finger lift (after long scrolls too)
+    }, { passive: true, capture: true });
+    el.addEventListener("touchcancel", () => {
+      tapGuardTouchDriving = false;
+      tapGuardAbort();
+    }, { passive: true, capture: true });
+    // Pointer events mirror touch on Safari/Chrome; mouse pointers are excluded so desktop clicks work.
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" || tapGuard.active) return;
+      tapGuardStart(e.clientX, e.clientY);
+    }, { passive: true, capture: true });
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse") return;
+      tapGuardMove(e.clientX, e.clientY);
+    }, { passive: true, capture: true });
+    el.addEventListener("pointerup", (e) => {
+      if (e.pointerType === "mouse" || tapGuardTouchDriving) return; // touch path closes on touchend
+      tapGuardEnd();
+    }, { passive: true, capture: true });
+    el.addEventListener("pointercancel", (e) => {
+      if (e.pointerType === "mouse") return;
+      if (tapGuardTouchDriving) {
+        // Safari cancels pointer events when scrolling starts, but touch events continue.
+        // Flag the gesture as a drag now and let touchend arm the ignore window at lift time.
+        if (tapGuard.active) tapGuard.moved = true;
+      } else {
+        tapGuardAbort();
+      }
+    }, { passive: true, capture: true });
+  }
+
+  ["calGrid", "twoWeekGrid", "weekStrip"].forEach((id) => bindTapOnlyGuard(document.getElementById(id)));
+
+  // ===== v2.0.6: Global touch-scroll guard for every haptic overlay =====
+  // Any finger movement beyond 8px marks the page as scrolling (html.is-scrolling), and the CSS rule
+  // `html.is-scrolling .haptic-overlay { pointer-events: none !important }` switches every native
+  // switch off while the finger drags. The flag stays for 140ms after lift so a trailing synthetic
+  // click from the same gesture is swallowed by the capture listeners below.
+  const SCROLL_SLOP_PX = 8;
+  const SCROLL_RELEASE_MS = 140;
+  let scrollGuardStart = null;
+  let scrollGuardTimer = 0;
+  function isScrollingNow() {
+    return document.documentElement.classList.contains("is-scrolling");
+  }
+  function clearScrollGuardSoon(ms) {
+    clearTimeout(scrollGuardTimer);
+    scrollGuardTimer = setTimeout(() => document.documentElement.classList.remove("is-scrolling"), ms);
+  }
+  document.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    scrollGuardStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    clearTimeout(scrollGuardTimer);
+    document.documentElement.classList.remove("is-scrolling");
+  }, { passive: true, capture: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!scrollGuardStart || !e.touches || e.touches.length !== 1) return;
+    if (!isScrollingNow() && Math.hypot(e.touches[0].clientX - scrollGuardStart.x, e.touches[0].clientY - scrollGuardStart.y) > SCROLL_SLOP_PX) {
+      document.documentElement.classList.add("is-scrolling");
+    }
+  }, { passive: true, capture: true });
+  document.addEventListener("touchend", () => {
+    scrollGuardStart = null;
+    if (isScrollingNow()) clearScrollGuardSoon(SCROLL_RELEASE_MS);
+  }, { passive: true, capture: true });
+  document.addEventListener("touchcancel", () => {
+    scrollGuardStart = null;
+    document.documentElement.classList.add("is-scrolling");
+    clearScrollGuardSoon(SCROLL_RELEASE_MS + 60);
+  }, { passive: true, capture: true });
+
+  function isOverlayGestureBlocked(e) {
+    if (isScrollingNow()) return true;
+    const ov = e.target && e.target.closest ? e.target.closest(".haptic-overlay") : null;
+    const host = ov && ov.parentElement;
+    if (host && host.closest && host.closest("#calGrid, #twoWeekGrid, #weekStrip")) return isTapGuardBlocking();
+    return false;
+  }
+  // Capture phase: runs before any card/cell/button handler, so a scroll-released switch click dies here.
+  document.addEventListener("click", (e) => {
+    if (!e.target || !e.target.closest || !e.target.closest(".haptic-overlay")) return;
+    if (isOverlayGestureBlocked(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+  document.addEventListener("change", (e) => {
+    if (!e.target || !e.target.closest || !e.target.closest(".haptic-overlay")) return;
+    if (isOverlayGestureBlocked(e)) {
+      e.target.checked = !e.target.checked;
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  // Global micro-haptic on interactive taps (Android vibrate; iOS haptic comes from the direct-tap switch)
+  document.addEventListener("click", (e) => {
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest(".haptic-overlay")) return;
+    const t = e.target.closest("button, a, .day-cell, .week-day-tile, .dday-card, .event-card, .todo-card, .note-card, .mood-btn, .dock-btn, summary, input[type=\"checkbox\"]");
+    if (t) triggerHaptic(8);
+  });
+
+  // Test hook (desktop verification of the iOS overlay path + Drive connection badge)
+  window.__scheduleHaptics = { isIOS, refresh: refreshHapticOverlays, selector: HAPTIC_OVERLAY_SELECTOR, setGdrive: setGdriveConnected, markBackup: markGdriveBackup, isScrolling: isScrollingNow };
+  window.__scheduleScrollGuard = {
+    isScrolling: isScrollingNow,
+    slopPx: SCROLL_SLOP_PX,
+    releaseMs: SCROLL_RELEASE_MS,
+    // Desktop verification helper: starts a drag, feeds a move, and reports the flag state.
+    simulateDrag: (dx, dy) => {
+      document.documentElement.classList.remove("is-scrolling");
+      scrollGuardStart = { x: 100, y: 100 };
+      const far = Math.hypot(dx || 0, dy || 0) > SCROLL_SLOP_PX;
+      if (far) document.documentElement.classList.add("is-scrolling");
+      return { moved: far, scrolling: isScrollingNow() };
+    },
+    release: () => {
+      scrollGuardStart = null;
+      if (isScrollingNow()) clearScrollGuardSoon(SCROLL_RELEASE_MS);
+      return { scrolling: isScrollingNow() };
+    }
+  };
+  window.__scheduleTapGuard = {
+    isBlocking: isTapGuardBlocking,
+    state: tapGuard,
+    // Pure logic helpers for desktop verification (no DOM events dispatched): feed the guard a gesture.
+    simulateGesture: (dx, dy) => {
+      tapGuard.ignoreClickUntil = 0;
+      tapGuardStart(100, 100);
+      tapGuardMove(100 + (dx || 0), 100 + (dy || 0));
+      const moved = tapGuard.moved;
+      tapGuardEnd();
+      return { moved, blocking: isTapGuardBlocking(), ignoreWindowMs: Math.max(0, Math.round(tapGuard.ignoreClickUntil - performance.now())) };
+    },
+    simulateTap: () => {
+      tapGuard.ignoreClickUntil = 0;
+      tapGuardStart(100, 100);
+      tapGuardEnd();
+      return { blocking: isTapGuardBlocking(), ignoreWindowMs: Math.max(0, Math.round(tapGuard.ignoreClickUntil - performance.now())) };
+    },
+    reset: () => { tapGuard.active = false; tapGuard.moved = false; tapGuard.ignoreClickUntil = 0; }
+  };
+  window.__scheduleDaySelectCheck = () => selectedDateKey;
+  // Standalone Backup & Settings helpers (no Pickle/Apple copy)
+  function getBackupPayload() {
+    const items = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && /^(ev|todo|diary|note):/.test(k)) {
+        items[k] = localStorage.getItem(k);
+      }
+    }
+    return { app: "schedule", version: "1.1.0", exportedAt: new Date().toISOString(), items };
+  }
+
+  function applyBackupPayload(payload) {
+    if (!payload || typeof payload.items !== "object") throw new Error("잘못된 백업 파일이에요");
+    let count = 0;
+    Object.entries(payload.items).forEach(([k, v]) => {
+      if (/^(ev|todo|diary|note):/.test(k) && typeof v === "string") {
+        localStorage.setItem(k, v);
+        count++;
+      }
+    });
+    renderCalendarAll();
+    renderTodos();
+    loadDiaryDate(document.getElementById("diaryDateInput").value || todayKey);
+    renderDiary();
+    renderNotes();
+    updateSyncUI();
+    return count;
+  }
+
+  function updateSyncUI() {
+    const dot = document.getElementById("syncDot");
+    const lbl = document.getElementById("syncBtnLabel");
+    if (dot) dot.classList.remove("busy", "warn");
+    if (lbl) lbl.textContent = "백업 · 설정";
+    const evs = readPrefix("ev:").length;
+    const todos = readPrefix("todo:").length;
+    const diaries = readPrefix("diary:").length;
+    const notes = readPrefix("note:").length;
+    const sum = document.getElementById("backupSummaryText");
+    if (sum) sum.textContent = `일정 ${evs}건 · 할 일 ${todos}건 · 일기 ${diaries}건 · 메모 ${notes}건`;
+    updateGdriveUI();
+  }
+
+  // ===== v2.0.3: Google Drive connection state persistence (fixes stuck '미연결' badge) =====
+  function formatBackupStamp(d) {
+    try {
+      return d.toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+    } catch (_) {
+      return d.toLocaleString("ko-KR");
+    }
+  }
+
+  function updateGdriveUI() {
+    const connected = localStorage.getItem("cfg:gdriveConnected") === "1";
+    const last = localStorage.getItem("cfg:gdriveLastBackup") || "";
+    const badge = document.getElementById("authBadge");
+    const badgeText = document.getElementById("authBadgeText");
+    if (badge) {
+      badge.classList.toggle("on", connected);
+      badge.classList.toggle("off", !connected);
+    }
+    if (badgeText) badgeText.textContent = connected ? "연결됨" : "미연결";
+    const lastEl = document.getElementById("gdriveLastBackup");
+    if (lastEl) {
+      if (last) {
+        lastEl.textContent = `최근 백업: ${last}`;
+        lastEl.style.display = "block";
+      } else {
+        lastEl.textContent = "";
+        lastEl.style.display = "none";
+      }
+    }
+    const unl = document.getElementById("gdriveUnlinkBtn");
+    if (unl) unl.style.display = connected ? "block" : "none";
+    updateGdriveAutoUI();
+    updateGoogleSyncUI(); // v2.0.7: Calendar / Tasks toggles + scope-upgrade hint
+  }
+
+  function setGdriveConnected(on) {
+    if (on) {
+      localStorage.setItem("cfg:gdriveConnected", "1");
+    } else {
+      localStorage.removeItem("cfg:gdriveConnected");
+      localStorage.removeItem("cfg:gdriveLastBackup");
+      localStorage.removeItem("cfg:googleScopeVer"); // v2.0.7: unlink also forgets the scope grant so next connect re-consents
+      clearGdriveTokenCache(); // v2.0.5: disconnect also drops the cached access token
+    }
+    updateGdriveUI();
+  }
+
+  function markGdriveBackup(date) {
+    localStorage.setItem("cfg:gdriveLastBackup", formatBackupStamp(date || new Date()));
+    setGdriveConnected(true);
+  }
+
+  async function syncApple() {
+    // Standalone GitHub Pages app runs offline-first using localStorage.
+    return;
+  }
+
+  // Events helpers
+  function getAllEvents() {
+    const apple = (appleData.events || []).map((ev) => ({
+      ...ev,
+      source: "apple",
+      startKey: parseDateKey(ev.start),
+      endKey: parseDateKey(ev.end || ev.start),
+      startTime: ev.all_day ? "" : parseTimeHM(ev.start),
+      endTime: ev.all_day ? "" : parseTimeHM(ev.end)
+    }));
+    const local = readPrefix("ev:").map(({ key, data }) => ({
+      ...data,
+      event_id: key.slice(3),
+      source: "local",
+      startKey: parseDateKey(data.startDate),
+      endKey: parseDateKey(data.endDate || data.startDate),
+      startTime: data.all_day ? "" : (data.startTime || ""),
+      endTime: data.all_day ? "" : (data.endTime || "")
+    }));
+    return [...apple, ...local];
+  }
+
+  // v2.0.8: event repeat engine — occurrences are expanded only for the visible date range
+  const EVENT_REPEAT_LABEL = { daily: "매일", weekly: "매주", monthly: "매월", yearly: "매년" };
+
+  function daysBetweenKeys(a, b) {
+    const [ay, am, ad] = a.split("-").map(Number);
+    const [by, bm, bd] = b.split("-").map(Number);
+    return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86400000);
+  }
+
+  function addMonthsClampedKey(baseKey, months) {
+    const [y, m, d] = baseKey.split("-").map(Number);
+    const total = (m - 1) + months;
+    const y2 = y + Math.floor(total / 12);
+    const m2 = ((total % 12) + 12) % 12;
+    const last = new Date(y2, m2 + 1, 0).getDate();
+    return localDateKey(new Date(y2, m2, Math.min(d, last)));
+  }
+
+  function addYearsKey(baseKey, years) {
+    const [y, m, d] = baseKey.split("-").map(Number);
+    const last = new Date(y + years, m, 0).getDate();
+    return localDateKey(new Date(y + years, m - 1, Math.min(d, last)));
+  }
+
+  // Events whose start..end overlaps [fromKey, toKey]. Repeating events yield one occurrence per matching start date.
+  function expandEventsInRange(all, fromKey, toKey) {
+    if (!Array.isArray(all) || !all.length || !fromKey || !toKey) return [];
+    const out = [];
+    all.forEach((ev) => {
+      const rep = ev.repeat && EVENT_REPEAT_LABEL[ev.repeat] ? ev.repeat : "";
+      if (!rep) {
+        if (ev.startKey <= toKey && ev.endKey >= fromKey) out.push(ev);
+        return;
+      }
+      const baseStart = ev.startKey;
+      if (!baseStart) return;
+      const duration = Math.max(0, daysBetweenKeys(baseStart, ev.endKey || baseStart));
+      const until = ev.repeatUntil || "";
+      const earliest = addDaysKey(fromKey, -duration);
+      const pushOcc = (occStart) => {
+        if (occStart < baseStart) return false;
+        if (until && occStart > until) return false;
+        const occEnd = addDaysKey(occStart, duration);
+        if (occEnd < fromKey || occStart > toKey) return true;
+        out.push({
+          ...ev,
+          startKey: occStart,
+          endKey: occEnd,
+          isOccurrence: true,
+          occurrenceStart: occStart,
+          occurrenceKey: `${ev.event_id}@${occStart}`
+        });
+        return true;
+      };
+      if (rep === "daily" || rep === "weekly") {
+        const step = rep === "daily" ? 1 : 7;
+        const diffEarliest = daysBetweenKeys(baseStart, earliest);
+        let k = diffEarliest > 0 ? Math.floor(diffEarliest / step) : 0;
+        if (k < 0) k = 0;
+        let occ = addDaysKey(baseStart, k * step);
+        for (let guard = 0; occ <= toKey && guard < 800; guard++) {
+          if (occ >= earliest) { if (!pushOcc(occ)) break; }
+          occ = addDaysKey(occ, step);
+        }
+      } else if (rep === "monthly") {
+        const [sy, sm] = baseStart.split("-").map(Number);
+        const [ey, em] = earliest.split("-").map(Number);
+        let k = (ey - sy) * 12 + (em - sm);
+        if (k < 0) k = 0;
+        if (k > 0) k -= 1; // step back one to be safe with clamped month days
+        let occ = addMonthsClampedKey(baseStart, k);
+        for (let guard = 0; occ <= toKey && guard < 600; guard++) {
+          if (occ >= earliest) { if (!pushOcc(occ)) break; }
+          k += 1;
+          occ = addMonthsClampedKey(baseStart, k);
+        }
+      } else if (rep === "yearly") {
+        const sy = Number(baseStart.slice(0, 4));
+        const ey = Number(earliest.slice(0, 4));
+        let k = Math.max(0, ey - sy - 1);
+        let occ = addYearsKey(baseStart, k);
+        for (let guard = 0; occ <= toKey && guard < 160; guard++) {
+          if (occ >= earliest) { if (!pushOcc(occ)) break; }
+          k += 1;
+          occ = addYearsKey(baseStart, k);
+        }
+      }
+    });
+    return out;
+  }
+
+  // `all` here is an occurrence list (already expanded by expandEventsInRange)
+  function eventsOnDate(all, dateKey) {
+    return all.filter((ev) => ev.startKey <= dateKey && dateKey <= ev.endKey)
+      .sort((a, b) => {
+        if (a.all_day && !b.all_day) return -1;
+        if (!a.all_day && b.all_day) return 1;
+        const t = (a.startTime || "").localeCompare(b.startTime || "");
+        if (t) return t;
+        return (a.isOccurrence ? 1 : 0) - (b.isOccurrence ? 1 : 0);
+      });
+  }
+
+  function occurrencesOnDate(baseAll, dateKey) {
+    return eventsOnDate(expandEventsInRange(baseAll, dateKey, dateKey), dateKey);
+  }
+
+  // v2.0.8: D-Day pinned sort (가까운 순 / 고정 우선)
+  function getDdaySort() {
+    try { return localStorage.getItem("cfg:ddaySort") === "pinned" ? "pinned" : "nearest"; } catch (_) { return "nearest"; }
+  }
+
+  function syncDdaySortUI() {
+    const mode = getDdaySort();
+    document.querySelectorAll("#ddaySortSeg .dday-sort-btn").forEach((b) => {
+      const on = b.dataset.ddaysort === mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function setDdaySort(mode) {
+    try { localStorage.setItem("cfg:ddaySort", mode === "pinned" ? "pinned" : "nearest"); } catch (_) {}
+    syncDdaySortUI();
+    renderCalendarAll();
+    triggerHaptic(10);
+  }
+
+  function toggleEventPin(id, forceVal) {
+    const key = `ev:${id}`;
+    let ev = null;
+    try { ev = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { ev = null; }
+    if (!ev) return;
+    ev.pinned = typeof forceVal === "boolean" ? forceVal : !ev.pinned;
+    localStorage.setItem(key, JSON.stringify(ev));
+    scheduleAutoGdriveBackup();
+    syncEventToGoogle(id);
+    triggerHaptic(10);
+    showToast(ev.pinned ? "D-Day에 고정했어요" : "D-Day 고정을 해제했어요");
+    renderCalendarAll();
+  }
+
+  function renderDdayStrip(all) {
+    const strip = document.getElementById("ddayStrip");
+    const wrap = document.getElementById("ddayWrap");
+    if (!strip) return;
+    const items = all
+      .filter((ev) => ev.calendar !== "대한민국 공휴일" || ev.title === "새해" || ev.title === "설날")
+      .map((ev) => ({ ev, diff: diffDaysFromToday(ev.startKey) }))
+      .filter((x) => x.diff >= 0 && (x.diff <= 45 || x.ev.pinned));
+
+    if (!items.length) {
+      strip.innerHTML = "";
+      if (wrap) wrap.hidden = true;
+      return;
+    }
+    if (wrap) wrap.hidden = false;
+    syncDdaySortUI();
+
+    const byDiff = (a, b) => a.diff - b.diff || (a.ev.startTime || "").localeCompare(b.ev.startTime || "");
+    const pinned = items.filter((x) => x.ev.pinned).sort(byDiff);
+    const sorted = [...items].sort(byDiff);
+    let list;
+    if (getDdaySort() === "pinned") {
+      const rest = sorted.filter((x) => !x.ev.pinned).slice(0, Math.max(0, 8 - pinned.length));
+      list = [...pinned, ...rest];
+    } else {
+      list = sorted.filter((x) => x.ev.pinned || x.diff <= 45).slice(0, 8);
+      pinned.forEach((p) => { if (!list.includes(p)) list.push(p); });
+    }
+
+    strip.innerHTML = list.map(({ ev, diff }) => {
+      const col = CAT_COLORS[ev.calendar] || "var(--accent)";
+      const badge = diff === 0 ? "D-Day" : `D-${diff}`;
+      const canPin = ev.source === "local";
+      const pinnedBadge = ev.pinned ? `<span class="dday-pin-badge">${ICONS.pin}<span>고정</span></span>` : "";
+      const pinBtn = canPin
+        ? `<button type="button" class="dday-pin-toggle ${ev.pinned ? "on" : ""}" data-ddaypin="${esc(ev.event_id)}" aria-pressed="${ev.pinned ? "true" : "false"}" aria-label="${ev.pinned ? "D-Day 고정 해제" : "D-Day 고정"}">${ICONS.pin}</button>`
+        : "";
+      return `
+        <div class="dday-card glass ${ev.pinned ? "pinned" : ""}" data-jump="${esc(ev.startKey)}">
+          <div class="dday-top">
+            <span class="dday-badge num-tick" style="background:${col}">${badge}</span>
+            ${pinnedBadge}
+            <span class="dday-cat">${esc(ev.calendar || "내 일정")}</span>
+          </div>
+          <div class="dday-title">${esc(ev.title)}</div>
+          <div class="dday-date">${esc(formatKoreanDate(ev.startKey))}</div>
+          ${pinBtn}
+        </div>
+      `;
+    }).join("");
+
+    strip.querySelectorAll("[data-ddaypin]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleEventPin(btn.dataset.ddaypin);
+      });
+    });
+
+    strip.querySelectorAll("[data-jump]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const key = card.dataset.jump;
+        const [y, m] = key.split("-").map(Number);
+        viewYear = y;
+        viewMonth = m - 1;
+        selectedDateKey = key;
+        renderCalendarAll();
+        triggerHaptic(8);
+      });
+    });
+    refreshHapticOverlays();
+  }
+
+  // ===== v2.0.4: Calendar view helpers (월 / 2주 / 주) =====
+  function syncViewToSelected() {
+    const [y, m] = selectedDateKey.split("-").map(Number);
+    viewYear = y;
+    viewMonth = m - 1;
+  }
+
+  function weekStartKey(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() - dt.getDay());
+    return localDateKey(dt);
+  }
+
+  function buildDayCell(c, all, mode) {
+    const evs = eventsOnDate(all, c.key);
+    let chips = "";
+    if (mode === "month") {
+      // v2.0.4: 월 view — ALL chips (all-day & timed) are strictly 1 line with right-edge fade, no time line
+      chips = evs.slice(0, 2).map((e) => {
+        const catCls = EV_CAT_CLASS[e.calendar] || "ev-cat-default";
+        if (e.all_day) {
+          return `<span class="day-ev-pill is-allday ${catCls}">${esc(e.title)}</span>`;
+        }
+        return `<span class="day-ev-pill is-timed ${catCls}">${esc(e.title)}</span>`;
+      }).join("") + (evs.length > 2 ? `<span class="day-ev-more">+${evs.length - 2}</span>` : "");
+    } else {
+      // 2주 view — full multi-line timed cards (with start time) + single-line all-day pills
+      const maxChips = 4;
+      chips = evs.slice(0, maxChips).map((e) => {
+        const catCls = EV_CAT_CLASS[e.calendar] || "ev-cat-default";
+        if (e.all_day) {
+          return `<span class="day-ev-pill is-allday ${catCls}">${esc(e.title)}</span>`;
+        }
+        const timeTxt = e.startTime || "";
+        return `<span class="day-ev-pill is-timed ${catCls}"><span class="day-ev-title">${esc(e.title)}</span>${timeTxt ? `<span class="day-ev-time">${esc(timeTxt)}</span>` : ""}</span>`;
+      }).join("") + (evs.length > maxChips ? `<span class="day-ev-more">+${evs.length - maxChips}</span>` : "");
+    }
+    const cls = [
+      "day-cell",
+      mode === "twoweek" ? "twoweek-cell" : "",
+      c.other ? "other-month" : "",
+      c.dow === 0 ? "sun" : "",
+      c.dow === 6 ? "sat" : "",
+      c.key === todayKey ? "today" : "",
+      c.key === selectedDateKey ? "selected" : ""
+    ].filter(Boolean).join(" ");
+    return `<button type="button" class="${cls}" data-date="${c.key}">
+        <span class="day-num">${c.num}</span>
+        <span class="day-pills">${chips}</span>
+      </button>`;
+  }
+
+  function bindDayCellClicks(grid) {
+    bindTapOnlyGuard(grid);
+    grid.querySelectorAll("[data-date]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isTapGuardBlocking()) return; // v2.0.5: scroll/drag gestures never select a date
+        selectedDateKey = btn.dataset.date;
+        syncViewToSelected();
+        renderCalendarAll();
+      });
+    });
+  }
+
+  function renderTwoWeekGrid(baseAll) {
+    const grid = document.getElementById("twoWeekGrid");
+    if (!grid) return;
+    const anchor = (twoWeekStartKey && selectedDateKey >= twoWeekStartKey && selectedDateKey <= addDaysKey(twoWeekStartKey, 13))
+      ? twoWeekStartKey
+      : weekStartKey(selectedDateKey);
+    twoWeekStartKey = anchor;
+    const cells = [];
+    for (let i = 0; i < 14; i++) {
+      const key = addDaysKey(anchor, i);
+      const [y, m, d] = key.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      cells.push({ key, num: d, dow: dt.getDay(), other: false });
+    }
+    const viewAll = expandEventsInRange(baseAll, cells[0].key, cells[cells.length - 1].key);
+    grid.innerHTML = cells.map((c) => buildDayCell(c, viewAll, "twoweek")).join("");
+    bindDayCellClicks(grid);
+  }
+
+  function renderCalendarAll() {
+    const baseAll = getAllEvents();
+    renderDdayStrip(baseAll);
+
+    document.getElementById("calMonthTitle").textContent = `${viewYear}년 ${viewMonth + 1}월`;
+    const grid = document.getElementById("calGrid");
+    const first = new Date(viewYear, viewMonth, 1);
+    const startDow = first.getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const prevDays = new Date(viewYear, viewMonth, 0).getDate();
+
+    const cells = [];
+    for (let i = startDow - 1; i >= 0; i--) {
+      const d = prevDays - i;
+      const dt = new Date(viewYear, viewMonth - 1, d);
+      cells.push({ key: localDateKey(dt), num: d, other: true, dow: dt.getDay() });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dt = new Date(viewYear, viewMonth, d);
+      cells.push({ key: localDateKey(dt), num: d, other: false, dow: dt.getDay() });
+    }
+    while (cells.length % 7 !== 0) {
+      const d = cells.length - (startDow + daysInMonth) + 1;
+      const dt = new Date(viewYear, viewMonth + 1, d);
+      cells.push({ key: localDateKey(dt), num: d, other: true, dow: dt.getDay() });
+    }
+
+    // v2.0.8: expand repeating events only across the visible grid range
+    const viewAll = cells.length ? expandEventsInRange(baseAll, cells[0].key, cells[cells.length - 1].key) : [];
+    grid.innerHTML = cells.map((c) => buildDayCell(c, viewAll, "month")).join("");
+    bindDayCellClicks(grid);
+
+    // Selected day event list
+    const list = document.getElementById("dayEventsList");
+    const dayEvs = occurrencesOnDate(baseAll, selectedDateKey);
+    document.getElementById("selectedDayTitle").textContent =
+      selectedDateKey === todayKey ? "오늘의 일정" : `${formatKoreanDate(selectedDateKey)} 일정`;
+    const selCountEl = document.getElementById("selectedDayCount");
+    const selCountText = `${dayEvs.length}건`;
+    if (selCountEl.textContent !== selCountText) { selCountEl.textContent = selCountText; tickNumber(selCountEl); }
+
+    if (!dayEvs.length) {
+      list.innerHTML = `<div class="empty-state glass">이날 등록된 일정이 없어요.<br>오른쪽 아래 + 버튼으로 가볍게 추가해 보세요.</div>`;
+    } else {
+      list.innerHTML = dayEvs.map((ev) => {
+        const col = CAT_COLORS[ev.calendar] || "var(--accent)";
+        const timeTxt = ev.all_day
+          ? "하루 종일"
+          : (ev.startTime && ev.endTime && ev.startTime !== ev.endTime ? `${ev.startTime} – ${ev.endTime}` : (ev.startTime || "시간 미정"));
+        const srcBadge = ev.source === "apple"
+          ? `<span class="source-badge">${ICONS.apple} ${esc(ev.calendar || "캘린더")}</span>`
+          : `<span class="source-badge">${esc(ev.calendar || "내 일정")}</span>`;
+        const loc = ev.location ? `<span>${esc(ev.location)}</span>` : "";
+        const repBadge = ev.repeat && EVENT_REPEAT_LABEL[ev.repeat]
+          ? `<span class="repeat-tag">${ICONS.repeat}${EVENT_REPEAT_LABEL[ev.repeat]}</span>`
+          : "";
+        return `
+        <div class="event-card glass" data-evid="${esc(ev.event_id)}" data-src="${ev.source}">
+          <div class="event-bar" style="background:${col}"></div>
+          <div class="event-main">
+            <div class="event-title">${esc(ev.title)}</div>
+            <div class="event-meta">
+              <span>${esc(timeTxt)}</span>
+              ${srcBadge}
+              ${repBadge}
+              ${loc}
+            </div>
+          </div>
+          <span style="color:var(--text-muted)">${ICONS.chevR}</span>
+        </div>
+      `;
+      }).join("");
+
+      list.querySelectorAll("[data-evid]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const id = card.dataset.evid;
+          const src = card.dataset.src;
+          const ev = dayEvs.find((e) => e.event_id === id && e.source === src);
+          if (ev) openEventSheet(ev);
+        });
+      });
+    }
+    if (calView === "twoweek") renderTwoWeekGrid(baseAll);
+    if (calView === "week") renderWeekView();
+    refreshHapticOverlays();
+  }
+
+  function animateCalSlide(elId, delta) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.classList.remove("slide-next", "slide-prev");
+    void el.offsetWidth;
+    el.classList.add(delta > 0 ? "slide-next" : "slide-prev");
+  }
+
+  function popCalTitle() {
+    const title = document.getElementById("calMonthTitle");
+    if (!title) return;
+    title.classList.remove("pop");
+    void title.offsetWidth;
+    title.classList.add("pop");
+  }
+
+  function shiftMonth(delta) {
+    viewMonth += delta;
+    if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+    if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+    renderCalendarAll();
+    animateCalSlide("calGrid", delta);
+    popCalTitle();
+    triggerHaptic(12);
+  }
+
+  // v2.0.4: 주 mode — shift selectedDateKey ±7 days, sync header month + 7-day strip + timeline + bottom list
+  function shiftWeek(deltaWeeks) {
+    selectedDateKey = addDaysKey(selectedDateKey, deltaWeeks * 7);
+    syncViewToSelected();
+    renderCalendarAll();
+    animateCalSlide("weekStrip", deltaWeeks);
+    animateCalSlide("weekTimeline", deltaWeeks);
+    popCalTitle();
+    triggerHaptic(12);
+  }
+
+  // v2.0.4: 2주 mode — shift selectedDateKey ±14 days
+  function shiftTwoWeek(deltaBlocks) {
+    selectedDateKey = addDaysKey(selectedDateKey, deltaBlocks * 14);
+    twoWeekStartKey = weekStartKey(selectedDateKey);
+    syncViewToSelected();
+    renderCalendarAll();
+    animateCalSlide("twoWeekGrid", deltaBlocks);
+    popCalTitle();
+    triggerHaptic(12);
+  }
+
+  function shiftCalendar(delta) {
+    if (calView === "week") { shiftWeek(delta); return; }
+    if (calView === "twoweek") { shiftTwoWeek(delta); return; }
+    shiftMonth(delta);
+  }
+
+  function updateCalNavLabels() {
+    const prev = document.getElementById("prevMonthBtn");
+    const next = document.getElementById("nextMonthBtn");
+    const unit = calView === "week" ? "주" : calView === "twoweek" ? "2주" : "달";
+    if (prev) prev.setAttribute("aria-label", `이전 ${unit}`);
+    if (next) next.setAttribute("aria-label", `다음 ${unit}`);
+  }
+
+  document.getElementById("prevMonthBtn").addEventListener("click", () => shiftCalendar(-1));
+  document.getElementById("nextMonthBtn").addEventListener("click", () => shiftCalendar(1));
+
+  // Horizontal swipe gesture on calendar card (month / 2주 / week aware)
+  (function bindCalendarSwipe() {
+    const calCard = document.querySelector(".calendar-card");
+    if (!calCard) return;
+    let startX = 0, startY = 0, tracking = false;
+    calCard.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+    calCard.addEventListener("touchend", (e) => {
+      if (!tracking || e.changedTouches.length !== 1) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        shiftCalendar(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  })();
+
+  document.getElementById("goTodayBtn").addEventListener("click", () => {
+    viewYear = now.getFullYear();
+    viewMonth = now.getMonth();
+    selectedDateKey = todayKey;
+    twoWeekStartKey = weekStartKey(todayKey);
+    renderCalendarAll();
+  });
+
+  // Event sheet
+  function setAllDay(val) {
+    evAllDay = !!val;
+    const t = document.getElementById("evAllDayToggle");
+    t.classList.toggle("on", evAllDay);
+    t.setAttribute("aria-pressed", String(evAllDay));
+    // v2.0.6: 시작/종료 rows now hold date + time together, so hide only the time capsules.
+    const sheet = document.getElementById("eventSheet");
+    if (sheet) sheet.classList.toggle("is-allday", evAllDay);
+    const st = document.getElementById("evStartTime");
+    const et = document.getElementById("evEndTime");
+    if (st) st.style.display = evAllDay ? "none" : "";
+    if (et) et.style.display = evAllDay ? "none" : "";
+    const tr = document.getElementById("evTimeRow");
+    if (tr) tr.style.display = evAllDay ? "none" : "grid";
+  }
+
+  document.getElementById("evAllDayToggle").addEventListener("click", () => setAllDay(!evAllDay));
+
+  // v2.0.8: repeat + D-Day pin controls in the event sheet
+  function setEvPin(val) {
+    evPin = !!val;
+    const t = document.getElementById("evDdayPinToggle");
+    if (t) { t.classList.toggle("on", evPin); t.setAttribute("aria-pressed", String(evPin)); }
+  }
+
+  function syncRepeatUntilRow() {
+    const sel = document.getElementById("evRepeat");
+    const row = document.getElementById("evRepeatUntilRow");
+    const until = document.getElementById("evRepeatUntil");
+    const on = !!(sel && sel.value);
+    if (row) row.hidden = !on;
+    if (until) until.disabled = evSheetReadonly || !on;
+  }
+
+  document.getElementById("evRepeat").addEventListener("change", syncRepeatUntilRow);
+  document.getElementById("evDdayPinToggle").addEventListener("click", () => {
+    if (evSheetReadonly) return;
+    setEvPin(!evPin);
+    triggerHaptic(8);
+  });
+
+  function openEventSheet(ev = null) {
+    const isApple = ev && ev.source === "apple";
+    evSheetReadonly = !!isApple;
+    editingEventId = ev && ev.source === "local" ? ev.event_id : null;
+
+    // v2.0.8: a repeating occurrence keeps its series' original start/end in the editor
+    const evStartKey = ev ? (ev.source === "apple" ? ev.startKey : parseDateKey(ev.startDate || ev.startKey)) : selectedDateKey;
+    const evEndKey = ev ? (ev.source === "apple" ? ev.endKey : parseDateKey(ev.endDate || ev.startDate || ev.startKey)) : selectedDateKey;
+
+    document.getElementById("eventSheetTitle").textContent =
+      isApple ? "애플 캘린더 일정" : (editingEventId ? "일정 수정" : "새 일정");
+    document.getElementById("eventReadonlyBanner").style.display = isApple ? "block" : "none";
+
+    document.getElementById("evTitle").value = ev ? ev.title : "";
+    document.getElementById("evStartDate").value = evStartKey;
+    document.getElementById("evEndDate").value = evEndKey;
+    document.getElementById("evStartTime").value = ev && ev.startTime ? ev.startTime : "10:00";
+    document.getElementById("evEndTime").value = ev && ev.endTime ? ev.endTime : "11:00";
+    document.getElementById("evCategory").value = ev && ["내 일정","개인","공식","여가"].includes(ev.calendar) ? ev.calendar : "내 일정";
+    document.getElementById("evLocation").value = ev && ev.location ? ev.location : "";
+    document.getElementById("evNotes").value = ev && ev.notes ? ev.notes : "";
+    document.getElementById("evRepeat").value = ev && EVENT_REPEAT_LABEL[ev.repeat] ? ev.repeat : "";
+    document.getElementById("evRepeatUntil").value = ev && ev.repeatUntil ? ev.repeatUntil : "";
+    syncRepeatUntilRow();
+    setEvPin(!!(ev && ev.pinned));
+    setAllDay(ev ? !!ev.all_day : false);
+
+    ["evTitle","evStartDate","evEndDate","evStartTime","evEndTime","evCategory","evLocation","evNotes","evRepeat","evRepeatUntil"].forEach((id) => {
+      document.getElementById(id).disabled = !!isApple;
+    });
+    document.getElementById("evAllDayToggle").disabled = !!isApple;
+    document.getElementById("evDdayPinToggle").disabled = !!isApple;
+    document.getElementById("evSaveBtn").style.display = isApple ? "none" : "";
+    document.getElementById("evDeleteBtn").style.display = editingEventId ? "block" : "none";
+
+    const promptLink = document.getElementById("evApplePrompt");
+    promptLink.textContent = isApple ? "애플 캘린더 일정 수정 요청" : "애플 캘린더에도 추가 요청";
+
+    document.getElementById("eventSheet").classList.add("open");
+    refreshHapticOverlays();
+  }
+
+  document.getElementById("evSaveBtn").addEventListener("click", () => {
+    const title = document.getElementById("evTitle").value.trim();
+    if (!title) { showToast("일정 제목을 입력해 주세요"); return; }
+    const startDate = document.getElementById("evStartDate").value || selectedDateKey;
+    let endDate = document.getElementById("evEndDate").value || startDate;
+    if (endDate < startDate) endDate = startDate;
+    const id = editingEventId || uid("ev");
+    let prevEvent = null;
+    if (editingEventId) {
+      try { prevEvent = JSON.parse(localStorage.getItem(`ev:${id}`) || "null"); } catch (_) {}
+    }
+    const repeat = document.getElementById("evRepeat").value || "";
+    const untilRaw = document.getElementById("evRepeatUntil").value || "";
+    const repeatUntil = repeat && untilRaw && untilRaw >= startDate ? untilRaw : "";
+    const obj = {
+      title,
+      startDate,
+      endDate,
+      all_day: evAllDay,
+      startTime: document.getElementById("evStartTime").value || "10:00",
+      endTime: document.getElementById("evEndTime").value || "11:00",
+      calendar: document.getElementById("evCategory").value,
+      location: document.getElementById("evLocation").value.trim(),
+      notes: document.getElementById("evNotes").value.trim(),
+      repeat,
+      repeatUntil,
+      pinned: evPin,
+      syncToApple: "pending"
+    };
+    if (prevEvent && prevEvent.gcalId) obj.gcalId = prevEvent.gcalId; // v2.0.7: keep the Google Calendar link on edit
+    localStorage.setItem(`ev:${id}`, JSON.stringify(obj));
+    scheduleAutoGdriveBackup(); // v2.0.5: event saved
+    syncEventToGoogle(id); // v2.0.7: push to Google Calendar (silent unless a scoped cached token exists)
+    selectedDateKey = startDate;
+    const [y, m] = startDate.split("-").map(Number);
+    viewYear = y;
+    viewMonth = m - 1;
+    closeSheet("eventSheet");
+    renderCalendarAll();
+    updateApplePendingBanner();
+    showToast(editingEventId ? "일정을 수정했어요" : "일정을 추가했어요");
+  });
+
+  document.getElementById("evDeleteBtn").addEventListener("click", () => {
+    if (!editingEventId) return;
+    const key = `ev:${editingEventId}`;
+    let title = "";
+    let gcalId = "";
+    try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gcalId = old.gcalId || ""; } catch (_) {}
+    moveToTrash(key, "event", title);
+    if (gcalId) deleteEventFromGoogle(gcalId); // v2.0.7: moving to trash also deletes it in Google Calendar
+    closeSheet("eventSheet");
+    renderCalendarAll();
+    updateApplePendingBanner();
+    showToast("일정을 삭제했어요");
+  });
+
+  // Todos
+  function getAllTodos() {
+    const local = readPrefix("todo:").map(({ key, data }) => ({
+      ...data,
+      id: key.slice(5),
+      source: "local"
+    })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    const apple = (appleData.reminders || []).map((r) => ({
+      id: r.reminder_id,
+      title: r.title,
+      done: !!r.completed,
+      due: r.due ? parseDateKey(r.due) : "",
+      list: r.list || "미리 알림",
+      notes: r.notes || "",
+      priority: "mid",
+      source: "apple"
+    }));
+    return { local, apple };
+  }
+
+  let editingTodoId = null;
+  let tdFlagged = false;
+  let tdList = "개인";
+  let tdSubtasks = [];
+
+  const PRIO_LABEL = { none: "없음", low: "낮음", mid: "보통", high: "높음" };
+  const PRIO_COLOR = { none: "#94a3b8", low: "#12b886", mid: "#007aff", high: "#ff3b5c" };
+  const REPEAT_LABEL = { none: "", daily: "매일", weekly: "매주", monthly: "매월" };
+  const FLAG_ICON = `<svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="#ff3b5c" stroke="#ff3b5c" stroke-width="2" stroke-linejoin="round"><path d="M5 3v18M5 4h12l-2.8 4L17 12H5"/></svg>`;
+
+  function addDaysKey(baseKey, days) {
+    const [y, m, d] = baseKey.split("-").map(Number);
+    const dt = new Date(y, m - 1, d + days);
+    return localDateKey(dt);
+  }
+
+  function addMonthsKey(baseKey, months) {
+    const [y, m, d] = baseKey.split("-").map(Number);
+    const dt = new Date(y, m - 1 + months, d);
+    return localDateKey(dt);
+  }
+
+  function renderSubtasksInSheet() {
+    const wrap = document.getElementById("tdSubtaskList");
+    if (!wrap) return;
+    wrap.innerHTML = tdSubtasks.map((st, idx) => `
+      <div class="subtask-row ${st.done ? "done" : ""}">
+        <input type="checkbox" class="subtask-check" ${st.done ? "checked" : ""} data-stcheck="${idx}">
+        <span class="subtask-title">${esc(st.title)}</span>
+        <button type="button" class="subtask-del" data-stdel="${idx}" aria-label="하위 항목 삭제">✕</button>
+      </div>
+    `).join("");
+    wrap.querySelectorAll("[data-stcheck]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        tdSubtasks[Number(cb.dataset.stcheck)].done = cb.checked;
+        renderSubtasksInSheet();
+      });
+    });
+    wrap.querySelectorAll("[data-stdel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tdSubtasks.splice(Number(btn.dataset.stdel), 1);
+        renderSubtasksInSheet();
+      });
+    });
+    refreshHapticOverlays();
+  }
+
+  function openTodoSheet(id) {
+    editingTodoId = id || null;
+    const isEdit = !!id;
+    document.getElementById("todoSheetTitle").textContent = isEdit ? "미리알림 편집" : "새 미리알림";
+    document.getElementById("deleteTodoBtn").style.display = isEdit ? "block" : "none";
+    let item = { title: "", notes: "", due: "", dueTime: "", list: "개인", priority: "mid", repeat: "none", flagged: false, subtasks: [] };
+    if (isEdit) {
+      try { item = { ...item, ...JSON.parse(localStorage.getItem(`todo:${id}`) || "{}") }; } catch (_) {}
+    }
+    document.getElementById("tdTitle").value = item.title || "";
+    document.getElementById("tdNotes").value = item.notes || "";
+    document.getElementById("tdDueDate").value = item.due || "";
+    document.getElementById("tdDueTime").value = item.dueTime || "";
+    document.getElementById("tdPrio").value = item.priority || "mid";
+    document.getElementById("tdRepeat").value = item.repeat || "none";
+    tdFlagged = !!item.flagged;
+    tdList = item.list || "개인";
+    tdSubtasks = Array.isArray(item.subtasks) ? item.subtasks.map((s) => ({ ...s })) : [];
+    const fsw = document.getElementById("tdFlagSwitch");
+    fsw.classList.toggle("on", tdFlagged);
+    fsw.setAttribute("aria-checked", tdFlagged ? "true" : "false");
+    document.querySelectorAll("#tdListChips .cat-chip").forEach((c) => c.classList.toggle("selected", c.dataset.tdlist === tdList));
+    document.getElementById("tdSubtaskInput").value = "";
+    renderSubtasksInSheet();
+    syncDueDateChips();
+    document.getElementById("todoSheet").classList.add("open");
+    triggerHaptic(8);
+    refreshHapticOverlays();
+  }
+
+  document.getElementById("tdFlagSwitch").addEventListener("click", (e) => {
+    tdFlagged = !tdFlagged;
+    e.currentTarget.classList.toggle("on", tdFlagged);
+    e.currentTarget.setAttribute("aria-checked", tdFlagged ? "true" : "false");
+    triggerHaptic(8);
+  });
+
+  document.querySelectorAll("#tdListChips .cat-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      tdList = chip.dataset.tdlist;
+      document.querySelectorAll("#tdListChips .cat-chip").forEach((c) => c.classList.toggle("selected", c === chip));
+    });
+  });
+
+  function syncDueDateChips() {
+    const inp = document.getElementById("tdDueDate");
+    const v = inp ? inp.value : "";
+    const map = { today: todayKey, tomorrow: addDaysKey(todayKey, 1), week: addDaysKey(todayKey, 7), none: "" };
+    let matched = null;
+    Object.keys(map).forEach((k) => { if (map[k] === v) matched = k; });
+    document.querySelectorAll("#tdDateChips .cat-chip").forEach((c) => c.classList.toggle("selected", c.dataset.duechip === matched));
+  }
+  const tdDueDateInput = document.getElementById("tdDueDate");
+  if (tdDueDateInput) tdDueDateInput.addEventListener("change", syncDueDateChips);
+
+  document.querySelectorAll("#tdDateChips .cat-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const k = chip.dataset.duechip;
+      const inp = document.getElementById("tdDueDate");
+      if (k === "today") inp.value = todayKey;
+      else if (k === "tomorrow") inp.value = addDaysKey(todayKey, 1);
+      else if (k === "week") inp.value = addDaysKey(todayKey, 7);
+      else inp.value = "";
+      syncDueDateChips();
+      triggerHaptic(8);
+    });
+  });
+
+  document.getElementById("tdSubtaskAddBtn").addEventListener("click", () => {
+    const inp = document.getElementById("tdSubtaskInput");
+    const v = inp.value.trim();
+    if (!v) return;
+    tdSubtasks.push({ title: v, done: false });
+    inp.value = "";
+    renderSubtasksInSheet();
+    triggerHaptic(8);
+  });
+  document.getElementById("tdSubtaskInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); document.getElementById("tdSubtaskAddBtn").click(); }
+  });
+
+  document.getElementById("saveTodoBtn").addEventListener("click", () => {
+    const title = document.getElementById("tdTitle").value.trim();
+    if (!title) { showToast("제목을 입력해 주세요"); return; }
+    const id = editingTodoId || uid("todo");
+    let prevDone = false;
+    let prevCreated = Date.now();
+    let prevGtaskId = "";
+    if (editingTodoId) {
+      try {
+        const old = JSON.parse(localStorage.getItem(`todo:${id}`) || "{}");
+        prevDone = !!old.done;
+        prevCreated = old.createdAt || prevCreated;
+        prevGtaskId = old.gtaskId || ""; // v2.0.7: keep the Google Tasks link on edit
+      } catch (_) {}
+    }
+    const todoObj = {
+      title,
+      notes: document.getElementById("tdNotes").value.trim(),
+      due: document.getElementById("tdDueDate").value,
+      dueTime: document.getElementById("tdDueTime").value,
+      list: tdList,
+      priority: document.getElementById("tdPrio").value,
+      repeat: document.getElementById("tdRepeat").value,
+      flagged: tdFlagged,
+      subtasks: tdSubtasks,
+      done: prevDone,
+      createdAt: prevCreated
+    };
+    if (prevGtaskId) todoObj.gtaskId = prevGtaskId;
+    localStorage.setItem(`todo:${id}`, JSON.stringify(todoObj));
+    scheduleAutoGdriveBackup(); // v2.0.5: todo saved
+    syncTodoToGoogle(id); // v2.0.7: push to Google Tasks (silent unless a scoped cached token exists)
+    closeSheet("todoSheet");
+    renderTodos();
+    triggerHaptic(14);
+    showToast(editingTodoId ? "할 일을 수정했어요" : "할 일을 추가했어요");
+  });
+
+  document.getElementById("deleteTodoBtn").addEventListener("click", () => {
+    if (!editingTodoId) return;
+    const key = `todo:${editingTodoId}`;
+    let title = "";
+    let gtaskId = "";
+    try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gtaskId = old.gtaskId || ""; } catch (_) {}
+    moveToTrash(key, "todo", title);
+    if (gtaskId) deleteTodoFromGoogle(gtaskId); // v2.0.7: moving to trash also deletes it in Google Tasks
+    closeSheet("todoSheet");
+    renderTodos();
+    triggerHaptic(12);
+    showToast("할 일을 삭제했어요");
+  });
+
+  function renderTodos() {
+    const { local, apple } = getAllTodos();
+    let rows = [...apple, ...local];
+    rows.sort((a, b) => {
+      if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+      if (!!a.flagged !== !!b.flagged) return a.flagged ? -1 : 1;
+      if ((a.due || "9999") !== (b.due || "9999")) return (a.due || "9999").localeCompare(b.due || "9999");
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    if (todoFilter === "open") rows = rows.filter((t) => !t.done);
+    else if (todoFilter === "flagged") rows = rows.filter((t) => !!t.flagged);
+    else if (todoFilter === "done") rows = rows.filter((t) => t.done);
+
+    const list = document.getElementById("todoList");
+    if (!rows.length) {
+      const msg = todoFilter === "flagged"
+        ? "깃발 표시된 할 일이 없어요.<br>중요한 항목을 눌러 깃발을 켜 보세요."
+        : "할 일이 비어 있어요.<br>위 입력창이나 오른쪽 아래 + 버튼으로 추가해 보세요.";
+      list.innerHTML = `<div class="empty-state glass">${msg}</div>`;
+      return;
+    }
+
+    list.innerHTML = rows.map((t) => {
+      const pKey = t.priority || "mid";
+      const badge = t.source === "apple"
+        ? `<span class="source-badge">${ICONS.apple} ${esc(t.list || "미리알림")}</span>`
+        : `<span class="source-badge"><span class="prio-dot" style="background:${PRIO_COLOR[pKey] || "#007aff"}"></span>${esc(t.list || "개인")}</span>`;
+      const due = t.due ? `<span>${esc(formatKoreanDate(t.due))}${t.dueTime ? " " + esc(t.dueTime) : ""}</span>` : "";
+      const rep = t.repeat && t.repeat !== "none" ? `<span class="source-badge">${REPEAT_LABEL[t.repeat]}</span>` : "";
+      const stCount = Array.isArray(t.subtasks) && t.subtasks.length
+        ? `<span class="source-badge">${t.subtasks.filter((s) => s.done).length}/${t.subtasks.length}</span>` : "";
+      const flagHtml = t.flagged ? `<span style="display:inline-flex;align-items:center;">${FLAG_ICON}</span>` : "";
+      const noteHtml = t.notes ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.notes)}</div>` : "";
+      const del = t.source === "local"
+        ? `<button type="button" class="mini-del-btn" data-deltodo="${esc(t.id)}" aria-label="삭제">${ICONS.trash}</button>`
+        : "";
+      return `
+        <div class="todo-row glass ${t.done ? "done" : ""}">
+          <button type="button" class="check-ring ${t.done ? "checked" : ""} ${t.source === "apple" ? "apple" : ""}" data-toggle="${esc(t.id)}" data-src="${t.source}" aria-label="완료 전환">
+            ${t.done ? ICONS.check : ""}
+          </button>
+          <div class="todo-body" data-todobody="${esc(t.id)}" data-src="${t.source}" style="cursor:pointer;">
+            <div class="todo-title" style="display:flex;align-items:center;gap:5px;">${flagHtml}<span>${esc(t.title)}</span></div>
+            ${noteHtml}
+            <div class="todo-meta">${badge}${due}${rep}${stCount}</div>
+          </div>
+          ${del}
+        </div>
+      `;
+    }).join("");
+
+    list.querySelectorAll("[data-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.src === "apple") return;
+        const k = `todo:${btn.dataset.toggle}`;
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          item.done = !item.done;
+          let newRepeatId = "";
+          if (item.done && item.repeat && item.repeat !== "none") {
+            const base = item.due || todayKey;
+            const nextDue = item.repeat === "daily" ? addDaysKey(base, 1)
+              : item.repeat === "weekly" ? addDaysKey(base, 7)
+              : addMonthsKey(base, 1);
+            newRepeatId = uid("todo");
+            const nextItem = {
+              ...item, done: false, due: nextDue, createdAt: Date.now(),
+              subtasks: (item.subtasks || []).map((s) => ({ ...s, done: false }))
+            };
+            delete nextItem.gtaskId; // v2.0.7: the next repeat is a fresh task in Google Tasks
+            localStorage.setItem(`todo:${newRepeatId}`, JSON.stringify(nextItem));
+            showToast(`다음 반복 일정(${formatKoreanDate(nextDue)})을 만들었어요`);
+          }
+          localStorage.setItem(k, JSON.stringify(item));
+          scheduleAutoGdriveBackup(); // v2.0.5: todo completion toggled
+          syncTodoToGoogle(btn.dataset.toggle); // v2.0.7: done toggle → PATCH
+          if (newRepeatId) syncTodoToGoogle(newRepeatId);
+          triggerHaptic(12);
+          renderTodos();
+        } catch (_) {}
+      });
+    });
+
+    list.querySelectorAll("[data-todobody]").forEach((body) => {
+      body.addEventListener("click", () => {
+        if (body.dataset.src === "local") openTodoSheet(body.dataset.todobody);
+      });
+    });
+
+    list.querySelectorAll("[data-deltodo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = `todo:${btn.dataset.deltodo}`;
+        let title = "";
+        let gtaskId = "";
+        try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gtaskId = old.gtaskId || ""; } catch (_) {}
+        moveToTrash(key, "todo", title);
+        if (gtaskId) deleteTodoFromGoogle(gtaskId); // v2.0.7: moving to trash also deletes it in Google Tasks
+        renderTodos();
+        triggerHaptic(10);
+        showToast("할 일을 삭제했어요");
+      });
+    });
+    refreshHapticOverlays();
+  }
+
+  function addQuickTodo() {
+    const inp = document.getElementById("quickTodoInput");
+    const title = inp.value.trim();
+    if (!title) {
+      openTodoSheet(null);
+      return;
+    }
+    const id = uid("todo");
+    const prio = PRIO_META[quickPrioIdx].key;
+    localStorage.setItem(`todo:${id}`, JSON.stringify({
+      title,
+      notes: "",
+      done: false,
+      priority: prio,
+      list: "개인",
+      repeat: "none",
+      flagged: false,
+      subtasks: [],
+      due: "",
+      dueTime: "",
+      createdAt: Date.now()
+    }));
+    scheduleAutoGdriveBackup(); // v2.0.5: quick todo added
+    syncTodoToGoogle(id); // v2.0.7: push to Google Tasks (silent unless a scoped cached token exists)
+    inp.value = "";
+    renderTodos();
+    triggerHaptic(12);
+    showToast("할 일을 추가했어요");
+  }
+
+  document.getElementById("quickTodoAddBtn").addEventListener("click", addQuickTodo);
+  document.getElementById("quickTodoInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); addQuickTodo(); }
+  });
+
+  document.getElementById("quickPrioBtn").addEventListener("click", () => {
+    quickPrioIdx = (quickPrioIdx + 1) % PRIO_META.length;
+    const pm = PRIO_META[quickPrioIdx];
+    document.getElementById("quickPrioDot").style.background = pm.color;
+    document.getElementById("quickPrioLabel").textContent = pm.label;
+  });
+
+  const TODO_FILTERS = ["all", "open", "flagged", "done"];
+  function setTodoFilter(filter) {
+    todoFilter = TODO_FILTERS.includes(filter) ? filter : "all";
+    const idx = TODO_FILTERS.indexOf(todoFilter);
+    const thumb = document.getElementById("todoSegThumb");
+    if (thumb) thumb.style.transform = `translateX(${idx * 100}%)`;
+    document.querySelectorAll("#todoFilter .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.filter === todoFilter));
+    renderTodos();
+  }
+  document.querySelectorAll("#todoFilter .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setTodoFilter(btn.dataset.filter);
+      triggerHaptic(8);
+    });
+  });
+
+  // Diary
+  function renderMoodButtons() {
+    const row = document.getElementById("moodRow");
+    row.innerHTML = MOODS.map((m) => `
+      <button type="button" class="mood-btn traffic ${selectedMood === m.id ? "selected" : ""}" data-mood="${m.id}" style="background:${m.color};" aria-label="${m.id}"></button>
+    `).join("");
+    row.querySelectorAll("[data-mood]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedMood = btn.dataset.mood;
+        renderMoodButtons();
+      });
+    });
+    refreshHapticOverlays();
+  }
+
+  function loadDiaryDate(dateKey) {
+    document.getElementById("diaryDateInput").value = dateKey;
+    const raw = localStorage.getItem(`diary:${dateKey}`);
+    const delBtn = document.getElementById("diaryDeleteBtn");
+    if (raw) {
+      try {
+        const d = JSON.parse(raw);
+        selectedMood = normalizeMood(d.mood);
+        document.getElementById("diaryTitleInput").value = d.title || "";
+        document.getElementById("diaryBodyInput").value = d.body || "";
+        document.getElementById("diaryTagsInput").value = (d.tags || []).join(", ");
+        delBtn.style.display = "block";
+      } catch (_) {}
+    } else {
+      selectedMood = "green";
+      document.getElementById("diaryTitleInput").value = "";
+      document.getElementById("diaryBodyInput").value = "";
+      document.getElementById("diaryTagsInput").value = "";
+      delBtn.style.display = "none";
+    }
+    renderMoodButtons();
+  }
+
+  // ===== v2.0.4: Diary editor starts collapsed; + 일기 쓰기 toggle / 취소 closes it =====
+  function setDiaryEditorOpen(open, dateKey) {
+    if (open && diaryView === "mood") setDiaryView("list"); // editor lives in the list view
+    diaryEditorOpen = !!open;
+    const wrap = document.getElementById("diaryEditorWrap");
+    const tog = document.getElementById("diaryWriteToggle");
+    if (wrap) wrap.hidden = !diaryEditorOpen;
+    if (tog) {
+      tog.classList.toggle("open", diaryEditorOpen);
+      tog.setAttribute("aria-expanded", diaryEditorOpen ? "true" : "false");
+    }
+    document.getElementById("diaryWriteToggleIcon").textContent = diaryEditorOpen ? "✕" : "+";
+    document.getElementById("diaryWriteToggleLabel").textContent = diaryEditorOpen ? "닫기" : "일기 쓰기";
+    loadDiaryDate(diaryEditorOpen ? (dateKey || todayKey) : todayKey);
+    refreshHapticOverlays();
+  }
+
+  function diaryTitleFor(dateKey, data) {
+    if (data && data.title) return data.title;
+    if (data && data.body) return String(data.body).replace(/\s+/g, " ").trim().slice(0, 24);
+    return `${formatKoreanDate(dateKey)} 일기`;
+  }
+
+  function openDiaryMenu(dateKey) {
+    diaryMenuDate = dateKey;
+    document.getElementById("diaryMenuTitle").textContent = `${formatKoreanDate(dateKey)} · ${dateKey}`;
+    document.getElementById("diaryMenuSheet").classList.add("open");
+    refreshHapticOverlays();
+  }
+
+  function requestDiaryDelete(dateKey) {
+    const key = `diary:${dateKey}`;
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) {}
+    if (!data) { showToast("삭제할 일기가 없어요"); return; }
+    const title = diaryTitleFor(dateKey, data);
+    openConfirmDelete({
+      title: "정말 삭제하시겠습니까?",
+      message: "삭제한 항목은 휴지통에 30일간 보관된 후 영구 삭제돼요.",
+      confirmText: "삭제",
+      onConfirm: () => {
+        moveToTrash(key, "diary", title);
+        if (diaryEditorOpen) setDiaryEditorOpen(false);
+        else loadDiaryDate(document.getElementById("diaryDateInput").value || todayKey);
+        renderDiary();
+        triggerHaptic(14);
+        showToast("일기를 삭제했어요");
+      }
+    });
+  }
+
+  // ===== v2.0.8: 신호등 한눈에 보기 (mood overview — IMG_0964 mood tracker reference) =====
+  function moodFaceSvg(mood) {
+    const id = mood === "red" ? "red" : mood === "yellow" ? "yellow" : "green";
+    if (id === "red") {
+      return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#e66a4e"/><circle cx="17" cy="21" r="2.6" fill="#3b2a26"/><circle cx="31" cy="21" r="2.6" fill="#3b2a26"/><path d="M12.5 14.6l5 2.4M35.5 14.6l-5 2.4" stroke="#3b2a26" stroke-width="2.4" stroke-linecap="round"/><path d="M15.5 35c2.5-4.2 5.8-6.1 8.5-6.1s6 1.9 8.5 6.1" fill="none" stroke="#3b2a26" stroke-width="3" stroke-linecap="round"/></svg>`;
+    }
+    if (id === "yellow") {
+      return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#f6bc3f"/><circle cx="17" cy="21" r="2.6" fill="#3d3320"/><circle cx="31" cy="21" r="2.6" fill="#3d3320"/><path d="M17.5 31.5h13" stroke="#3d3320" stroke-width="3" stroke-linecap="round"/></svg>`;
+    }
+    return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#6bb659"/><circle cx="17" cy="20" r="2.6" fill="#1f351f"/><circle cx="31" cy="20" r="2.6" fill="#1f351f"/><path d="M15.5 27.5c1.7 5.3 4.9 7.9 8.5 7.9s6.8-2.6 8.5-7.9c-2.8 1.2-5.6 1.8-8.5 1.8s-5.7-.6-8.5-1.8z" fill="#1f351f"/></svg>`;
+  }
+
+  function moodLabelOf(id) { return id === "red" ? "빨강" : id === "yellow" ? "노랑" : "초록"; }
+
+  function getDiaryMoodMap(entries) {
+    const map = {};
+    entries.forEach((e) => {
+      map[e.date] = (Array.isArray(e.moods) && e.moods.length)
+        ? e.moods.map(normalizeMood)
+        : [normalizeMood(e.mood)];
+    });
+    return map;
+  }
+
+  function moodStatsForYear(map, year) {
+    const counts = { red: 0, yellow: 0, green: 0 };
+    let total = 0;
+    Object.keys(map).forEach((date) => {
+      if (Number(String(date).slice(0, 4)) !== year) return;
+      map[date].forEach((m) => { counts[m] = (counts[m] || 0) + 1; total += 1; });
+    });
+    return { counts, total };
+  }
+
+  function moodStreak(map) {
+    let streak = 0;
+    let cursor = map[todayKey] ? todayKey : addDaysKey(todayKey, -1);
+    let guard = 0;
+    while (map[cursor] && guard < 4000) { streak += 1; cursor = addDaysKey(cursor, -1); guard += 1; }
+    return streak;
+  }
+
+  function setDiaryView(view) {
+    diaryView = view === "mood" ? "mood" : "list";
+    try { localStorage.setItem("cfg:diaryView", diaryView); } catch (_) {}
+    const idx = diaryView === "mood" ? 1 : 0;
+    const thumb = document.getElementById("diarySegThumb");
+    if (thumb) thumb.style.transform = `translateX(${idx * 100}%)`;
+    document.querySelectorAll("#diaryViewSeg .seg-btn").forEach((b) => {
+      const on = b.dataset.diaryview === diaryView;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    const isMood = diaryView === "mood";
+    const moodViewEl = document.getElementById("moodView");
+    const listWrap = document.getElementById("diaryListWrap");
+    const writeToggle = document.getElementById("diaryWriteToggle");
+    const editorWrap = document.getElementById("diaryEditorWrap");
+    if (moodViewEl) moodViewEl.hidden = !isMood;
+    if (listWrap) listWrap.hidden = isMood;
+    if (writeToggle) writeToggle.hidden = isMood;
+    if (editorWrap) editorWrap.hidden = isMood ? true : !diaryEditorOpen;
+    renderDiary();
+    refreshHapticOverlays();
+  }
+
+  function setMoodAnalysisOpen(open, scroll) {
+    moodAnalysisOpen = !!open;
+    const tgl = document.getElementById("moodAnalysisToggle");
+    const panel = document.getElementById("moodAnalysis");
+    if (tgl) tgl.setAttribute("aria-expanded", moodAnalysisOpen ? "true" : "false");
+    if (panel) panel.hidden = !moodAnalysisOpen;
+    if (scroll && moodAnalysisOpen) {
+      setTimeout(() => { if (tgl && tgl.scrollIntoView) tgl.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 40);
+    }
+    triggerHaptic(8);
+  }
+
+  function shiftMoodMonth(delta) {
+    moodMonth += delta;
+    if (moodMonth < 0) { moodMonth = 11; moodYear -= 1; }
+    if (moodMonth > 11) { moodMonth = 0; moodYear += 1; }
+    renderMoodView();
+    triggerHaptic(10);
+  }
+
+  function renderMoodAnalysis(map, year, month) {
+    const panel = document.getElementById("moodAnalysis");
+    if (!panel) return;
+    const prefix = `${year}-${pad(month + 1)}-`;
+    const counts = { red: 0, yellow: 0, green: 0 };
+    let recordedDays = 0;
+    let total = 0;
+    Object.keys(map).forEach((date) => {
+      if (!String(date).startsWith(prefix)) return;
+      recordedDays += 1;
+      map[date].forEach((m) => { counts[m] = (counts[m] || 0) + 1; total += 1; });
+    });
+    const ranked = MOODS.map((m) => ({ id: m.id, color: m.color, n: counts[m.id] || 0 })).sort((a, b) => b.n - a.n);
+    const dominant = ranked[0];
+    const pct = total ? Math.round(((dominant && dominant.n) || 0) / total * 100) : 0;
+    const streak = moodStreak(map);
+    const barSegs = total
+      ? MOODS.filter((m) => (counts[m.id] || 0) > 0)
+        .map((m) => `<span class="mood-ratio-seg" style="width:${(counts[m.id] / total * 100).toFixed(1)}%;background:${m.color}"></span>`)
+        .join("")
+      : "";
+    const ratioAria = MOODS.map((m) => `${moodLabelOf(m.id)} ${counts[m.id] || 0}건`).join(", ");
+    panel.innerHTML = `
+      <div class="mood-analysis-grid">
+        <div class="mood-stat"><div class="mood-stat-label">기록한 날</div><div class="mood-stat-value num-tick">${recordedDays}<small>일</small></div></div>
+        <div class="mood-stat"><div class="mood-stat-label">가장 많은 신호등</div><div class="mood-stat-value num-tick">${total ? `<span class="mood-stat-face">${moodFaceSvg(dominant.id)}</span>${pct}<small>%</small>` : "–"}</div></div>
+        <div class="mood-stat"><div class="mood-stat-label">연속 기록</div><div class="mood-stat-value num-tick">${streak}<small>일</small></div></div>
+      </div>
+      <div class="mood-ratio-title"><span>이번 달 신호등 비율</span><span>${total ? `${total}건` : "기록 없음"}</span></div>
+      ${total
+        ? `<div class="mood-ratio-bar" role="img" aria-label="${ratioAria}">${barSegs}</div>
+           <div class="mood-ratio-legend">${MOODS.map((m) => `<span><i class="mood-ratio-dot" style="background:${m.color}"></i>${moodLabelOf(m.id)} ${counts[m.id] || 0} · ${Math.round((counts[m.id] || 0) / total * 100)}%</span>`).join("")}</div>`
+        : `<div class="mood-analysis-empty">이번 달 기록이 아직 없어요. 날짜를 눌러 첫 기록을 남겨 보세요.</div>`}
+    `;
+  }
+
+  function renderMoodView(entriesArg) {
+    const entries = entriesArg || readPrefix("diary:").map(({ key, data }) => ({ date: key.slice(6), ...data }));
+    const map = getDiaryMoodMap(entries);
+    const year = moodYear;
+    const month = moodMonth;
+    const ys = moodStatsForYear(map, year);
+
+    const sumEl = document.getElementById("moodSummary");
+    if (sumEl) {
+      sumEl.innerHTML = `
+        <div class="mood-summary-head"><span>기록</span><b>${year}</b></div>
+        <div class="mood-summary-row">
+          <div class="mood-faces" role="list" aria-label="${year}년 신호등별 기록 수">
+            ${MOODS.map((m) => `
+              <div class="mood-face-stat" role="listitem" aria-label="${moodLabelOf(m.id)} ${ys.counts[m.id] || 0}건">
+                <span class="mood-face-icon">${moodFaceSvg(m.id)}</span>
+                <span class="mood-face-count num-tick">${ys.counts[m.id] || 0}</span>
+              </div>`).join("")}
+          </div>
+          <button type="button" class="mood-total" id="moodTotalBtn" aria-label="${year}년 총 기록 ${ys.total}건, 월간 분석 보기">
+            <b class="num-tick">${ys.total}</b><span class="mood-total-chev">${ICONS.chevR}</span>
+          </button>
+        </div>`;
+      const totalBtn = document.getElementById("moodTotalBtn");
+      if (totalBtn) totalBtn.addEventListener("click", () => setMoodAnalysisOpen(true, true));
+    }
+
+    const titleEl = document.getElementById("moodCalTitle");
+    if (titleEl) titleEl.textContent = `${year}년 ${month + 1}월`;
+    const grid = document.getElementById("moodGrid");
+    if (grid) {
+      const first = new Date(year, month, 1);
+      const startDow = first.getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevDays = new Date(year, month, 0).getDate();
+      const cells = [];
+      for (let i = startDow - 1; i >= 0; i--) {
+        const d = prevDays - i;
+        const dt = new Date(year, month - 1, d);
+        cells.push({ key: localDateKey(dt), num: d, other: true });
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(year, month, d);
+        cells.push({ key: localDateKey(dt), num: d, other: false });
+      }
+      while (cells.length % 7 !== 0) {
+        const d = cells.length - (startDow + daysInMonth) + 1;
+        const dt = new Date(year, month + 1, d);
+        cells.push({ key: localDateKey(dt), num: d, other: true });
+      }
+      grid.innerHTML = cells.map((c) => {
+        const moods = map[c.key] || [];
+        const isToday = c.key === todayKey;
+        let tile;
+        if (!moods.length) {
+          tile = `<span class="mood-tile empty">${c.num}</span>`;
+        } else if (moods.length === 1) {
+          tile = `<span class="mood-tile face">${moodFaceSvg(moods[0])}</span>`;
+        } else {
+          tile = `<span class="mood-tile multi">${moods.slice(0, 2).map((m) => `<span class="mood-mini-face">${moodFaceSvg(m)}</span>`).join("")}</span>`;
+        }
+        const label = moods.length
+          ? `${month + 1}월 ${c.num}일 · ${moods.map(moodLabelOf).join(", ")} 기록`
+          : `${month + 1}월 ${c.num}일 · 기록 없음`;
+        return `<button type="button" class="mood-day ${isToday ? "today" : ""} ${c.other ? "other" : ""}" data-mooddate="${c.key}" aria-label="${label}">${tile}</button>`;
+      }).join("");
+      grid.querySelectorAll("[data-mooddate]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.mooddate;
+          setDiaryView("list");
+          setDiaryEditorOpen(true, key);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          triggerHaptic(10);
+        });
+      });
+    }
+
+    renderMoodAnalysis(map, year, month);
+    const tgl = document.getElementById("moodAnalysisToggle");
+    const panel = document.getElementById("moodAnalysis");
+    if (tgl) tgl.setAttribute("aria-expanded", moodAnalysisOpen ? "true" : "false");
+    if (panel) panel.hidden = !moodAnalysisOpen;
+    refreshHapticOverlays();
+  }
+
+  document.querySelectorAll("#diaryViewSeg .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (diaryView === btn.dataset.diaryview) return;
+      setDiaryView(btn.dataset.diaryview);
+      triggerHaptic(8);
+    });
+  });
+  const moodPrevBtnEl = document.getElementById("moodPrevBtn");
+  if (moodPrevBtnEl) moodPrevBtnEl.addEventListener("click", () => shiftMoodMonth(-1));
+  const moodNextBtnEl = document.getElementById("moodNextBtn");
+  if (moodNextBtnEl) moodNextBtnEl.addEventListener("click", () => shiftMoodMonth(1));
+  const moodAnalysisToggleEl = document.getElementById("moodAnalysisToggle");
+  if (moodAnalysisToggleEl) moodAnalysisToggleEl.addEventListener("click", () => setMoodAnalysisOpen(!moodAnalysisOpen, false));
+
+  function renderDiary() {
+    const entries = readPrefix("diary:")
+      .map(({ key, data }) => ({ date: key.slice(6), ...data }))
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    const diaryCountEl = document.getElementById("diaryCount");
+    const diaryCountText = `${entries.length}편`;
+    if (diaryCountEl.textContent !== diaryCountText) { diaryCountEl.textContent = diaryCountText; tickNumber(diaryCountEl); }
+    if (diaryView === "mood") { renderMoodView(entries); return; }
+    const hist = document.getElementById("diaryHistoryList");
+    if (!entries.length) {
+      hist.innerHTML = `<div class="empty-state glass">아직 저장된 일기가 없어요.<br>오늘 하루를 첫 번째 기록으로 남겨 보세요.</div>`;
+      return;
+    }
+
+    hist.innerHTML = entries.map((e) => {
+      const m = MOODS.find((x) => x.id === normalizeMood(e.mood)) || MOODS[2];
+      return `
+        <div class="diary-entry-card glass" data-diarydate="${esc(e.date)}">
+          <div class="diary-entry-top">
+            <span class="diary-entry-date">${esc(formatKoreanDate(e.date))} · ${esc(e.date)}</span>
+            <span class="diary-entry-tools">
+              <span class="mood-dot-sm" style="background:${m.color};"></span>
+              <button type="button" class="diary-more-btn" data-diarymore="${esc(e.date)}" aria-label="더보기">⋯</button>
+            </span>
+          </div>
+          ${e.title ? `<div class="diary-entry-title">${esc(e.title)}</div>` : ""}
+          <div class="diary-entry-body">${esc(e.body || "")}</div>
+        </div>
+      `;
+    }).join("");
+
+    hist.querySelectorAll("[data-diarymore]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        openDiaryMenu(btn.dataset.diarymore);
+        triggerHaptic(10);
+      });
+    });
+
+    hist.querySelectorAll("[data-diarydate]").forEach((card) => {
+      card.addEventListener("click", () => {
+        setDiaryEditorOpen(true, card.dataset.diarydate);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+    refreshHapticOverlays();
+  }
+
+  document.getElementById("diaryWriteToggle").addEventListener("click", () => {
+    if (diaryEditorOpen) {
+      setDiaryEditorOpen(false);
+    } else {
+      setDiaryEditorOpen(true, todayKey);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    triggerHaptic(10);
+  });
+
+  document.getElementById("diaryCancelBtn").addEventListener("click", () => {
+    setDiaryEditorOpen(false);
+    triggerHaptic(8);
+  });
+
+  document.getElementById("diaryMenuEditBtn").addEventListener("click", () => {
+    const dk = diaryMenuDate || todayKey;
+    closeSheet("diaryMenuSheet");
+    setDiaryEditorOpen(true, dk);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    triggerHaptic(10);
+  });
+
+  document.getElementById("diaryMenuDeleteBtn").addEventListener("click", () => {
+    const dk = diaryMenuDate || todayKey;
+    closeSheet("diaryMenuSheet");
+    requestDiaryDelete(dk);
+  });
+
+  document.getElementById("diaryDateInput").addEventListener("change", (e) => {
+    if (e.target.value) loadDiaryDate(e.target.value);
+  });
+  document.getElementById("diaryTodayBtn").addEventListener("click", () => loadDiaryDate(todayKey));
+
+  document.getElementById("diarySaveBtn").addEventListener("click", () => {
+    const dateKey = document.getElementById("diaryDateInput").value || todayKey;
+    const title = document.getElementById("diaryTitleInput").value.trim();
+    const body = document.getElementById("diaryBodyInput").value.trim();
+    const tags = document.getElementById("diaryTagsInput").value.split(",").map((s) => s.trim()).filter(Boolean);
+    if (!title && !body) { showToast("제목이나 내용을 입력해 주세요"); return; }
+    localStorage.setItem(`diary:${dateKey}`, JSON.stringify({
+      mood: selectedMood, title, body, tags, updatedAt: Date.now()
+    }));
+    scheduleAutoGdriveBackup(); // v2.0.5: diary saved
+    renderDiary();
+    setDiaryEditorOpen(false);
+    showToast("일기를 저장했어요");
+  });
+
+  document.getElementById("diaryDeleteBtn").addEventListener("click", () => {
+    const dateKey = document.getElementById("diaryDateInput").value || todayKey;
+    requestDiaryDelete(dateKey);
+  });
+
+  // Notes
+  function renderNoteTints() {
+    const row = document.getElementById("noteTintRow");
+    row.innerHTML = NOTE_TINTS.map((t) => `
+      <button type="button" class="tint-opt ${selectedNoteTint === t.id ? "selected" : ""}" data-tint="${t.id}" style="background:${t.color}" aria-label="${t.id}"></button>
+    `).join("");
+    row.querySelectorAll("[data-tint]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedNoteTint = btn.dataset.tint;
+        renderNoteTints();
+      });
+    });
+    refreshHapticOverlays();
+  }
+
+  function renderNotes() {
+    const q = document.getElementById("noteSearchInput").value.trim().toLowerCase();
+    const notes = readPrefix("note:")
+      .map(({ key, data }) => ({ id: key.slice(5), ...data }))
+      .filter((n) => !q || (n.title || "").toLowerCase().includes(q) || (n.body || "").toLowerCase().includes(q))
+      .sort((a, b) => {
+        if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+    const grid = document.getElementById("notesGrid");
+    if (!notes.length) {
+      grid.innerHTML = `<div class="empty-state glass" style="grid-column:1/-1;">${q ? "검색 결과가 없어요." : "저장된 메모가 없어요.<br>오른쪽 아래 + 버튼으로 메모를 남겨 보세요."}</div>`;
+      return;
+    }
+
+    grid.innerHTML = notes.map((n) => {
+      const tint = (NOTE_TINTS.find((t) => t.id === n.tint) || NOTE_TINTS[0]).color;
+      const d = new Date(n.updatedAt || Date.now());
+      const timeStr = `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `
+        <div class="note-card glass" data-noteid="${esc(n.id)}">
+          <div class="note-head">
+            <div class="note-title-wrap">
+              <span class="note-tint-dot" style="background:${tint}"></span>
+              <span class="note-title">${esc(n.title || "제목 없음")}</span>
+            </div>
+            ${n.pinned ? `<span style="color:var(--accent)">${ICONS.pin}</span>` : ""}
+          </div>
+          <div class="note-preview">${esc(n.body || "")}</div>
+          <div class="note-time">${timeStr}</div>
+        </div>
+      `;
+    }).join("");
+
+    grid.querySelectorAll("[data-noteid]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const raw = localStorage.getItem(`note:${card.dataset.noteid}`);
+        if (raw) {
+          try { openNoteSheet(card.dataset.noteid, JSON.parse(raw)); } catch (_) {}
+        }
+      });
+    });
+    refreshHapticOverlays();
+  }
+
+  document.getElementById("noteSearchInput").addEventListener("input", renderNotes);
+
+  function setNotePin(val) {
+    ntPinned = !!val;
+    const t = document.getElementById("ntPinToggle");
+    t.classList.toggle("on", ntPinned);
+    t.setAttribute("aria-pressed", String(ntPinned));
+  }
+
+  document.getElementById("ntPinToggle").addEventListener("click", () => setNotePin(!ntPinned));
+
+  function openNoteSheet(id = null, data = null) {
+    editingNoteId = id;
+    document.getElementById("noteSheetTitle").textContent = id ? "메모 편집" : "새 메모";
+    document.getElementById("ntTitle").value = data ? (data.title || "") : "";
+    document.getElementById("ntBody").value = data ? (data.body || "") : "";
+    selectedNoteTint = data && data.tint ? data.tint : "blue";
+    setNotePin(data ? !!data.pinned : false);
+    document.getElementById("ntDeleteBtn").style.display = id ? "block" : "none";
+    renderNoteTints();
+    document.getElementById("noteSheet").classList.add("open");
+    refreshHapticOverlays();
+  }
+
+  document.getElementById("ntSaveBtn").addEventListener("click", () => {
+    const title = document.getElementById("ntTitle").value.trim();
+    const body = document.getElementById("ntBody").value.trim();
+    if (!title && !body) { showToast("제목이나 내용을 입력해 주세요"); return; }
+    const id = editingNoteId || uid("note");
+    localStorage.setItem(`note:${id}`, JSON.stringify({
+      title, body, tint: selectedNoteTint, pinned: ntPinned, updatedAt: Date.now()
+    }));
+    scheduleAutoGdriveBackup(); // v2.0.5: note saved
+    closeSheet("noteSheet");
+    renderNotes();
+    showToast(editingNoteId ? "메모를 수정했어요" : "메모를 저장했어요");
+  });
+
+  document.getElementById("ntDeleteBtn").addEventListener("click", () => {
+    if (!editingNoteId) return;
+    const key = `note:${editingNoteId}`;
+    let title = "";
+    try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
+    moveToTrash(key, "note", title);
+    closeSheet("noteSheet");
+    renderNotes();
+    showToast("메모를 삭제했어요");
+  });
+
+  function updateApplePendingBanner() {
+    // Standalone Safari PWA stores data locally in this browser only.
+    const box = document.getElementById("applePendingCard");
+    if (box) box.style.display = "none";
+  }
+
+  // ===== v2.0.8: Integrated search (일정 · 할 일 · 일기 · 메모) =====
+  const SEARCH_CATS = [
+    { id: "event", label: "일정" },
+    { id: "todo", label: "할 일" },
+    { id: "diary", label: "일기" },
+    { id: "note", label: "메모" }
+  ];
+
+  function searchNorm(s) {
+    return String(s ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+
+  function formatSearchStamp(d) {
+    try { return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; } catch (_) { return ""; }
+  }
+
+  function highlightMatch(text, q) {
+    const raw = String(text ?? "");
+    const nq = String(q || "").toLowerCase();
+    if (!nq) return esc(raw);
+    const lower = raw.toLowerCase();
+    let out = "";
+    let i = 0;
+    let guard = 0;
+    while (i < raw.length && guard < 200) {
+      guard += 1;
+      const hit = lower.indexOf(nq, i);
+      if (hit === -1) { out += esc(raw.slice(i)); break; }
+      out += esc(raw.slice(i, hit)) + "<mark>" + esc(raw.slice(hit, hit + nq.length)) + "</mark>";
+      i = hit + nq.length;
+    }
+    return out;
+  }
+
+  function dateKeyTs(key) {
+    if (!key) return 0;
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(y, m - 1, d).getTime();
+  }
+
+  function buildSearchIndex() {
+    const items = [];
+    getAllEvents().forEach((ev) => {
+      const repLabel = ev.repeat && EVENT_REPEAT_LABEL[ev.repeat] ? `${EVENT_REPEAT_LABEL[ev.repeat]} 반복` : "";
+      items.push({
+        cat: "event",
+        id: `${ev.source}:${ev.event_id}`,
+        date: ev.startKey,
+        ts: dateKeyTs(ev.startKey),
+        title: ev.title || "(제목 없음)",
+        haystack: searchNorm([ev.title, ev.location, ev.notes, ev.calendar, repLabel].join(" ")),
+        sub: [formatKoreanDate(ev.startKey), ev.all_day ? "하루 종일" : (ev.startTime || ""), ev.location, (ev.calendar || "내 일정") + (repLabel ? ` · ${repLabel}` : "")].filter(Boolean).join(" · ")
+      });
+    });
+    const todosAll = getAllTodos();
+    todosAll.local.forEach((t) => {
+      items.push({
+        cat: "todo",
+        id: t.id,
+        date: t.due || "",
+        ts: t.createdAt || dateKeyTs(t.due),
+        title: t.title || "(제목 없음)",
+        haystack: searchNorm([t.title, t.notes, t.list, (t.subtasks || []).map((s) => s.title).join(" ")].join(" ")),
+        sub: [t.done ? "완료" : "진행 중", t.list || "개인", t.due ? formatKoreanDate(t.due) : "", t.dueTime || ""].filter(Boolean).join(" · ")
+      });
+    });
+    todosAll.apple.forEach((t) => {
+      items.push({
+        cat: "todo",
+        id: `apple:${t.id}`,
+        date: t.due || "",
+        ts: dateKeyTs(t.due),
+        title: t.title || "(제목 없음)",
+        haystack: searchNorm([t.title, t.notes, t.list].join(" ")),
+        sub: [t.done ? "완료" : "진행 중", t.list || "미리알림", t.due ? formatKoreanDate(t.due) : ""].filter(Boolean).join(" · ")
+      });
+    });
+    readPrefix("diary:").forEach(({ key, data }) => {
+      const date = key.slice(6);
+      const tags = Array.isArray(data.tags) ? data.tags : [];
+      items.push({
+        cat: "diary",
+        id: date,
+        date,
+        ts: data.updatedAt || dateKeyTs(date),
+        title: diaryTitleFor(date, data),
+        haystack: searchNorm([data.title, data.body, tags.join(" "), date, formatKoreanDate(date)].join(" ")),
+        sub: [formatKoreanDate(date), tags.length ? "#" + tags.join(" #") : ""].filter(Boolean).join(" · ")
+      });
+    });
+    readPrefix("note:").forEach(({ key, data }) => {
+      const id = key.slice(5);
+      const bodyFlat = String(data.body || "").replace(/\s+/g, " ").trim();
+      items.push({
+        cat: "note",
+        id,
+        date: "",
+        ts: data.updatedAt || 0,
+        title: data.title || (bodyFlat ? bodyFlat.slice(0, 24) : "(제목 없음)"),
+        haystack: searchNorm([data.title, data.body].join(" ")),
+        sub: [bodyFlat.slice(0, 60), data.updatedAt ? formatSearchStamp(new Date(data.updatedAt)) : ""].filter(Boolean).join(" · ")
+      });
+    });
+    return items;
+  }
+
+  function runGlobalSearch(query, cat) {
+    const q = searchNorm(query);
+    const index = buildSearchIndex();
+    const pool = cat && cat !== "all" ? index.filter((x) => x.cat === cat) : index;
+    const counts = { event: 0, todo: 0, diary: 0, note: 0 };
+    pool.forEach((x) => { counts[x.cat] = (counts[x.cat] || 0) + 1; });
+    if (!q) {
+      const recent = [...pool].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      return { query: "", results: recent, counts, isRecent: true };
+    }
+    const terms = q.split(" ").filter(Boolean);
+    const results = pool.filter((x) => terms.every((t) => x.haystack.includes(t)));
+    const score = (x) => {
+      const title = x.title.toLowerCase();
+      if (title === q) return 0;
+      if (title.startsWith(q)) return 1;
+      if (title.includes(q)) return 2;
+      return 3;
+    };
+    results.sort((a, b) => score(a) - score(b) || (b.ts || 0) - (a.ts || 0));
+    return { query: q, results, counts, isRecent: false };
+  }
+
+  function renderSearchGroup(cat, list, q, startIdx) {
+    const icon = cat.id === "event" ? ICONS.calendar : cat.id === "todo" ? ICONS.todo : cat.id === "diary" ? ICONS.diary : ICONS.notes;
+    return `
+      <div class="search-section" data-searchsection="${cat.id}">
+        <div class="search-section-head">
+          <span class="search-section-title">${cat.label}</span>
+          <span class="search-section-count">${list.length}건</span>
+        </div>
+        <div class="search-list">
+          ${list.map((it, i) => `
+            <button type="button" class="search-result" data-searchkind="${it.cat}" data-searchid="${esc(it.id)}" style="--i:${Math.min(9, startIdx + i)}">
+              <span class="search-result-icon is-${it.cat}">${icon}</span>
+              <span class="search-result-main">
+                <span class="search-result-title">${highlightMatch(it.title, q)}</span>
+                <span class="search-result-sub">${highlightMatch(it.sub || "", q)}</span>
+              </span>
+              <span class="search-result-chev">${ICONS.chevR}</span>
+            </button>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  function renderSearchResults() {
+    const box = document.getElementById("searchResults");
+    if (!box) return;
+    const { results, counts, isRecent } = runGlobalSearch(searchQuery, searchCat);
+    const q = searchNorm(searchQuery);
+    const cats = searchCat === "all" ? SEARCH_CATS : SEARCH_CATS.filter((c) => c.id === searchCat);
+
+    if (isRecent) {
+      const totalAll = counts.event + counts.todo + counts.diary + counts.note;
+      if (!totalAll) {
+        box.innerHTML = `<div class="search-empty"><strong>아직 저장된 항목이 없어요.</strong><br>일정·할 일·일기·메모를 남기면 여기에서 한번에 찾을 수 있어요.</div>`;
+        return;
+      }
+      let html = `<div class="search-summary-line">최근 항목 · 전체 ${totalAll}건 (일정 ${counts.event} · 할 일 ${counts.todo} · 일기 ${counts.diary} · 메모 ${counts.note})</div>`;
+      let idx = 0;
+      cats.forEach((c) => {
+        const list = results.filter((r) => r.cat === c.id).slice(0, 4);
+        if (!list.length) return;
+        html += renderSearchGroup(c, list, "", idx);
+        idx += list.length;
+      });
+      box.innerHTML = html;
+      return;
+    }
+
+    if (!results.length) {
+      const where = searchCat === "all" ? "일정·할 일·일기·메모" : (SEARCH_CATS.find((c) => c.id === searchCat) || {}).label;
+      box.innerHTML = `<div class="search-empty"><strong>“${esc(q)}”</strong>에 해당하는 항목이 없어요.<br>${where}의 제목·내용·장소·태그에서 다시 찾아보세요.</div>`;
+      return;
+    }
+
+    let html = `<div class="search-summary-line">검색 결과 ${results.length}건</div>`;
+    let idx = 0;
+    cats.forEach((c) => {
+      const list = results.filter((r) => r.cat === c.id);
+      if (!list.length) return;
+      html += renderSearchGroup(c, list, q, idx);
+      idx += list.length;
+    });
+    box.innerHTML = html;
+  }
+
+  function openSearchSheet() {
+    const bd = document.getElementById("searchSheet");
+    const inp = document.getElementById("globalSearchInput");
+    if (!bd) return;
+    searchQuery = "";
+    searchCat = "all";
+    if (inp) inp.value = "";
+    document.querySelectorAll("#searchChips .search-chip").forEach((c) => {
+      const on = c.dataset.searchcat === "all";
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    const box = document.getElementById("searchResults");
+    if (box) box.scrollTop = 0;
+    bd.classList.remove("closing");
+    bd.style.opacity = "";
+    bd.classList.add("open");
+    renderSearchResults();
+    refreshHapticOverlays();
+    setTimeout(() => { if (inp) { try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); } } }, 70);
+  }
+
+  function closeSearchSheet() {
+    closeSheet("searchSheet");
+  }
+
+  function handleSearchResultClick(kind, id) {
+    closeSearchSheet();
+    triggerHaptic(10);
+    if (kind === "event") {
+      const sep = String(id).indexOf(":");
+      const source = id.slice(0, sep);
+      const eventId = id.slice(sep + 1);
+      const ev = getAllEvents().find((e) => e.event_id === eventId && e.source === source);
+      if (!ev) { showToast("일정을 찾을 수 없어요"); return; }
+      selectedDateKey = ev.startKey;
+      syncViewToSelected();
+      switchTab("calendar");
+      renderCalendarAll();
+      openEventSheet(ev);
+    } else if (kind === "todo") {
+      if (String(id).startsWith("apple:")) { switchTab("todo"); showToast("애플 미리알림은 이 웹앱에서 수정할 수 없어요"); return; }
+      switchTab("todo");
+      if (todoFilter !== "all") setTodoFilter("all");
+      openTodoSheet(id);
+    } else if (kind === "diary") {
+      setDiaryView("list");
+      switchTab("diary");
+      setDiaryEditorOpen(true, id);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (kind === "note") {
+      switchTab("notes");
+      const raw = localStorage.getItem(`note:${id}`);
+      if (raw) { try { openNoteSheet(id, JSON.parse(raw)); } catch (_) {} }
+    }
+  }
+
+  const openSearchBtnEl2 = document.getElementById("openSearchBtn");
+  if (openSearchBtnEl2) openSearchBtnEl2.addEventListener("click", openSearchSheet);
+  const searchCloseBtnEl2 = document.getElementById("searchCloseBtn");
+  if (searchCloseBtnEl2) searchCloseBtnEl2.addEventListener("click", closeSearchSheet);
+  const globalSearchInputEl = document.getElementById("globalSearchInput");
+  if (globalSearchInputEl) {
+    globalSearchInputEl.addEventListener("input", () => {
+      searchQuery = globalSearchInputEl.value;
+      const box = document.getElementById("searchResults");
+      if (box) box.scrollTop = 0;
+      renderSearchResults();
+    });
+    globalSearchInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const first = document.querySelector("#searchResults .search-result");
+        if (first) first.click();
+      }
+    });
+  }
+  document.querySelectorAll("#searchChips .search-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      searchCat = chip.dataset.searchcat || "all";
+      document.querySelectorAll("#searchChips .search-chip").forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle("active", on);
+        c.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      const box = document.getElementById("searchResults");
+      if (box) box.scrollTop = 0;
+      renderSearchResults();
+      triggerHaptic(8);
+    });
+  });
+  const searchResultsEl = document.getElementById("searchResults");
+  if (searchResultsEl) {
+    searchResultsEl.addEventListener("click", (e) => {
+      const row = e.target && e.target.closest ? e.target.closest("[data-searchkind]") : null;
+      if (!row) return;
+      handleSearchResultClick(row.dataset.searchkind, row.dataset.searchid);
+    });
+  }
+
+  // Search panel drag-to-dismiss from the top grabber (Vaul-style rubber band)
+  (function bindSearchDrag() {
+    const bd = document.getElementById("searchSheet");
+    const grab = document.getElementById("searchGrabber");
+    const panel = bd ? bd.querySelector(".search-panel") : null;
+    if (!bd || !grab || !panel) return;
+    let active = false, startY = 0, dy = 0, pid = null, t0 = 0;
+    grab.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary) return;
+      active = true; startY = e.clientY; dy = 0; pid = e.pointerId; t0 = performance.now();
+      panel.classList.add("dragging");
+      try { grab.setPointerCapture(pid); } catch (_) {}
+    });
+    grab.addEventListener("pointermove", (e) => {
+      if (!active || e.pointerId !== pid) return;
+      dy = e.clientY - startY;
+      if (dy <= 0) return;
+      panel.style.transform = `translate3d(0, ${dy * 0.86}px, 0)`;
+      bd.style.opacity = String(Math.max(0.5, 1 - dy / 420));
+      if (e.cancelable) e.preventDefault();
+    });
+    const end = () => {
+      if (!active) return;
+      active = false;
+      const v = dy / Math.max(1, performance.now() - t0);
+      const dismiss = dy >= 90 || (dy > 24 && v > 0.55);
+      panel.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+      bd.style.transition = "opacity 0.2s ease";
+      if (dismiss) {
+        panel.style.transform = `translate3d(0, ${Math.max(dy, 140)}px, 0)`;
+        bd.style.opacity = "0";
+        triggerHaptic(10);
+        setTimeout(() => {
+          panel.classList.remove("dragging");
+          panel.style.transition = ""; panel.style.transform = "";
+          bd.style.transition = ""; bd.style.opacity = "";
+          bd.classList.remove("open", "closing");
+        }, 200);
+      } else {
+        panel.style.transform = "";
+        bd.style.opacity = "";
+        setTimeout(() => {
+          panel.classList.remove("dragging");
+          panel.style.transition = "";
+          bd.style.transition = "";
+        }, 240);
+      }
+    };
+    grab.addEventListener("pointerup", end);
+    grab.addEventListener("pointercancel", end);
+  })();
+
+  // D-Day sort toggle (가까운 순 / 고정 우선)
+  document.querySelectorAll("#ddaySortSeg .dday-sort-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setDdaySort(btn.dataset.ddaysort));
+  });
+
+  // FAB & inline add button
+  document.getElementById("fabBtn").addEventListener("click", () => {
+    if (activeTab === "calendar") openEventSheet(null);
+    else if (activeTab === "todo") openTodoSheet(null);
+    else if (activeTab === "notes") openNoteSheet(null, null);
+  });
+
+  const inlineAddEv = document.getElementById("inlineAddEventBtn");
+  if (inlineAddEv) inlineAddEv.addEventListener("click", () => openEventSheet(null));
+
+  // Sheet helpers — v2.0.7: Radix-style enter/exit + Vaul-style drag-to-dismiss + Escape + app depth
+  function hideBackdrop(bd) {
+    if (!bd || !bd.classList.contains("open") || bd.classList.contains("closing")) return;
+    bd.classList.add("closing");
+    bd._hideToken = (bd._hideToken || 0) + 1;
+    const token = bd._hideToken;
+    clearTimeout(bd._closeTimer);
+    bd._closeTimer = setTimeout(() => {
+      if (bd._hideToken !== token) return;
+      bd.classList.remove("closing", "open");
+      bd.style.opacity = "";
+      bd.style.transition = "";
+    }, 190);
+  }
+
+  function closeSheet(id) {
+    hideBackdrop(document.getElementById(id));
+  }
+
+  document.querySelectorAll("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => closeSheet(btn.dataset.close));
+  });
+
+  const sheetBackdrops = Array.from(document.querySelectorAll(".sheet-backdrop"));
+  sheetBackdrops.forEach((bd) => {
+    bd.addEventListener("click", (e) => {
+      if (e.target === bd) hideBackdrop(bd);
+    });
+  });
+
+  // Vaul-style iOS depth: html.sheet-open is true while any sheet/modal is open (Liquid Glass only in CSS).
+  function syncSheetOpenClass() {
+    document.documentElement.classList.toggle("sheet-open", !!document.querySelector(".sheet-backdrop.open"));
+  }
+  try {
+    const sheetOpenObserver = new MutationObserver(syncSheetOpenClass);
+    sheetBackdrops.forEach((bd) => sheetOpenObserver.observe(bd, { attributes: true, attributeFilter: ["class"] }));
+  } catch (_) {}
+  syncSheetOpenClass();
+
+  // Drag-to-dismiss from the grabber / header / navbar: rubber-band resistance, backdrop fades with the pull,
+  // closes past ~90px or a fast downward flick, otherwise springs back.
+  (function bindSheetDrag() {
+    const drag = { bd: null, sheet: null, pointerId: null, startY: 0, dy: 0, t0: 0, active: false, crossed: false };
+
+    function zoneOf(target) {
+      if (!target || !target.closest) return null;
+      if (target.closest("button, a, input, textarea, select, label")) return null; // taps on controls stay taps
+      return target.closest(".sheet-handle, .sheet-head, .sheet-navbar");
+    }
+
+    function damped(dy) {
+      if (dy <= 0) return dy * 0.12; // tiny upward rubber band
+      return dy * (0.86 - Math.min(dy, 320) / 320 * 0.30); // resistance grows with the pull
+    }
+
+    function onDown(e) {
+      if (!e.isPrimary) return;
+      const zone = zoneOf(e.target);
+      if (!zone) return;
+      const sheet = zone.closest(".sheet");
+      const bd = zone.closest(".sheet-backdrop");
+      if (!sheet || !bd || !bd.classList.contains("open") || bd.classList.contains("closing")) return;
+      drag.bd = bd; drag.sheet = sheet; drag.pointerId = e.pointerId;
+      drag.startY = e.clientY; drag.dy = 0; drag.t0 = performance.now();
+      drag.active = true; drag.crossed = false;
+      try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    function onMove(e) {
+      if (!drag.active || e.pointerId !== drag.pointerId) return;
+      const dy = e.clientY - drag.startY;
+      drag.dy = dy;
+      if (!drag.sheet.classList.contains("dragging")) {
+        if (dy < 4) return; // wait for a real downward pull
+        drag.sheet.classList.add("dragging");
+        drag.bd.classList.add("drag-pulling");
+      }
+      const visual = Math.max(-16, damped(dy));
+      drag.sheet.style.transform = `translate3d(0, ${visual}px, 0)`;
+      drag.bd.style.opacity = String(Math.max(0.35, 1 - Math.max(0, visual) / 340));
+      if (!drag.crossed && dy >= 90) { drag.crossed = true; triggerHaptic(8); }
+      if (e.cancelable) e.preventDefault();
+    }
+
+    function finishDrag(e) {
+      if (!drag.active || (e && e.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+      drag.active = false;
+      const sheet = drag.sheet, bd = drag.bd;
+      if (!sheet || !bd || !sheet.classList.contains("dragging")) return;
+      const dy = drag.dy;
+      const velocity = dy / Math.max(1, performance.now() - drag.t0); // px/ms
+      const dismiss = dy >= 90 || (dy > 24 && velocity > 0.55);
+      bd.classList.remove("drag-pulling");
+      if (dismiss) {
+        sheet.style.transition = "transform 0.2s cubic-bezier(0.4, 0, 1, 1)";
+        sheet.style.transform = `translate3d(0, ${Math.max(dy, 120) + sheet.offsetHeight}px, 0)`;
+        bd.style.transition = "opacity 0.2s ease";
+        bd.style.opacity = "0";
+        triggerHaptic(12);
+        setTimeout(() => {
+          sheet.classList.remove("dragging");
+          sheet.style.transition = "";
+          sheet.style.transform = "";
+          bd.style.transition = "";
+          bd.style.opacity = "";
+          bd.classList.remove("open");
+        }, 205);
+      } else {
+        sheet.style.transition = "transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)";
+        bd.style.transition = "opacity 0.24s ease";
+        sheet.style.transform = "";
+        bd.style.opacity = "";
+        setTimeout(() => {
+          sheet.classList.remove("dragging");
+          sheet.style.transition = "";
+          bd.style.transition = "";
+        }, 340);
+      }
+    }
+
+    document.querySelectorAll(".sheet").forEach((sheet) => {
+      sheet.addEventListener("pointerdown", onDown);
+      sheet.addEventListener("pointermove", onMove);
+      sheet.addEventListener("pointerup", finishDrag);
+      sheet.addEventListener("pointercancel", finishDrag);
+    });
+  })();
+
+  // Escape closes the topmost open modal / sheet (confirm dialog first, then the last opened sheet).
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" && e.key !== "Esc") return;
+    const confirm = document.getElementById("confirmDeleteModal");
+    if (confirm && confirm.classList.contains("open")) { closeConfirmDelete(); e.preventDefault(); return; }
+    const openBds = Array.from(document.querySelectorAll(".sheet-backdrop.open"));
+    if (!openBds.length) return;
+    hideBackdrop(openBds[openBds.length - 1]);
+    e.preventDefault();
+  });
+
+  // Test hook for the v2.0.7 motion / polish pass
+  window.__schedulePolish = {
+    showToast, tickNumber, hideBackdrop, closeSheet, syncSheetOpenClass,
+    isSheetOpen: () => document.documentElement.classList.contains("sheet-open"),
+    toastCount: () => toastItems.length
+  };
+
+  document.getElementById("openSyncBtn").addEventListener("click", () => {
+    updateSyncUI();
+    document.getElementById("syncSheet").classList.add("open");
+    refreshHapticOverlays();
+  });
+
+  // 1-tap JSON backup export (Safari Share Sheet -> Google Drive / Files)
+  document.getElementById("exportBackupBtn").addEventListener("click", () => {
+    const data = JSON.stringify(getBackupPayload(), null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const a = document.createElement("a");
+    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    a.href = URL.createObjectURL(blob);
+    a.download = `schedule-backup-${stamp}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    triggerHaptic(15);
+    showToast("백업 파일을 만들었어요! Google Drive나 파일 앱에 저장하세요");
+  });
+
+  document.getElementById("importBackupBtn").addEventListener("click", () => {
+    document.getElementById("importBackupFile").click();
+  });
+
+  document.getElementById("importBackupFile").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const count = applyBackupPayload(JSON.parse(String(reader.result || "{}")));
+        triggerHaptic(18);
+        showToast(`${count}개 항목을 복원했어요!`);
+      } catch (_) {
+        showToast("백업 파일을 읽을 수 없어요");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  // ===== v2.0.5: Google Drive backup + 자동 저장 (cached access token, silent debounced upload) =====
+  // Static-frontend-only GitHub Pages note:
+  // A browser-only PWA cannot hold an offline OAuth Refresh Token — exchanging one requires a server
+  // holding the client secret, so public frontend code only gets an access token (~1 hour from Google
+  // Identity Services). We cache { access_token, expires_at } in localStorage with a 60s safety margin
+  // and silently auto-save every change while that token is still valid. True multi-day background
+  // backup would need a tiny backend token-exchange proxy (e.g. Cloudflare Worker) plus calendar triggers.
+  const GDRIVE_TOKEN_CACHE_KEY = "cfg:gdriveTokenCache";
+  const GDRIVE_AUTO_KEY = "cfg:gdriveAutoBackup";
+  const GDRIVE_AUTO_DEBOUNCE_MS = 2500;
+  const GDRIVE_TOKEN_SAFETY_MS = 60 * 1000;
+  let gdriveToken = null;
+  let gdriveTokenExpiresAt = 0;
+  let gdriveAutoTimer = null;
+  let gdriveAutoSaving = false;
+  let gdriveAutoSaveAgain = false;
+
+  // v2.0.7: combined Google scope (Drive appdata + Calendar events + Tasks) and the grant version flag
+  const GOOGLE_SCOPES = "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/tasks";
+  const GOOGLE_SCOPE_VER = "cal-tasks-v1";
+
+  function gUnauthorizedError() {
+    const e = new Error("Google 로그인이 만료됐어요. 다시 시도해 주세요.");
+    e.unauthorized = true;
+    return e;
+  }
+
+  function clearGdriveTokenCache() {
+    gdriveToken = null;
+    gdriveTokenExpiresAt = 0;
+    try { localStorage.removeItem(GDRIVE_TOKEN_CACHE_KEY); } catch (_) {}
+  }
+
+  function cacheGdriveToken(accessToken, expiresInSec) {
+    const ttlSec = Number(expiresInSec) > 0 ? Number(expiresInSec) : 3600;
+    gdriveToken = accessToken;
+    gdriveTokenExpiresAt = Date.now() + ttlSec * 1000;
+    try {
+      localStorage.setItem(GDRIVE_TOKEN_CACHE_KEY, JSON.stringify({ access_token: accessToken, expires_at: gdriveTokenExpiresAt, scope_ver: GOOGLE_SCOPE_VER }));
+    } catch (_) {}
+  }
+
+  // Restores the cached token on page load if it still has > 60s of life left.
+  function restoreGdriveTokenCache() {
+    try {
+      const raw = localStorage.getItem(GDRIVE_TOKEN_CACHE_KEY);
+      if (!raw) return null;
+      const cached = JSON.parse(raw);
+      // v2.0.7: tokens cached by an older build (Drive-only scope) are invalidated until the user
+      // grants Calendar + Tasks once through an explicit click.
+      if (!cached || typeof cached.access_token !== "string" || typeof cached.expires_at !== "number" || cached.scope_ver !== GOOGLE_SCOPE_VER || !hasGoogleSyncScope()) {
+        localStorage.removeItem(GDRIVE_TOKEN_CACHE_KEY);
+        return null;
+      }
+      if (cached.expires_at - GDRIVE_TOKEN_SAFETY_MS <= Date.now()) {
+        localStorage.removeItem(GDRIVE_TOKEN_CACHE_KEY); // expired — clear cleanly
+        return null;
+      }
+      gdriveToken = cached.access_token;
+      gdriveTokenExpiresAt = cached.expires_at;
+      return gdriveToken;
+    } catch (_) {
+      try { localStorage.removeItem(GDRIVE_TOKEN_CACHE_KEY); } catch (_) {}
+      return null;
+    }
+  }
+
+  function getValidGdriveToken() {
+    if (!hasGoogleSyncScope()) return null; // v2.0.7: a token without the cal-tasks-v1 grant is never reused
+    if (gdriveToken && gdriveTokenExpiresAt - GDRIVE_TOKEN_SAFETY_MS > Date.now()) return gdriveToken;
+    return restoreGdriveTokenCache(); // try the localStorage cache; drops expired entries
+  }
+
+  function isGdriveAutoOn() {
+    return localStorage.getItem(GDRIVE_AUTO_KEY) !== "0"; // default ON when connected
+  }
+
+  function updateGdriveAutoUI() {
+    const t = document.getElementById("gdriveAutoToggle");
+    if (!t) return;
+    const on = isGdriveAutoOn();
+    t.classList.toggle("on", on);
+    t.setAttribute("aria-pressed", String(on));
+  }
+
+  function loadGsiScript() {
+    return new Promise((resolve, reject) => {
+      if (window.google?.accounts?.oauth2) return resolve();
+      const s = document.createElement("script");
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error("Google 로그인 스크립트를 불러오지 못했어요"));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureGdriveToken() {
+    // 1) A still-valid token (memory or localStorage cache) with the cal-tasks-v1 grant is reused without any popup.
+    const cached = getValidGdriveToken();
+    if (cached) return cached;
+    // 2) Otherwise ask Google Identity Services. 기본 Client ID는 코드에 내장(공개 값). 사용자가 따로 저장한 값이 있으면 우선.
+    const cid = localStorage.getItem("cfg:googleClientId") || DEFAULT_GOOGLE_CLIENT_ID;
+    if (!cid) {
+      throw new Error("Google OAuth Client ID가 설정되지 않았어요.");
+    }
+    await loadGsiScript();
+    const returning = localStorage.getItem("cfg:gdriveConnected") === "1";
+    const hasScopeVer = hasGoogleSyncScope();
+    return new Promise((resolve, reject) => {
+      let retried = false;
+      const client = google.accounts.oauth2.initTokenClient({
+        client_id: cid,
+        scope: GOOGLE_SCOPES,
+        callback: (resp) => {
+          if (resp.error) {
+            // prompt:"" can fail with interaction_required when Google's session lapsed — retry once with consent UI.
+            if (!retried && (resp.error === "interaction_required" || resp.error === "consent_required" || resp.error === "login_required")) {
+              retried = true;
+              client.requestAccessToken({ prompt: "consent" });
+              return;
+            }
+            return reject(new Error(resp.error));
+          }
+          // If Google reports the granted scopes, make sure both new scopes were actually approved.
+          if (typeof resp.scope === "string") {
+            const granted = resp.scope.split(/\s+/).filter(Boolean);
+            if (!granted.includes("https://www.googleapis.com/auth/calendar.events") || !granted.includes("https://www.googleapis.com/auth/tasks")) {
+              return reject(new Error("캘린더·할 일 권한을 모두 허용해야 동기화할 수 있어요"));
+            }
+          }
+          cacheGdriveToken(resp.access_token, resp.expires_in);
+          localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER); // v2.0.7: Calendar + Tasks scope granted
+          setGdriveConnected(true); // 토큰 획득 = Google 연결됨 (배지 즉시 갱신 + 저장)
+          updateGdriveUI();
+          resolve(resp.access_token);
+        }
+      });
+      // v2.0.7: a user connected from an older build (no cal-tasks-v1 grant yet) always gets the consent screen
+      // once on this explicit click so Google can ask for Calendar + Tasks. Returning scoped users skip it.
+      client.requestAccessToken({ prompt: (!returning || !hasScopeVer) ? "consent" : "" });
+    });
+  }
+
+  async function findGdriveBackupFile(token) {
+    const res = await fetch(
+      "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=" +
+      encodeURIComponent("name='schedule-backup.json' and trashed=false") + "&fields=files(id,name,modifiedTime)",
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (res.status === 401) throw gUnauthorizedError();
+    if (!res.ok) throw new Error(`Drive 파일 조회 실패 (${res.status})`);
+    const data = await res.json();
+    return data.files?.[0] || null;
+  }
+
+  const gStatus = (msg) => {
+    const el = document.getElementById("gdriveStatus");
+    if (el) el.textContent = msg;
+  };
+
+  // Uploads (overwrite or first create) schedule-backup.json to the hidden appDataFolder.
+  async function uploadGdriveBackup(token) {
+    const existing = await findGdriveBackupFile(token);
+    const body = JSON.stringify(getBackupPayload());
+    let res;
+    if (existing) {
+      res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=media`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body
+      });
+    } else {
+      const meta = { name: "schedule-backup.json", parents: ["appDataFolder"] };
+      const form = new FormData();
+      form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
+      form.append("file", new Blob([body], { type: "application/json" }));
+      res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form
+      });
+    }
+    if (res.status === 401) throw gUnauthorizedError();
+    if (!res.ok) throw new Error(`업로드 실패 (${res.status})`);
+    const doneAt = new Date();
+    markGdriveBackup(doneAt);
+    return doneAt;
+  }
+
+  // Debounced auto-save: called after every data mutation (event / todo / diary / note / trash).
+  // It NEVER opens a login popup — it only runs when a valid cached token already exists.
+  function scheduleAutoGdriveBackup() {
+    if (gdriveAutoTimer) clearTimeout(gdriveAutoTimer);
+    gdriveAutoTimer = setTimeout(() => {
+      gdriveAutoTimer = null;
+      runAutoGdriveBackup();
+    }, GDRIVE_AUTO_DEBOUNCE_MS);
+  }
+
+  async function runAutoGdriveBackup() {
+    if (localStorage.getItem("cfg:gdriveConnected") !== "1") return;
+    if (!isGdriveAutoOn()) return;
+    const token = getValidGdriveToken();
+    if (!token) return; // token expired / never signed in → stay silent
+    if (gdriveAutoSaving) { gdriveAutoSaveAgain = true; return; }
+    gdriveAutoSaving = true;
+    try {
+      const doneAt = await uploadGdriveBackup(token);
+      gStatus(`자동 저장됨 ${pad(doneAt.getHours())}:${pad(doneAt.getMinutes())}`);
+    } catch (err) {
+      if (err && err.unauthorized) {
+        clearGdriveTokenCache();
+        gStatus("Google 로그인이 만료돼 자동 저장을 멈췄어요");
+      } else {
+        gStatus("자동 저장에 실패했어요 — 연결 상태를 확인해 주세요");
+      }
+    } finally {
+      gdriveAutoSaving = false;
+      if (gdriveAutoSaveAgain) {
+        gdriveAutoSaveAgain = false;
+        scheduleAutoGdriveBackup();
+      }
+    }
+  }
+
+  document.getElementById("gdriveSaveBtn").addEventListener("click", async () => {
+    try {
+      gStatus("Google 계정 확인 중…");
+      const token = await ensureGdriveToken();
+      const doneAt = await uploadGdriveBackup(token);
+      gStatus("Google Drive 백업 완료! " + doneAt.toLocaleTimeString("ko-KR"));
+      triggerHaptic(18);
+      showToast("Google Drive에 백업했어요!");
+    } catch (err) {
+      if (err && err.unauthorized) {
+        clearGdriveTokenCache();
+        gStatus("Google 로그인이 만료됐어요. 다시 눌러 주세요.");
+        return;
+      }
+      gStatus(err.message || "Google Drive 백업에 실패했어요");
+    }
+  });
+
+  const gdriveUnlinkBtn = document.getElementById("gdriveUnlinkBtn");
+  if (gdriveUnlinkBtn) gdriveUnlinkBtn.addEventListener("click", () => {
+    try {
+      if (gdriveToken && window.google?.accounts?.oauth2?.revoke) google.accounts.oauth2.revoke(gdriveToken, () => {});
+    } catch (_) {}
+    setGdriveConnected(false); // also clears cfg:gdriveTokenCache
+    if (gdriveAutoTimer) { clearTimeout(gdriveAutoTimer); gdriveAutoTimer = null; }
+    gStatus("연결을 해제했어요");
+    triggerHaptic(8);
+  });
+
+  const gdriveAutoToggle = document.getElementById("gdriveAutoToggle");
+  if (gdriveAutoToggle) gdriveAutoToggle.addEventListener("click", () => {
+    const next = !isGdriveAutoOn();
+    localStorage.setItem(GDRIVE_AUTO_KEY, next ? "1" : "0");
+    updateGdriveAutoUI();
+    triggerHaptic(10);
+    if (next) {
+      if (localStorage.getItem("cfg:gdriveConnected") !== "1") {
+        gStatus("Google Drive에 먼저 저장하면 자동 저장이 켜져요");
+      } else if (!getValidGdriveToken()) {
+        gStatus("Google Drive에 저장을 누르면 자동 저장이 시작돼요");
+      } else {
+        gStatus("자동 저장을 켰어요");
+        scheduleAutoGdriveBackup();
+      }
+    } else {
+      if (gdriveAutoTimer) { clearTimeout(gdriveAutoTimer); gdriveAutoTimer = null; }
+      gStatus("자동 저장을 껐어요");
+    }
+  });
+
+  document.getElementById("gdriveLoadBtn").addEventListener("click", async () => {
+    try {
+      gStatus("Google Drive 백업 찾는 중…");
+      const token = await ensureGdriveToken();
+      const existing = await findGdriveBackupFile(token);
+      if (!existing) throw new Error("Google Drive에 저장된 백업이 아직 없어요");
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${existing.id}?alt=media`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.status === 401) throw gUnauthorizedError();
+      if (!res.ok) throw new Error(`불러오기 실패 (${res.status})`);
+      const count = applyBackupPayload(await res.json());
+      gStatus(`복원 완료 (${count}개 항목)`);
+      triggerHaptic(18);
+      showToast(`Google Drive에서 ${count}개 항목을 복원했어요!`);
+    } catch (err) {
+      if (err && err.unauthorized) {
+        clearGdriveTokenCache();
+        gStatus("Google 로그인이 만료됐어요. 다시 눌러 주세요.");
+        return;
+      }
+      gStatus(err.message || "불러오기에 실패했어요");
+    }
+  });
+
+  // ===== v2.0.7: Google Calendar + Google Tasks sync =====
+  // Calendar API: primary calendar events (POST / PATCH / DELETE + list pull)
+  // Tasks API: @default task list (POST / PATCH / DELETE + list pull)
+  // Background pushes (create / edit / done toggle / delete) NEVER open a Google login popup: they only run
+  // while a valid cached token with the cal-tasks-v1 grant (Drive + calendar.events + tasks) exists.
+  // The explicit "지금 동기화" / Drive buttons call ensureGdriveToken(), which asks for consent once when the
+  // stored grant came from an older build (cfg:googleScopeVer !== "cal-tasks-v1").
+  const GCAL_API = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+  const GTASKS_API = "https://tasks.googleapis.com/tasks/v1/lists/@default/tasks";
+  const GCAL_TZ = "Asia/Seoul";
+
+  function hasGoogleSyncScope() {
+    return localStorage.getItem("cfg:googleScopeVer") === GOOGLE_SCOPE_VER;
+  }
+  function isGcalSyncOn() { return localStorage.getItem("cfg:gcalSync") !== "0"; } // default ON
+  function isGtasksSyncOn() { return localStorage.getItem("cfg:gtasksSync") !== "0"; } // default ON
+
+  // The only token source for background pushes (returns null instead of opening any login UI).
+  function getGoogleBgToken() {
+    if (!hasGoogleSyncScope()) return null;
+    return getValidGdriveToken();
+  }
+
+  function updateGoogleSyncUI() {
+    const gc = document.getElementById("gcalSyncToggle");
+    if (gc) { const on = isGcalSyncOn(); gc.classList.toggle("on", on); gc.setAttribute("aria-pressed", String(on)); }
+    const gt = document.getElementById("gtasksSyncToggle");
+    if (gt) { const on = isGtasksSyncOn(); gt.classList.toggle("on", on); gt.setAttribute("aria-pressed", String(on)); }
+    const hint = document.getElementById("googleScopeHint");
+    const connected = localStorage.getItem("cfg:gdriveConnected") === "1";
+    if (hint) {
+      hint.style.display = (connected && !hasGoogleSyncScope()) ? "block" : "none";
+    }
+    // v2.0.8: clarify what the Google connection actually reaches (primary Google calendar; Apple Calendar is not web-accessible)
+    const note = document.getElementById("googleConnNote");
+    if (note) {
+      note.innerHTML = connected
+        ? `<b>기본 Google 캘린더(primary)</b>와 연동됨 · 애플 캘린더 직접 접근은 웹앱 불가`
+        : `연결하면 <b>기본 Google 캘린더(primary)</b>·Google Tasks·Drive에 연동돼요 · 애플 캘린더·미리알림은 웹앱에서 직접 접근할 수 없어요 (아이폰 캘린더 앱에 Google 계정을 추가한 것은 이 웹앱과 별개)`;
+    }
+  }
+
+  // ---- Payload builders ----
+  function buildEventRrule(ev) {
+    if (!ev || !ev.repeat || !EVENT_REPEAT_LABEL[ev.repeat]) return "";
+    const freq = { daily: "DAILY", weekly: "WEEKLY", monthly: "MONTHLY", yearly: "YEARLY" }[ev.repeat];
+    if (!freq) return "";
+    let rule = `RRULE:FREQ=${freq}`;
+    const until = ev.repeatUntil || "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(until)) {
+      const stamp = until.replace(/-/g, "");
+      rule += ev.all_day ? `;UNTIL=${stamp}` : `;UNTIL=${stamp}T145959Z`; // timed: 23:59:59 KST in UTC
+    }
+    return rule;
+  }
+
+  function buildGcalPayload(ev, forPatch) {
+    const payload = {
+      summary: ev.title || "",
+      location: ev.location || "",
+      description: ev.notes || ""
+    };
+    if (ev.all_day) {
+      // All-day events use an EXCLUSIVE end date in Google Calendar (end = last day + 1).
+      payload.start = { date: ev.startDate };
+      payload.end = { date: addDaysKey(ev.endDate || ev.startDate, 1) };
+    } else {
+      payload.start = { dateTime: `${ev.startDate}T${ev.startTime || "10:00"}:00`, timeZone: GCAL_TZ };
+      payload.end = { dateTime: `${ev.endDate || ev.startDate}T${ev.endTime || "11:00"}:00`, timeZone: GCAL_TZ };
+    }
+    // v2.0.8: repeating events → RRULE (clear the rule on PATCH when repeat was turned off)
+    const rrule = buildEventRrule(ev);
+    if (rrule) payload.recurrence = [rrule];
+    else if (forPatch) payload.recurrence = [];
+    return payload;
+  }
+
+  function buildGtaskPayload(todo, forPatch) {
+    const payload = {
+      title: todo.title || "",
+      notes: todo.notes || "",
+      status: todo.done ? "completed" : "needsAction"
+    };
+    if (todo.due) payload.due = `${todo.due}T00:00:00.000Z`;
+    else if (forPatch) payload.due = null; // clearing a due date in Google Tasks requires null on PATCH
+    return payload;
+  }
+
+  // ---- Authenticated fetch (401 → drop the cached token) ----
+  async function googleApiFetch(token, url, opts = {}) {
+    const headers = Object.assign(
+      { Authorization: `Bearer ${token}` },
+      opts.body ? { "Content-Type": "application/json" } : {},
+      opts.headers || {}
+    );
+    const res = await fetch(url, { ...opts, headers });
+    if (res.status === 401) {
+      clearGdriveTokenCache();
+      throw gUnauthorizedError();
+    }
+    return res;
+  }
+
+  // ---- Google Calendar pushes ----
+  async function gcalCreateEvent(evId, token) {
+    const key = `ev:${evId}`;
+    let ev = null;
+    try { ev = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { ev = null; }
+    if (!ev) return false;
+    const res = await googleApiFetch(token, GCAL_API, { method: "POST", body: JSON.stringify(buildGcalPayload(ev)) });
+    if (!res.ok) { console.warn("[gcal] create failed", res.status); return false; }
+    const data = await res.json();
+    if (!data || !data.id) return false;
+    // Re-read before writing so an edit made while the request was in flight is not clobbered.
+    let latest = null;
+    try { latest = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { latest = null; }
+    const target = (latest && typeof latest === "object") ? latest : ev;
+    target.gcalId = data.id;
+    localStorage.setItem(key, JSON.stringify(target));
+    return true;
+  }
+
+  async function gcalPatchEvent(evId, token, gcalId) {
+    const key = `ev:${evId}`;
+    let ev = null;
+    try { ev = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { ev = null; }
+    if (!ev) return false;
+    const res = await googleApiFetch(token, `${GCAL_API}/${encodeURIComponent(gcalId)}`, { method: "PATCH", body: JSON.stringify(buildGcalPayload(ev, true)) });
+    if (res.status === 404 || res.status === 410) return gcalCreateEvent(evId, token); // gone in Google → re-create
+    if (!res.ok) { console.warn("[gcal] patch failed", res.status); return false; }
+    return true;
+  }
+
+  async function syncEventToGoogle(evId) {
+    if (!isGcalSyncOn()) return false;
+    const token = getGoogleBgToken();
+    if (!token) return false;
+    try {
+      let ev = null;
+      try { ev = JSON.parse(localStorage.getItem(`ev:${evId}`) || "null"); } catch (_) { ev = null; }
+      if (!ev) return false;
+      if (ev.gcalId) return await gcalPatchEvent(evId, token, ev.gcalId);
+      return await gcalCreateEvent(evId, token);
+    } catch (_) {
+      return false; // silent in the background (401 already dropped the cached token)
+    }
+  }
+
+  async function deleteEventFromGoogle(gcalId) {
+    if (!gcalId || !isGcalSyncOn()) return false;
+    const token = getGoogleBgToken();
+    if (!token) return false;
+    try {
+      const res = await googleApiFetch(token, `${GCAL_API}/${encodeURIComponent(gcalId)}`, { method: "DELETE" });
+      if (res.status === 404 || res.status === 410) return true; // already deleted in Google
+      if (!res.ok) { console.warn("[gcal] delete failed", res.status); return false; }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // ---- Google Tasks pushes ----
+  async function gtaskCreateTodo(todoId, token) {
+    const key = `todo:${todoId}`;
+    let todo = null;
+    try { todo = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { todo = null; }
+    if (!todo) return false;
+    const res = await googleApiFetch(token, GTASKS_API, { method: "POST", body: JSON.stringify(buildGtaskPayload(todo, false)) });
+    if (!res.ok) { console.warn("[gtasks] create failed", res.status); return false; }
+    const data = await res.json();
+    if (!data || !data.id) return false;
+    let latest = null;
+    try { latest = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { latest = null; }
+    const target = (latest && typeof latest === "object") ? latest : todo;
+    target.gtaskId = data.id;
+    localStorage.setItem(key, JSON.stringify(target));
+    return true;
+  }
+
+  async function gtaskPatchTodo(todoId, token, gtaskId) {
+    const key = `todo:${todoId}`;
+    let todo = null;
+    try { todo = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { todo = null; }
+    if (!todo) return false;
+    const res = await googleApiFetch(token, `${GTASKS_API}/${encodeURIComponent(gtaskId)}`, { method: "PATCH", body: JSON.stringify(buildGtaskPayload(todo, true)) });
+    if (res.status === 404 || res.status === 410) return gtaskCreateTodo(todoId, token); // gone in Google → re-create
+    if (!res.ok) { console.warn("[gtasks] patch failed", res.status); return false; }
+    return true;
+  }
+
+  async function syncTodoToGoogle(todoId) {
+    if (!isGtasksSyncOn()) return false;
+    const token = getGoogleBgToken();
+    if (!token) return false;
+    try {
+      let todo = null;
+      try { todo = JSON.parse(localStorage.getItem(`todo:${todoId}`) || "null"); } catch (_) { todo = null; }
+      if (!todo) return false;
+      if (todo.gtaskId) return await gtaskPatchTodo(todoId, token, todo.gtaskId);
+      return await gtaskCreateTodo(todoId, token);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function deleteTodoFromGoogle(gtaskId) {
+    if (!gtaskId || !isGtasksSyncOn()) return false;
+    const token = getGoogleBgToken();
+    if (!token) return false;
+    try {
+      const res = await googleApiFetch(token, `${GTASKS_API}/${encodeURIComponent(gtaskId)}`, { method: "DELETE" });
+      if (res.status === 404 || res.status === 410) return true;
+      if (!res.ok) { console.warn("[gtasks] delete failed", res.status); return false; }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // ---- Pull (Google → local upsert by gcalId / gtaskId, never duplicates) ----
+  // Google dateTime values may carry any offset; local events are always Asia/Seoul wall time.
+  function kstDateParts(isoStr) {
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return null;
+    const k = new Date(d.getTime() + 9 * 3600 * 1000);
+    return {
+      date: `${k.getUTCFullYear()}-${pad(k.getUTCMonth() + 1)}-${pad(k.getUTCDate())}`,
+      time: `${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())}`
+    };
+  }
+
+  function stableGoogleLocalId(prefix, remoteId) {
+    return prefix + String(remoteId).replace(/[^A-Za-z0-9_-]/g, "_");
+  }
+
+  function findLocalKeyByField(prefix, field, remoteId) {
+    const hit = readPrefix(prefix).find(({ data }) => data && data[field] === remoteId);
+    return hit ? hit.key : null;
+  }
+
+  function parseGcalRecurrence(list) {
+    if (!Array.isArray(list)) return { repeat: "", repeatUntil: "" };
+    const rule = list.find((r) => typeof r === "string" && /FREQ=/.test(r));
+    if (!rule) return { repeat: "", repeatUntil: "" };
+    const freq = (rule.match(/FREQ=([A-Z]+)/) || [])[1] || "";
+    const repeat = { DAILY: "daily", WEEKLY: "weekly", MONTHLY: "monthly", YEARLY: "yearly" }[freq] || "";
+    let repeatUntil = "";
+    const u = (rule.match(/UNTIL=([0-9TZ]+)/) || [])[1] || "";
+    if (u.length >= 8) {
+      const y = u.slice(0, 4), m = u.slice(4, 6), d = u.slice(6, 8);
+      if (u.endsWith("Z") && u.length >= 16) {
+        const dt = new Date(`${y}-${m}-${d}T${u.slice(9, 11)}:${u.slice(11, 13)}:${u.slice(13, 15)}Z`);
+        const k = new Date(dt.getTime() + 9 * 3600 * 1000); // KST date
+        repeatUntil = `${k.getUTCFullYear()}-${pad(k.getUTCMonth() + 1)}-${pad(k.getUTCDate())}`;
+      } else {
+        repeatUntil = `${y}-${m}-${d}`;
+      }
+    }
+    return { repeat, repeatUntil };
+  }
+
+  function mapGoogleEventToLocal(g) {
+    const st = g.start || {};
+    const en = g.end || {};
+    const rec = parseGcalRecurrence(g.recurrence);
+    if (st.date) {
+      const startDate = String(st.date).slice(0, 10);
+      let endDate = en.date ? addDaysKey(String(en.date).slice(0, 10), -1) : startDate; // Google end date is exclusive
+      if (endDate < startDate) endDate = startDate;
+      return { title: g.summary || "(제목 없음)", location: g.location || "", notes: g.description || "", all_day: true, startDate, endDate, startTime: "10:00", endTime: "11:00", repeat: rec.repeat, repeatUntil: rec.repeatUntil };
+    }
+    if (!st.dateTime) return null;
+    const s = kstDateParts(st.dateTime);
+    if (!s) return null;
+    const e = en.dateTime ? kstDateParts(en.dateTime) : null;
+    let endDate = e ? e.date : s.date;
+    if (endDate < s.date) endDate = s.date;
+    return { title: g.summary || "(제목 없음)", location: g.location || "", notes: g.description || "", all_day: false, startDate: s.date, endDate, startTime: s.time, endTime: e ? e.time : s.time, repeat: rec.repeat, repeatUntil: rec.repeatUntil };
+  }
+
+  async function pullGoogleCalendarEvents(token) {
+    const nowMs = Date.now();
+    const timeMin = new Date(nowMs - 90 * 86400000).toISOString();
+    const timeMax = new Date(nowMs + 180 * 86400000).toISOString();
+    // v2.0.8: singleEvents=false → recurring masters come back with their RRULE (we expand repeats locally)
+    const url = `${GCAL_API}?singleEvents=false&maxResults=250&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}`;
+    const res = await googleApiFetch(token, url, { method: "GET" });
+    if (res.status === 403) throw new Error("Google 캘린더 권한이 부족해요. '지금 동기화'를 다시 눌러 권한을 허용해 주세요");
+    if (!res.ok) throw new Error(`Google 캘린더 불러오기 실패 (${res.status})`);
+    const data = await res.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    let count = 0;
+    items.forEach((g) => {
+      if (!g || g.status === "cancelled" || !g.id) return;
+      const mapped = mapGoogleEventToLocal(g);
+      if (!mapped) return;
+      const existingKey = findLocalKeyByField("ev:", "gcalId", g.id);
+      if (existingKey) {
+        let ex = null;
+        try { ex = JSON.parse(localStorage.getItem(existingKey) || "null"); } catch (_) { ex = null; }
+        const merged = { ...(ex || {}), ...mapped, calendar: (ex && ex.calendar) || "개인", gcalId: g.id };
+        localStorage.setItem(existingKey, JSON.stringify(merged));
+      } else {
+        const key = `ev:${stableGoogleLocalId("gc_", g.id)}`;
+        if (!localStorage.getItem(key)) { // never overwrite an unrelated local-only event that happens to share the key
+          localStorage.setItem(key, JSON.stringify({
+            title: mapped.title, location: mapped.location, notes: mapped.notes,
+            all_day: mapped.all_day, startDate: mapped.startDate, endDate: mapped.endDate,
+            startTime: mapped.startTime, endTime: mapped.endTime,
+            repeat: mapped.repeat || "", repeatUntil: mapped.repeatUntil || "",
+            calendar: "개인", gcalId: g.id, createdAt: Date.now()
+          }));
+        }
+      }
+      count += 1;
+    });
+    return count;
+  }
+
+  async function pullGoogleTasks(token) {
+    const url = `${GTASKS_API}?showCompleted=true&showHidden=true&maxResults=100`;
+    const res = await googleApiFetch(token, url, { method: "GET" });
+    if (res.status === 403) throw new Error("Google Tasks 권한이 부족해요. '지금 동기화'를 다시 눌러 권한을 허용해 주세요");
+    if (!res.ok) throw new Error(`Google Tasks 불러오기 실패 (${res.status})`);
+    const data = await res.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    let count = 0;
+    items.forEach((t) => {
+      if (!t || !t.id || t.deleted) return;
+      const title = String(t.title || "").trim();
+      if (!title) return; // hidden / empty completed leftovers carry no title
+      const mapped = { title, notes: t.notes || "", due: t.due ? String(t.due).slice(0, 10) : "", done: t.status === "completed" };
+      const existingKey = findLocalKeyByField("todo:", "gtaskId", t.id);
+      if (existingKey) {
+        let ex = null;
+        try { ex = JSON.parse(localStorage.getItem(existingKey) || "null"); } catch (_) { ex = null; }
+        const merged = {
+          ...(ex || {}),
+          ...mapped,
+          // local-only fields stay as they are
+          list: (ex && ex.list) || "개인",
+          priority: (ex && ex.priority) || "mid",
+          flagged: !!(ex && ex.flagged),
+          subtasks: (ex && Array.isArray(ex.subtasks)) ? ex.subtasks : [],
+          repeat: (ex && ex.repeat) || "none",
+          dueTime: (ex && ex.dueTime) || "",
+          createdAt: (ex && ex.createdAt) || Date.now(),
+          gtaskId: t.id
+        };
+        localStorage.setItem(existingKey, JSON.stringify(merged));
+      } else {
+        const key = `todo:${stableGoogleLocalId("gt_", t.id)}`;
+        if (!localStorage.getItem(key)) {
+          localStorage.setItem(key, JSON.stringify({
+            ...mapped,
+            dueTime: "", list: "개인", priority: "mid", repeat: "none",
+            flagged: false, subtasks: [], createdAt: Date.now(), gtaskId: t.id
+          }));
+        }
+      }
+      count += 1;
+    });
+    return count;
+  }
+
+  async function pullGoogleSync(token) {
+    let cal = 0;
+    let tasks = 0;
+    const errors = [];
+    if (isGcalSyncOn()) {
+      try { cal = await pullGoogleCalendarEvents(token); }
+      catch (err) { if (err && err.unauthorized) throw err; errors.push(err.message || "캘린더 동기화에 실패했어요"); }
+    }
+    if (isGtasksSyncOn()) {
+      try { tasks = await pullGoogleTasks(token); }
+      catch (err) { if (err && err.unauthorized) throw err; errors.push(err.message || "할 일 동기화에 실패했어요"); }
+    }
+    renderCalendarAll();
+    renderTodos();
+    updateSyncUI();
+    return { cal, tasks, calOn: isGcalSyncOn(), tasksOn: isGtasksSyncOn(), errors };
+  }
+
+  // ---- Sync sheet controls (계정 · 백업) ----
+  const gcalSyncToggle = document.getElementById("gcalSyncToggle");
+  if (gcalSyncToggle) gcalSyncToggle.addEventListener("click", () => {
+    const next = !isGcalSyncOn();
+    localStorage.setItem("cfg:gcalSync", next ? "1" : "0");
+    updateGoogleSyncUI();
+    triggerHaptic(10);
+    gStatus(next ? "Google 캘린더 연동을 켰어요" : "Google 캘린더 연동을 껐어요");
+  });
+
+  const gtasksSyncToggle = document.getElementById("gtasksSyncToggle");
+  if (gtasksSyncToggle) gtasksSyncToggle.addEventListener("click", () => {
+    const next = !isGtasksSyncOn();
+    localStorage.setItem("cfg:gtasksSync", next ? "1" : "0");
+    updateGoogleSyncUI();
+    triggerHaptic(10);
+    gStatus(next ? "Google Tasks 연동을 켰어요" : "Google Tasks 연동을 껐어요");
+  });
+
+  const googlePullSyncBtn = document.getElementById("googlePullSyncBtn");
+  if (googlePullSyncBtn) googlePullSyncBtn.addEventListener("click", async () => {
+    if (googlePullSyncBtn.disabled) return;
+    googlePullSyncBtn.disabled = true;
+    try {
+      gStatus("Google 계정 확인 중…");
+      const token = await ensureGdriveToken(); // explicit click → may show consent once for the cal-tasks-v1 grant
+      updateGdriveUI();
+      gStatus("Google 동기화 중…");
+      const res = await pullGoogleSync(token);
+      let backedUp = false;
+      if (isGdriveAutoOn()) {
+        try { await uploadGdriveBackup(token); backedUp = true; } catch (_) {}
+      }
+      const calPart = res.calOn ? `캘린더 ${res.cal}건` : "캘린더 꺼짐";
+      const taskPart = res.tasksOn ? `할 일 ${res.tasks}건` : "Tasks 꺼짐";
+      if (res.errors.length) {
+        gStatus(`${calPart} · ${taskPart} — ${res.errors[0]}`);
+      } else {
+        gStatus(`${calPart} · ${taskPart} 동기화됨${backedUp ? " · Drive 백업 완료" : ""}`);
+        triggerHaptic(18);
+        showToast("Google 동기화를 마쳤어요");
+      }
+      updateGdriveUI();
+    } catch (err) {
+      if (err && err.unauthorized) {
+        clearGdriveTokenCache();
+        gStatus("Google 로그인이 만료됐어요. 다시 눌러 주세요.");
+      } else {
+        gStatus(err.message || "Google 동기화에 실패했어요");
+      }
+    } finally {
+      googlePullSyncBtn.disabled = false;
+    }
+  });
+
+  // Restore a cached token on page load (so returning within ~1h keeps auto-saving seamlessly).
+  restoreGdriveTokenCache();
+  updateGdriveAutoUI();
+  updateGoogleSyncUI();
+
+  // Test hook for the Drive auto-save path (desktop verification without a real Google account)
+  window.__scheduleGdrive = {
+    cacheToken: (tok, ttl) => cacheGdriveToken(tok, ttl),
+    restore: restoreGdriveTokenCache,
+    clearToken: clearGdriveTokenCache,
+    getValidToken: getValidGdriveToken,
+    schedule: scheduleAutoGdriveBackup,
+    runNow: runAutoGdriveBackup,
+    isAutoOn: isGdriveAutoOn,
+    expiresAt: () => gdriveTokenExpiresAt,
+    state: () => ({ timer: !!gdriveAutoTimer, saving: gdriveAutoSaving, again: gdriveAutoSaveAgain })
+  };
+
+  // Test hook for the v2.0.7 Google Calendar / Tasks sync path (verification without a real Google account)
+  window.__scheduleGoogleSync = {
+    scopeVer: GOOGLE_SCOPE_VER,
+    scopes: GOOGLE_SCOPES,
+    hasScope: hasGoogleSyncScope,
+    grant: () => localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER),
+    ungrant: () => localStorage.removeItem("cfg:googleScopeVer"),
+    dump: () => ({
+      events: readPrefix("ev:").map(({ key, data }) => ({ key, ...data })),
+      todos: readPrefix("todo:").map(({ key, data }) => ({ key, ...data })),
+      trashCount: readPrefix("trash:").length,
+      connected: localStorage.getItem("cfg:gdriveConnected") === "1",
+      scopeGranted: hasGoogleSyncScope(),
+      gcalOn: isGcalSyncOn(),
+      gtasksOn: isGtasksSyncOn(),
+      tokenValid: !!getGoogleBgToken()
+    }),
+    buildGcalPayload,
+    buildGtaskPayload,
+    mapEvent: mapGoogleEventToLocal,
+    syncEvent: syncEventToGoogle,
+    deleteEvent: deleteEventFromGoogle,
+    syncTodo: syncTodoToGoogle,
+    deleteTodo: deleteTodoFromGoogle,
+    pull: pullGoogleSync,
+    ensureToken: ensureGdriveToken,
+    isGcalOn: isGcalSyncOn,
+    isGtasksOn: isGtasksSyncOn
+  };
+
+  // v2.0.8 test hook (search / repeat / D-Day pin / mood overview)
+  window.__scheduleV208 = {
+    openSearchSheet, closeSearchSheet, renderSearchResults, runGlobalSearch, buildSearchIndex,
+    handleSearchResultClick, expandEventsInRange, occurrencesOnDate, eventsOnDate,
+    toggleEventPin, setDdaySort, getDdaySort, syncDdaySortUI,
+    setDiaryView, renderMoodView, renderMoodAnalysis, setMoodAnalysisOpen, shiftMoodMonth,
+    moodStatsForYear, moodStreak, getDiaryMoodMap, moodFaceSvg,
+    buildGcalPayload, buildEventRrule, parseGcalRecurrence, mapGoogleEventToLocal,
+    setTodoFilter, version: "2.0.8"
+  };
+
+  // Initial render
+  purgeExpiredTrash();
+  updateGdriveAutoUI();
+  loadDiaryDate(todayKey);
+  renderCalendarAll();
+  renderTodos();
+  renderDiary();
+  renderNotes();
+  updateTrashBadge();
+  updateCalNavLabels();
+  syncDdaySortUI();
+  updateSyncUI(false);
+  updateApplePendingBanner();
+
+  let savedTab = "calendar";
+  try {
+    const t = sessionStorage.getItem("activeTab");
+    if (t && TAB_ORDER.includes(t)) savedTab = t;
+  } catch (_) {}
+  switchTab(savedTab);
+  setDiaryView(diaryView);
+  refreshHapticOverlays();
+
+
+  // ===== v2.0.0 Theme (Liquid Glass / Retro) + Week Timeline (IMG_0891) =====
+  try {
+    const savedTheme = localStorage.getItem("cfg:theme") || "liquid";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    document.querySelectorAll("[data-theme-opt]").forEach((b) => {
+      b.classList.toggle("selected", b.dataset.themeOpt === savedTheme);
+    });
+  } catch (_) {}
+
+  document.querySelectorAll("[data-theme-opt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const th = btn.dataset.themeOpt;
+      document.documentElement.setAttribute("data-theme", th);
+      try { localStorage.setItem("cfg:theme", th); } catch (_) {}
+      document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("selected", b === btn));
+      triggerHaptic(10);
+      showToast(th === "retro" ? "레트로 테마를 적용했어요" : "리퀴드 글래스 테마를 적용했어요");
+    });
+  });
+
+  const sBackupBtn = document.getElementById("settingsOpenBackupBtn");
+  if (sBackupBtn) sBackupBtn.addEventListener("click", () => {
+    document.getElementById("openSyncBtn").click();
+  });
+
+  // v2.0.4: Settings → 휴지통 sheet
+  const sTrashBtn = document.getElementById("settingsOpenTrashBtn");
+  if (sTrashBtn) sTrashBtn.addEventListener("click", () => {
+    purgeExpiredTrash();
+    renderTrash();
+    updateTrashBadge();
+    document.getElementById("trashSheet").classList.add("open");
+    refreshHapticOverlays();
+  });
+
+  document.getElementById("trashEmptyBtn").addEventListener("click", () => {
+    const items = getTrashItems();
+    if (!items.length) return;
+    openConfirmDelete({
+      title: "휴지통의 모든 항목을 영구 삭제할까요?",
+      message: "모든 항목이 영구 삭제되며 되돌릴 수 없어요.",
+      confirmText: "비우기",
+      onConfirm: () => {
+        items.forEach((it) => localStorage.removeItem(`trash:${it.id}`));
+        renderTrash();
+        updateTrashBadge();
+        scheduleAutoGdriveBackup(); // v2.0.5: trash emptied
+        triggerHaptic(14);
+        showToast("휴지통을 비웠어요");
+      }
+    });
+  });
+
+  const PASTEL_PALETTE = [
+    { bg: "rgba(47,124,246,0.12)", badge: "#2f7cf6", dot: "#2f7cf6" },
+    { bg: "rgba(245,158,11,0.14)", badge: "#f59e0b", dot: "#f59e0b" },
+    { bg: "rgba(20,184,154,0.13)", badge: "#14b89a", dot: "#14b89a" },
+    { bg: "rgba(242,85,107,0.13)", badge: "#f2556b", dot: "#f2556b" },
+    { bg: "rgba(124,92,255,0.13)", badge: "#7c5cff", dot: "#7c5cff" }
+  ];
+
+  function renderWeekView() {
+    const all = getAllEvents();
+    const [sy, sm, sd] = selectedDateKey.split("-").map(Number);
+    const baseDt = new Date(sy, sm - 1, sd);
+    const mondayOffset = (baseDt.getDay() + 6) % 7;
+    const wkStart = new Date(sy, sm - 1, sd - mondayOffset);
+    const labels = ["월", "화", "수", "목", "금", "토", "일"];
+
+    const strip = document.getElementById("weekStrip");
+    if (strip) {
+      let html = "";
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(wkStart.getFullYear(), wkStart.getMonth(), wkStart.getDate() + i);
+        const key = localDateKey(dt);
+        const cls = [
+          "week-day-tile",
+          key === selectedDateKey ? "selected" : "",
+          i === 5 ? "sat" : "",
+          i === 6 ? "sun" : ""
+        ].filter(Boolean).join(" ");
+        html += `<button type="button" class="${cls}" data-wkday="${key}">
+          <span class="wd-label">${labels[i]}</span>
+          <span class="wd-num">${dt.getDate()}</span>
+        </button>`;
+      }
+      strip.innerHTML = html;
+      strip.querySelectorAll("[data-wkday]").forEach((b) => {
+        b.addEventListener("click", () => {
+          if (isTapGuardBlocking()) return; // v2.0.5: scroll/drag gestures never select a date
+          selectedDateKey = b.dataset.wkday;
+          syncViewToSelected();
+          renderCalendarAll();
+          triggerHaptic(8);
+        });
+      });
+    }
+
+    // v2.0.8: expand repeating events across this week only
+    const wkStartKey = localDateKey(wkStart);
+    const wkEndKey = localDateKey(new Date(wkStart.getFullYear(), wkStart.getMonth(), wkStart.getDate() + 6));
+    const weekAll = expandEventsInRange(all, wkStartKey, wkEndKey);
+    const dayEvs = eventsOnDate(weekAll, selectedDateKey).sort((a, b) => (a.startTime || "99:99").localeCompare(b.startTime || "99:99"));
+    document.getElementById("weekSummaryTitle").textContent = selectedDateKey === todayKey ? "오늘" : formatKoreanDate(selectedDateKey);
+    document.getElementById("weekSummarySub").textContent = dayEvs.length ? `총 ${dayEvs.length}개의 일정이 있어요` : "예정된 일정이 없어요";
+
+    const tl = document.getElementById("weekTimeline");
+    if (!dayEvs.length) {
+      tl.innerHTML = `<div class="empty-state glass" style="margin-top:6px;">이날 일정이 비어 있어요.<br>오른쪽 아래 + 버튼으로 추가해 보세요.</div>`;
+      refreshHapticOverlays();
+      return;
+    }
+
+    const nowHM = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
+    tl.innerHTML = dayEvs.map((ev, idx) => {
+      const p = PASTEL_PALETTE[idx % PASTEL_PALETTE.length];
+      const tRange = ev.all_day ? "하루 종일" : (ev.startTime && ev.endTime ? `${ev.startTime} - ${ev.endTime}` : (ev.startTime || "시간 미정"));
+      const isNow = selectedDateKey === todayKey && !ev.all_day && ev.startTime && ev.endTime && nowHM >= ev.startTime && nowHM <= ev.endTime;
+      return `<div class="tl-row">
+        <div class="tl-axis">
+          <span class="tl-time">${esc(ev.all_day ? "종일" : (ev.startTime || "--:--"))}</span>
+          ${isNow ? `<span class="tl-now-pill">지금</span>` : ""}
+          <span class="tl-dots" style="color:${p.dot};"></span>
+        </div>
+        <div class="tl-card" style="background:${p.bg};" data-tlev="${esc(ev.event_id)}" data-src="${ev.source}">
+          <div style="min-width:0;">
+            <div class="tl-card-title">${esc(ev.title)}</div>
+            <div class="tl-card-time">${esc(tRange)}${ev.location ? " · " + esc(ev.location) : ""}${ev.repeat && EVENT_REPEAT_LABEL[ev.repeat] ? " · " + EVENT_REPEAT_LABEL[ev.repeat] : ""}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join("");
+
+    tl.querySelectorAll("[data-tlev]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const ev = dayEvs.find((e) => e.event_id === card.dataset.tlev && e.source === card.dataset.src);
+        if (ev) openEventSheet(ev);
+      });
+    });
+    refreshHapticOverlays();
+  }
+
+  document.querySelectorAll("#calViewSeg .cal-view-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      calView = btn.dataset.calview;
+      document.querySelectorAll("#calViewSeg .cal-view-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.getElementById("monthViewWrap").style.display = calView === "month" ? "block" : "none";
+      document.getElementById("twoWeekWrap").style.display = calView === "twoweek" ? "block" : "none";
+      document.getElementById("weekViewWrap").style.display = calView === "week" ? "block" : "none";
+      if (calView === "twoweek") {
+        twoWeekStartKey = weekStartKey(selectedDateKey);
+        syncViewToSelected();
+      } else if (calView === "week") {
+        syncViewToSelected();
+      }
+      updateCalNavLabels();
+      renderCalendarAll();
+      triggerHaptic(8);
+    });
+  });
+
+  // Silent initial background refresh while app is open
+  setTimeout(() => syncApple(false), 600);
+
+  // Liquid Glass UI v4.0 pointer-origin optical press light bloom + dock rubbery edge stretch
+  document.addEventListener("pointerdown", (e) => {
+    const surface = e.target.closest(".glass, .dock, .sync-btn");
+    if (!surface) return;
+    const rect = surface.getBoundingClientRect();
+    surface.style.setProperty("--px", `${((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100}%`);
+    surface.style.setProperty("--py", `${((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100}%`);
+    surface.style.setProperty("--bloom", "1");
+    const clear = () => surface.style.setProperty("--bloom", "0");
+    window.addEventListener("pointerup", clear, { once: true });
+    window.addEventListener("pointercancel", clear, { once: true });
+  }, { passive: true });
+
+  const dockEl = document.querySelector(".dock");
+  if (dockEl) {
+    let draggingDock = false;
+    let startX = 0;
+    let startIdx = 0;
+    let dockWidth = 1;
+    const lens = document.getElementById("dockLens");
+    dockEl.addEventListener("pointerdown", (e) => {
+      draggingDock = true;
+      startX = e.clientX;
+      startIdx = TAB_ORDER.indexOf(activeTab);
+      dockWidth = dockEl.getBoundingClientRect().width || 1;
+      lens.style.transition = "none";
+      dockEl.style.transition = "none";
+    }, { passive: true });
+    window.addEventListener("pointermove", (e) => {
+      if (!draggingDock) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) < 8) return;
+      const tabW = dockWidth / 5;
+      let rawIdx = startIdx + dx / tabW;
+      if (rawIdx < 0) {
+        const pull = Math.max(-22, dx * 0.24);
+        dockEl.style.transform = `translateX(${pull * 0.55}px) scaleX(${1 + Math.abs(pull) / 260})`;
+        lens.style.transform = `translateX(0%)`;
+      } else if (rawIdx > 4) {
+        const pull = Math.min(22, (rawIdx - 3) * tabW * 0.24);
+        dockEl.style.transform = `translateX(${pull * 0.55}px) scaleX(${1 + Math.abs(pull) / 260})`;
+        lens.style.transform = `translateX(400%)`;
+      } else {
+        dockEl.style.transform = "";
+        lens.style.transform = `translateX(${rawIdx * 100}%) scaleX(1.06)`;
+      }
+    }, { passive: true });
+    const endDockDrag = (e) => {
+      if (!draggingDock) return;
+      draggingDock = false;
+      dockEl.style.transition = "transform 0.48s cubic-bezier(0.22, 1.32, 0.36, 1)";
+      dockEl.style.transform = "";
+      lens.style.transition = "";
+      const dx = (e.clientX || startX) - startX;
+      if (Math.abs(dx) > 18) {
+        const tabW = dockWidth / 5;
+        const targetIdx = Math.max(0, Math.min(4, Math.round(startIdx + dx / tabW)));
+        if (TAB_ORDER[targetIdx] !== activeTab) {
+          triggerHaptic(10);
+          switchTab(TAB_ORDER[targetIdx]);
+          return;
+        }
+      }
+      lens.style.transform = `translateX(${TAB_ORDER.indexOf(activeTab) * 100}%)`;
+    };
+    window.addEventListener("pointerup", endDockDrag, { passive: true });
+    window.addEventListener("pointercancel", endDockDrag, { passive: true });
+  }
+})();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
