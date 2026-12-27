@@ -600,6 +600,9 @@
   }
 
   ["calGrid", "twoWeekGrid", "weekStrip"].forEach((id) => bindTapOnlyGuard(document.getElementById(id)));
+  // v2.0.9: "한눈에" 탭도 캘린더와 같은 strict tap-only guard — 쓸어 올리면 스크롤만, 톡 눌러야만 연다.
+  ["moodGrid", "moodSummary"].forEach((id) => bindTapOnlyGuard(document.getElementById(id)));
+  bindTapOnlyGuard(document.querySelector(".mood-cal-card"));
 
   // ===== v2.0.6: Global touch-scroll guard for every haptic overlay =====
   // Any finger movement beyond 8px marks the page as scrolling (html.is-scrolling), and the CSS rule
@@ -643,7 +646,7 @@
     if (isScrollingNow()) return true;
     const ov = e.target && e.target.closest ? e.target.closest(".haptic-overlay") : null;
     const host = ov && ov.parentElement;
-    if (host && host.closest && host.closest("#calGrid, #twoWeekGrid, #weekStrip")) return isTapGuardBlocking();
+    if (host && host.closest && host.closest("#calGrid, #twoWeekGrid, #weekStrip, #moodGrid, #moodSummary, .mood-cal-card")) return isTapGuardBlocking();
     return false;
   }
   // Capture phase: runs before any card/cell/button handler, so a scroll-released switch click dies here.
@@ -1912,15 +1915,17 @@
   }
 
   // ===== v2.0.8: 신호등 한눈에 보기 (mood overview — IMG_0964 mood tracker reference) =====
+  // ===== v2.0.9: 신호등은 표정 없는 순수한 빛 원(orb) — 눈·눈썹·입 전부 제거 =====
+  // 유리 렌즈 질감(상단 스페큘러·림·하단 반사)은 CSS(.mood-orb)가 테마별로 그린다.
+  const MOOD_ORB_TONES = {
+    red:    { hi: "#ff9e88", mid: "#e66a4e", lo: "#b8422a" },
+    yellow: { hi: "#ffd97a", mid: "#f6bc3f", lo: "#cf9014" },
+    green:  { hi: "#a3de8b", mid: "#6bb659", lo: "#3f8738" }
+  };
   function moodFaceSvg(mood) {
     const id = mood === "red" ? "red" : mood === "yellow" ? "yellow" : "green";
-    if (id === "red") {
-      return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#e66a4e"/><circle cx="17" cy="21" r="2.6" fill="#3b2a26"/><circle cx="31" cy="21" r="2.6" fill="#3b2a26"/><path d="M12.5 14.6l5 2.4M35.5 14.6l-5 2.4" stroke="#3b2a26" stroke-width="2.4" stroke-linecap="round"/><path d="M15.5 35c2.5-4.2 5.8-6.1 8.5-6.1s6 1.9 8.5 6.1" fill="none" stroke="#3b2a26" stroke-width="3" stroke-linecap="round"/></svg>`;
-    }
-    if (id === "yellow") {
-      return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#f6bc3f"/><circle cx="17" cy="21" r="2.6" fill="#3d3320"/><circle cx="31" cy="21" r="2.6" fill="#3d3320"/><path d="M17.5 31.5h13" stroke="#3d3320" stroke-width="3" stroke-linecap="round"/></svg>`;
-    }
-    return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#6bb659"/><circle cx="17" cy="20" r="2.6" fill="#1f351f"/><circle cx="31" cy="20" r="2.6" fill="#1f351f"/><path d="M15.5 27.5c1.7 5.3 4.9 7.9 8.5 7.9s6.8-2.6 8.5-7.9c-2.8 1.2-5.6 1.8-8.5 1.8s-5.7-.6-8.5-1.8z" fill="#1f351f"/></svg>`;
+    const t = MOOD_ORB_TONES[id];
+    return `<span class="mood-orb mood-orb-${id}" style="--orb-hi:${t.hi};--orb-mid:${t.mid};--orb-lo:${t.lo}"></span>`;
   }
 
   function moodLabelOf(id) { return id === "red" ? "빨강" : id === "yellow" ? "노랑" : "초록"; }
@@ -2057,7 +2062,10 @@
           </button>
         </div>`;
       const totalBtn = document.getElementById("moodTotalBtn");
-      if (totalBtn) totalBtn.addEventListener("click", () => setMoodAnalysisOpen(true, true));
+      if (totalBtn) totalBtn.addEventListener("click", () => {
+        if (isTapGuardBlocking()) return; // v2.0.9: 스크롤·드래그 끝의 클릭은 무시
+        setMoodAnalysisOpen(true, true);
+      });
     }
 
     const titleEl = document.getElementById("moodCalTitle");
@@ -2102,6 +2110,7 @@
       }).join("");
       grid.querySelectorAll("[data-mooddate]").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isTapGuardBlocking()) return; // v2.0.9: 쓸어내리는 스크롤은 날짜를 열지 않는다 (톡 탭만)
           const key = btn.dataset.mooddate;
           setDiaryView("list");
           setDiaryEditorOpen(true, key);
@@ -2109,6 +2118,7 @@
           triggerHaptic(10);
         });
       });
+      bindTapOnlyGuard(grid);
     }
 
     renderMoodAnalysis(map, year, month);
@@ -2127,11 +2137,11 @@
     });
   });
   const moodPrevBtnEl = document.getElementById("moodPrevBtn");
-  if (moodPrevBtnEl) moodPrevBtnEl.addEventListener("click", () => shiftMoodMonth(-1));
+  if (moodPrevBtnEl) moodPrevBtnEl.addEventListener("click", () => { if (isTapGuardBlocking()) return; shiftMoodMonth(-1); });
   const moodNextBtnEl = document.getElementById("moodNextBtn");
-  if (moodNextBtnEl) moodNextBtnEl.addEventListener("click", () => shiftMoodMonth(1));
+  if (moodNextBtnEl) moodNextBtnEl.addEventListener("click", () => { if (isTapGuardBlocking()) return; shiftMoodMonth(1); });
   const moodAnalysisToggleEl = document.getElementById("moodAnalysisToggle");
-  if (moodAnalysisToggleEl) moodAnalysisToggleEl.addEventListener("click", () => setMoodAnalysisOpen(!moodAnalysisOpen, false));
+  if (moodAnalysisToggleEl) moodAnalysisToggleEl.addEventListener("click", () => { if (isTapGuardBlocking()) return; setMoodAnalysisOpen(!moodAnalysisOpen, false); });
 
   function renderDiary() {
     const entries = readPrefix("diary:")
@@ -3697,7 +3707,7 @@
     setDiaryView, renderMoodView, renderMoodAnalysis, setMoodAnalysisOpen, shiftMoodMonth,
     moodStatsForYear, moodStreak, getDiaryMoodMap, moodFaceSvg,
     buildGcalPayload, buildEventRrule, parseGcalRecurrence, mapGoogleEventToLocal,
-    setTodoFilter, version: "2.0.8"
+    setTodoFilter, version: "2.0.9"
   };
 
   // Initial render

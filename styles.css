@@ -16,22 +16,22 @@
 :root {
   --font: "SUIT Variable", "SUIT", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
 
-  /* Light mode — clean pearl glass & soft sky air (liquidglass.onemorethink.dev v4.0) */
-  --bg-base: #f2f4f8;
-  --mesh-1: rgba(145, 198, 255, 0.30);
-  --mesh-2: rgba(196, 186, 255, 0.24);
-  --mesh-3: rgba(154, 224, 214, 0.18);
-  --mesh-4: rgba(242, 196, 210, 0.14);
+  /* Light mode — clean pearl glass on a calm cool-grey canvas (v2.0.9: pastel rainbow mesh removed) */
+  --bg-base: #f1f2f5;
+  --mesh-1: rgba(142, 176, 224, 0.18);
+  --mesh-2: rgba(180, 188, 210, 0.11);
+  --mesh-3: rgba(160, 188, 198, 0.09);
+  --mesh-4: rgba(192, 196, 208, 0.07);
 
-  --glass-bg: rgba(255, 255, 255, 0.80);
-  --glass-bg-strong: rgba(255, 255, 255, 0.88);
-  --glass-bg-soft: rgba(255, 255, 255, 0.52);
+  --glass-bg: rgba(255, 255, 255, 0.84);
+  --glass-bg-strong: rgba(255, 255, 255, 0.90);
+  --glass-bg-soft: rgba(255, 255, 255, 0.56);
   /* Light glass drops heavy outline — shadow alone lifts it off the page */
   --glass-border: rgba(255, 255, 255, 0.0);
-  --glass-border-subtle: rgba(15, 23, 42, 0.06);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -0.5px 0 rgba(255, 255, 255, 0.45);
-  --glass-shadow: 0 12px 32px rgba(24, 34, 58, 0.07), 0 2px 6px rgba(24, 34, 58, 0.04);
-  --glass-shadow-lg: 0 22px 54px rgba(24, 34, 58, 0.13), 0 4px 14px rgba(24, 34, 58, 0.05);
+  --glass-border-subtle: rgba(15, 23, 42, 0.065);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -0.5px 0 rgba(255, 255, 255, 0.40);
+  --glass-shadow: 0 6px 20px rgba(24, 34, 58, 0.055), 0 1px 3px rgba(24, 34, 58, 0.035);
+  --glass-shadow-lg: 0 16px 40px rgba(24, 34, 58, 0.10), 0 2px 8px rgba(24, 34, 58, 0.045);
 
   --text-primary: #111622;
   --text-secondary: #4e596e;
@@ -71,10 +71,10 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg-base: #0a0b0e;
-    --mesh-1: rgba(70, 125, 245, 0.18);
-    --mesh-2: rgba(120, 96, 220, 0.15);
-    --mesh-3: rgba(34, 170, 152, 0.11);
-    --mesh-4: rgba(210, 90, 130, 0.10);
+    --mesh-1: rgba(64, 102, 172, 0.15);
+    --mesh-2: rgba(94, 102, 132, 0.10);
+    --mesh-3: rgba(58, 100, 110, 0.08);
+    --mesh-4: rgba(86, 92, 110, 0.06);
 
     /* Dark glass: 62% neutral smoked grey rgb(40,40,44) + crisp white rim */
     --glass-bg: rgba(40, 40, 44, 0.62);
@@ -83,8 +83,8 @@
     --glass-border: rgba(255, 255, 255, 0.22);
     --glass-border-subtle: rgba(255, 255, 255, 0.12);
     --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -0.5px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.55);
-    --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.40), 0 2px 8px rgba(0, 0, 0, 0.24);
-    --glass-shadow-lg: 0 24px 58px rgba(0, 0, 0, 0.56), 0 4px 16px rgba(0, 0, 0, 0.34);
+    --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), 0 1px 4px rgba(0, 0, 0, 0.22);
+    --glass-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.50), 0 3px 12px rgba(0, 0, 0, 0.30);
 
     --text-primary: #f5f7fa;
     --text-secondary: #b4bac6;
@@ -147,6 +147,57 @@ body {
   max-width: 780px;
   margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 108px);
+}
+
+/* ===== v2.0.9: Liquid Glass top scroll-edge progressive blur (IMG_0969) =====
+   iOS standalone PWA draws its own solid status-bar tone above the web view (~59pt) and ends it
+   with a hard edge — that was the "unnatural line" above the title. This fixed layer sits at the
+   very top (safe-area included) with a feathered blur + a veil that starts on the status-bar tone
+   and fades to transparent, so the seam becomes a soft gradient and scrolled cards melt into it.
+   Liquid Glass only — the retro iOS 6 sticky top bar is left untouched. */
+:root {
+  --top-veil: rgba(190, 198, 217, 0.94);
+  --top-veil-mid: rgba(202, 210, 226, 0.42);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --top-veil: rgba(24, 25, 31, 0.92);
+    --top-veil-mid: rgba(26, 27, 34, 0.40);
+  }
+}
+.top-blur { display: none; }
+html:not([data-theme="retro"]) .top-blur {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(env(safe-area-inset-top, 0px) + 34px);
+  z-index: 25;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    var(--top-veil) 0%,
+    var(--top-veil) calc(env(safe-area-inset-top, 0px) + 1px),
+    var(--top-veil-mid) calc(env(safe-area-inset-top, 0px) + 11px),
+    transparent 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-mask-image: linear-gradient(to bottom,
+    #000 0%,
+    #000 calc(env(safe-area-inset-top, 0px) + 1px),
+    rgba(0, 0, 0, 0.62) calc(env(safe-area-inset-top, 0px) + 11px),
+    rgba(0, 0, 0, 0.16) calc(env(safe-area-inset-top, 0px) + 22px),
+    transparent calc(env(safe-area-inset-top, 0px) + 34px));
+  mask-image: linear-gradient(to bottom,
+    #000 0%,
+    #000 calc(env(safe-area-inset-top, 0px) + 1px),
+    rgba(0, 0, 0, 0.62) calc(env(safe-area-inset-top, 0px) + 11px),
+    rgba(0, 0, 0, 0.16) calc(env(safe-area-inset-top, 0px) + 22px),
+    transparent calc(env(safe-area-inset-top, 0px) + 34px));
+}
+/* Slightly more headroom under the top edge so the feathered strip never washes the title glyphs */
+html:not([data-theme="retro"]) .app-shell {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 20px);
 }
 
 /* Liquid Glass primitives (liquidglass.onemorethink.dev v4.0, GPU-optimized v2.0.1) */
@@ -303,18 +354,15 @@ body {
   height: 7px;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
 }
 
 .sync-dot.busy {
   background: var(--accent);
-  box-shadow: 0 0 8px var(--accent-glow);
   animation: pulse 1s infinite ease-in-out;
 }
 
 .sync-dot.warn {
   background: #f59e0b;
-  box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
 }
 
 @keyframes pulse {
@@ -1209,10 +1257,10 @@ input[type="time"].field-input {
   width: 54px;
   height: 54px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.52);
-  background: linear-gradient(145deg, #4f96ff, #266ee8);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: linear-gradient(180deg, #2e8fff 0%, #0a72f0 100%);
   color: #fff;
-  box-shadow: inset 0 1px 1px rgba(255,255,255,0.6), 0 12px 26px var(--accent-glow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 16px rgba(10, 114, 240, 0.26);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4654,10 +4702,37 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   height: 46px;
   display: inline-flex;
   border-radius: 50%;
-  box-shadow: 0 4px 10px rgba(24, 34, 58, 0.12);
   flex-shrink: 0;
 }
-.mood-face-icon svg { width: 100%; height: 100%; display: block; }
+.mood-face-icon .mood-orb { width: 100%; height: 100%; }
+
+/* v2.0.9: 순수 신호등 원(orb) — 표정 없음. 리퀴드 글래스 = 반투명 림 + 미세한 상단 스페큘러 유리 렌즈 */
+.mood-orb {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(56% 44% at 34% 24%, var(--orb-hi) 0%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(72% 72% at 68% 84%, var(--orb-lo) 0%, rgba(0, 0, 0, 0) 60%),
+    var(--orb-mid);
+  box-shadow:
+    inset 0 1px 1.2px rgba(255, 255, 255, 0.58),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.16),
+    0 4px 10px rgba(24, 34, 58, 0.16);
+}
+.mood-orb::after {
+  content: "";
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  top: 8%;
+  height: 38%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.06) 100%);
+  pointer-events: none;
+}
 .mood-face-count {
   font-size: 13.5px;
   font-weight: 800;
@@ -4739,8 +4814,13 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   cursor: pointer;
   font-family: var(--font);
   transition: transform var(--dur-base) var(--spring);
+  /* v2.0.9: 캘린더 .day-cell과 동일 — 세로 스크롤을 브라우저에 넘겨 쓸어올리면 바로 스크롤된다 */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
-.mood-day:active { transform: scale(0.88); }
+.mood-day:active { transform: scale(0.94); }
 .mood-day.other { opacity: 0.34; }
 .mood-tile {
   position: relative;
@@ -4760,8 +4840,7 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
-.mood-tile.face { box-shadow: 0 4px 10px rgba(24, 34, 58, 0.14); }
-.mood-tile.face svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.mood-tile.face .mood-orb { width: 100%; height: 100%; }
 .mood-tile.multi {
   background: var(--mood-empty);
   gap: 0;
@@ -4771,15 +4850,23 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   width: 25px;
   height: 25px;
   display: inline-flex;
-  margin: 0 -2px;
+  margin: 0 -3px;
   border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(24, 34, 58, 0.16);
 }
-.mood-tile.multi .mood-mini-face svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.mood-tile.multi .mood-mini-face .mood-orb {
+  width: 100%;
+  height: 100%;
+  box-shadow:
+    inset 0 1px 0.6px rgba(255, 255, 255, 0.55),
+    0 0 0 1.5px rgba(255, 255, 255, 0.92),
+    0 1px 3px rgba(24, 34, 58, 0.18);
+}
 .mood-day.today .mood-tile {
   box-shadow: 0 0 0 2.5px var(--bg-base), 0 0 0 5px var(--mood-today);
 }
-.mood-day.today .mood-tile.face { box-shadow: 0 0 0 2.5px var(--bg-base), 0 0 0 5px var(--mood-today), 0 4px 10px rgba(24,34,58,0.14); }
+.mood-day.today .mood-tile.face {
+  box-shadow: 0 0 0 2.5px var(--bg-base), 0 0 0 5px var(--mood-today);
+}
 .mood-day.today .mood-tile.empty { color: var(--mood-today); font-weight: 800; }
 .mood-analysis-toggle {
   display: flex;
@@ -4833,7 +4920,9 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
 }
 .mood-stat-value small { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-left: 1px; }
 .mood-stat-value .mood-stat-face { width: 18px; height: 18px; display: inline-flex; }
-.mood-stat-value .mood-stat-face svg { width: 100%; height: 100%; display: block; }
+.mood-stat-value .mood-stat-face .mood-orb { width: 100%; height: 100%; }
+.mood-stat-value .mood-stat-face .mood-orb::after { display: none; }
+.mood-stat-value .mood-stat-face .mood-orb { box-shadow: inset 0 1px 0.6px rgba(255,255,255,.5), 0 1px 2px rgba(24,34,58,.16); }
 .mood-ratio-title {
   display: flex;
   justify-content: space-between;
@@ -4886,6 +4975,31 @@ html[data-theme="retro"] .mood-stat {
 html[data-theme="retro"] .mood-analysis-toggle { border-top-color: #b5bec9; }
 html[data-theme="retro"] .mood-nav-btn { border-radius: 6px; color: #2c5f9e; }
 html[data-theme="retro"] .mood-total { color: #1c2430; }
+/* v2.0.9: 레트로(iOS 6) — 스큐어모픽 유리 렌즈/보석 느낌의 반짝임 (표정 없음) */
+html[data-theme="retro"] .mood-orb {
+  background:
+    radial-gradient(66% 46% at 50% 6%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0) 68%),
+    linear-gradient(180deg, var(--orb-hi) 0%, var(--orb-mid) 48%, var(--orb-mid) 52%, var(--orb-lo) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.26),
+    0 1px 3px rgba(0, 0, 0, 0.32);
+  border: 0.6px solid rgba(0, 0, 0, 0.24);
+}
+html[data-theme="retro"] .mood-orb::after {
+  left: 13%;
+  right: 13%;
+  top: 5%;
+  height: 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.08) 100%);
+}
+html[data-theme="retro"] .mood-tile.multi {
+  background: linear-gradient(180deg, #e9ecf0 0%, #dfe4ea 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+html[data-theme="retro"] .mood-tile.multi .mood-mini-face .mood-orb {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.30);
+}
 
 /* ---------- Accessibility: focus rings + touch targets ---------- */
 button:focus-visible,

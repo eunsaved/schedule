@@ -11,17 +11,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="일정">
 <meta name="theme-color" content="#f3f6fc">
-<link rel="stylesheet" href="./styles.css?v=18">
+<link rel="stylesheet" href="./styles.css?v=19">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
+<!-- v2.0.9: Liquid Glass top progressive blur (feathered scroll edge — IMG_0969) -->
+<div class="top-blur" aria-hidden="true"></div>
 
 <div class="app-shell">
   <header class="topbar">
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.0.8</span>
+        <span class="version-pill" id="versionPill">v2.0.9</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -226,7 +228,7 @@
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.8</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.0.9</span>
       </div>
     </div>
   </section>
@@ -610,6 +612,6 @@
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
-<script src="./app.js?v=18" defer></script>
+<script src="./app.js?v=19" defer></script>
 </body>
 </html>
