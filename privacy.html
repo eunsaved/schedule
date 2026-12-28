@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보처리방침 · 일정</title>
+<style>
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:#fff;color:#111827;font-family:"SUIT Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;letter-spacing:-0.02em;line-height:1.65}
+  main{max-width:640px;margin:0 auto;padding:40px 22px 64px}
+  h1{font-size:24px;letter-spacing:-0.04em;margin:0 0 6px}
+  .sub{color:#6b7280;font-size:13px;margin:0 0 28px}
+  h2{font-size:16px;letter-spacing:-0.03em;margin:26px 0 8px}
+  p,li{font-size:14.5px;color:#374151;margin:0 0 8px;word-break:keep-all}
+  ul{padding-left:18px;margin:0 0 8px}
+  a{color:#4124B2}
+  footer{margin-top:36px;font-size:12.5px;color:#9ca3af}
+</style>
+</head>
+<body>
+<main>
+  <h1>개인정보처리방침</h1>
+  <p class="sub">일정 웹앱 · 최종 수정 2026-12-28</p>
+
+  <p>「일정」은 개인이 직접 사용하는 개인용 웹앱(PWA)이며, 수집하는 정보를 최소한으로 유지합니다.</p>
+
+  <h2>1. 저장되는 데이터</h2>
+  <ul>
+    <li>일정·할 일·일기·메모는 사용자의 기기(브라우저 저장소, localStorage)에만 저장됩니다.</li>
+    <li>사용자가 직접 Google Drive 백업을 켜거나 실행하면, 백업 파일은 사용자 본인의 Google Drive 앱 전용 숨김 공간(appDataFolder)에만 저장됩니다.</li>
+  </ul>
+
+  <h2>2. Google 계정 권한</h2>
+  <ul>
+    <li>Google Drive(appDataFolder): 백업 파일 저장·복원에만 사용합니다.</li>
+    <li>Google Calendar(calendar.events): 일정 동기화에만 사용합니다.</li>
+    <li>Google Tasks: 할 일 동기화에만 사용합니다.</li>
+    <li>위 권한으로 읽은 내용은 동기화 목적 외에는 사용하지 않으며, 제3자에게 제공하지 않습니다.</li>
+  </ul>
+
+  <h2>3. 토큰 보관(Cloudflare Worker)</h2>
+  <p>1시간 만료되는 Google 액세스 토큰을 자동으로 갱신하기 위해, Google OAuth 리프레시 토큰은 사용자 본인의 Cloudflare Worker(Workers KV)에 암호화된 세션으로만 보관하며, 인증 토큰 갱신 중계 목적으로만 사용합니다. 앱에는 리프레시 토큰을 내려주지 않습니다.</p>
+
+  <h2>4. 제3자 제공·광고</h2>
+  <p>데이터를 판매하거나 제3자에게 제공하지 않으며, 광고·추적 도구를 사용하지 않습니다.</p>
+
+  <h2>5. 삭제</h2>
+  <p>앱의 「연결 해제」를 누르면 기기의 토큰과 Worker 세션이 삭제됩니다. 기기 데이터는 앱의 휴지통 또는 브라우저 사이트 데이터 삭제로 지울 수 있고, Google Drive 백업 파일은 Drive에서 직접 삭제할 수 있습니다.</p>
+
+  <footer>문의: eunsaved@gmail.com · <a href="./terms.html">이용약관</a></footer>
+</main>
+</body>
+</html>
