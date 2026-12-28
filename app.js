@@ -4437,7 +4437,7 @@
         localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER);
         localStorage.setItem("cfg:gdriveConnected", "1");
         updateGdriveUI();
-        autoPushMissingGoogleItems("token-refresh"); // v2.1.8: 새 토큰 확보 직후 기존 로컬 항목 자동 업로드
+        autoSyncGoogle("token-refresh"); // v2.1.9: 새 토큰 확보 직후 양방향 자동 동기화(push→pull)
         return data.access_token;
       } catch (_) {
         return null; // 오프라인·네트워크 오류 — 캐시 토큰이 살아 있으면 그대로 쓴다
@@ -4668,7 +4668,7 @@
           localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER); // v2.0.7: Calendar + Tasks scope granted
           setGdriveConnected(true); // 토큰 획득 = Google 연결됨 (배지 즉시 갱신 + 저장)
           updateGdriveUI();
-          autoPushMissingGoogleItems("login"); // v2.1.8: OAuth 연결 직후 기존 로컬 항목 자동 업로드
+          autoSyncGoogle("login"); // v2.1.9: OAuth 연결 직후 양방향 자동 동기화(push→pull, 즉시 1회 허용)
           resolve(resp.access_token);
         }
       });
@@ -4878,6 +4878,45 @@
     return null;
   }
 
+  // ===== v2.1.9: pull이 편집 중·방금 바꾼 로컬 항목을 덮어쓰지 않게 하는 보호 장치 =====
+  // 1) 이 항목의 push(syncTodoToGoogle/syncEventToGoogle)가 진행 중이거나 끝난 지 10초 이내면
+  //    아직 Google 응답이 예전 상태일 수 있으므로 pull 병합에서 건너뛴다(완료 토글 직후 되돌림 방지).
+  // 2) 편집 시트(todoSheet/eventSheet)가 그 항목을 열고 있으면 저장 전 입력값이 있으므로 건너뛴다.
+  const GOOGLE_PULL_LOCAL_GRACE_MS = 10 * 1000;
+  const googleLocalPushCount = Object.create(null);
+  const googleLocalPushAt = Object.create(null);
+
+  function googleLocalPushKey(prefix, id) { return `${prefix}:${id}`; }
+  function markGoogleLocalPushStart(prefix, id) {
+    const k = googleLocalPushKey(prefix, id);
+    googleLocalPushCount[k] = (googleLocalPushCount[k] || 0) + 1;
+    googleLocalPushAt[k] = Date.now();
+  }
+  function markGoogleLocalPushEnd(prefix, id) {
+    const k = googleLocalPushKey(prefix, id);
+    googleLocalPushCount[k] = Math.max(0, (googleLocalPushCount[k] || 0) - 1);
+    googleLocalPushAt[k] = Date.now();
+  }
+  function isGoogleLocalEditRecent(prefix, id) {
+    const k = googleLocalPushKey(prefix, id);
+    if ((googleLocalPushCount[k] || 0) > 0) return true;
+    const at = googleLocalPushAt[k] || 0;
+    return at > 0 && (Date.now() - at) < GOOGLE_PULL_LOCAL_GRACE_MS;
+  }
+  function isGoogleLocalItemBeingEdited(prefix, id) {
+    try {
+      const sheetId = prefix === "todo" ? "todoSheet" : (prefix === "ev" ? "eventSheet" : "");
+      if (!sheetId) return false;
+      const sheet = document.getElementById(sheetId);
+      if (!sheet || !sheet.classList || !sheet.classList.contains("open")) return false;
+      const editingId = prefix === "todo" ? editingTodoId : editingEventId;
+      return !!editingId && editingId === id;
+    } catch (_) { return false; }
+  }
+  function isGoogleLocalItemProtected(prefix, id) {
+    return isGoogleLocalEditRecent(prefix, id) || isGoogleLocalItemBeingEdited(prefix, id);
+  }
+
   function updateGoogleSyncUI() {
     const gc = document.getElementById("gcalSyncToggle");
     if (gc) { const on = isGcalSyncOn(); gc.classList.toggle("on", on); gc.setAttribute("aria-pressed", String(on)); }
@@ -4993,6 +5032,7 @@
     if (googlePushInFlight && googlePushPromise) { try { await googlePushPromise; } catch (_) {} if (!isGcalSyncOn()) return false; }
     const token = await getGoogleBgTokenAsync();
     if (!token) return false;
+    markGoogleLocalPushStart("ev", evId); // v2.1.9: push 중·직후 pull이 방금 편집한 항목을 되돌리지 않게
     try {
       let ev = null;
       try { ev = JSON.parse(localStorage.getItem(`ev:${evId}`) || "null"); } catch (_) { ev = null; }
@@ -5001,6 +5041,8 @@
       return await gcalCreateEvent(evId, token);
     } catch (_) {
       return false; // silent in the background (401 already dropped the cached token)
+    } finally {
+      markGoogleLocalPushEnd("ev", evId);
     }
   }
 
@@ -5053,6 +5095,7 @@
     if (googlePushInFlight && googlePushPromise) { try { await googlePushPromise; } catch (_) {} if (!isGtasksSyncOn()) return false; }
     const token = await getGoogleBgTokenAsync();
     if (!token) return false;
+    markGoogleLocalPushStart("todo", todoId); // v2.1.9: push 중·직후 pull이 방금 토글·편집한 항목을 되돌리지 않게
     try {
       let todo = null;
       try { todo = JSON.parse(localStorage.getItem(`todo:${todoId}`) || "null"); } catch (_) { todo = null; }
@@ -5061,6 +5104,8 @@
       return await gtaskCreateTodo(todoId, token);
     } catch (_) {
       return false;
+    } finally {
+      markGoogleLocalPushEnd("todo", todoId);
     }
   }
 
@@ -5139,7 +5184,12 @@
     return { title: g.summary || "(제목 없음)", location: g.location || "", notes: g.description || "", all_day: false, startDate: s.date, endDate, startTime: s.time, endTime: e ? e.time : s.time, repeat: rec.repeat, repeatUntil: rec.repeatUntil };
   }
 
+  // v2.1.9: pull은 이제 숫자 대신 변경 통계를 반환한다.
+  // { count, added, updated, unchanged, skipped, changed } — 실제로 값이 바뀐 항목만 localStorage에 쓰고,
+  // changed=false면 호출자가 화면을 다시 그리지 않는다(스크롤·입력 중 깜빡임 방지).
   async function pullGoogleCalendarEvents(token) {
+    const stats = { count: 0, added: 0, updated: 0, unchanged: 0, skipped: 0, changed: false };
+    const SYNC_FIELDS = ["title", "location", "notes", "all_day", "startDate", "endDate", "startTime", "endTime", "repeat", "repeatUntil"];
     const nowMs = Date.now();
     const timeMin = new Date(nowMs - 90 * 86400000).toISOString();
     const timeMax = new Date(nowMs + 180 * 86400000).toISOString();
@@ -5150,17 +5200,30 @@
     if (!res.ok) throw new Error(`Google 캘린더 불러오기 실패 (${res.status})`);
     const data = await res.json();
     const items = Array.isArray(data.items) ? data.items : [];
-    let count = 0;
     items.forEach((g) => {
       if (!g || g.status === "cancelled" || !g.id) return;
       const mapped = mapGoogleEventToLocal(g);
       if (!mapped) return;
       const existingKey = findLocalKeyByField("ev:", "gcalId", g.id);
       if (existingKey) {
+        const localId = existingKey.slice(3);
+        if (isGoogleLocalItemProtected("ev", localId)) { stats.skipped += 1; stats.count += 1; return; } // v2.1.9: 편집 중·방금 저장한 항목 보호
         let ex = null;
         try { ex = JSON.parse(localStorage.getItem(existingKey) || "null"); } catch (_) { ex = null; }
-        const merged = { ...(ex || {}), ...mapped, calendar: (ex && ex.calendar) || "개인", gcalId: g.id };
-        localStorage.setItem(existingKey, JSON.stringify(merged));
+        const prev = ex || {};
+        const merged = { ...prev, ...mapped, calendar: prev.calendar || "개인", gcalId: g.id };
+        const differs = SYNC_FIELDS.some((f) => {
+          const a = prev[f] === undefined || prev[f] === null ? (f === "all_day" ? false : "") : prev[f];
+          const b = merged[f] === undefined || merged[f] === null ? (f === "all_day" ? false : "") : merged[f];
+          return a !== b;
+        });
+        if (differs) {
+          localStorage.setItem(existingKey, JSON.stringify(merged));
+          stats.updated += 1;
+          stats.changed = true;
+        } else {
+          stats.unchanged += 1;
+        }
       } else {
         const key = `ev:${stableGoogleLocalId("gc_", g.id)}`;
         if (!localStorage.getItem(key)) { // never overwrite an unrelated local-only event that happens to share the key
@@ -5171,57 +5234,98 @@
             repeat: mapped.repeat || "", repeatUntil: mapped.repeatUntil || "",
             calendar: "개인", gcalId: g.id, createdAt: Date.now()
           }));
+          stats.added += 1;
+          stats.changed = true;
+        } else {
+          stats.unchanged += 1;
         }
       }
-      count += 1;
+      stats.count += 1;
     });
-    return count;
+    return stats;
   }
 
+  // v2.1.9: nextPageToken을 최대 5페이지(500건)까지 따라가 완료된 항목을 놓치지 않는다.
+  // status === "completed" → done: true, "needsAction" → done: false.
+  // done이 false→true / true→false로 바뀐 건수를 doneCompleted / doneReopened로 돌려준다.
   async function pullGoogleTasks(token) {
-    const url = `${GTASKS_API}?showCompleted=true&showHidden=true&maxResults=100`;
-    const res = await googleApiFetch(token, url, { method: "GET" });
-    if (res.status === 403) throw new Error("Google Tasks 권한이 부족해요. '지금 동기화'를 다시 눌러 권한을 허용해 주세요");
-    if (!res.ok) throw new Error(`Google Tasks 불러오기 실패 (${res.status})`);
-    const data = await res.json();
-    const items = Array.isArray(data.items) ? data.items : [];
-    let count = 0;
-    items.forEach((t) => {
-      if (!t || !t.id || t.deleted) return;
-      const title = String(t.title || "").trim();
-      if (!title) return; // hidden / empty completed leftovers carry no title
-      const mapped = { title, notes: t.notes || "", due: t.due ? String(t.due).slice(0, 10) : "", done: t.status === "completed" };
-      const existingKey = findLocalKeyByField("todo:", "gtaskId", t.id);
-      if (existingKey) {
-        let ex = null;
-        try { ex = JSON.parse(localStorage.getItem(existingKey) || "null"); } catch (_) { ex = null; }
-        const merged = {
-          ...(ex || {}),
-          ...mapped,
-          // local-only fields stay as they are
-          list: (ex && ex.list) || "개인",
-          priority: (ex && ex.priority) || "mid",
-          flagged: !!(ex && ex.flagged),
-          subtasks: (ex && Array.isArray(ex.subtasks)) ? ex.subtasks : [],
-          repeat: (ex && ex.repeat) || "none",
-          dueTime: (ex && ex.dueTime) || "",
-          createdAt: (ex && ex.createdAt) || Date.now(),
-          gtaskId: t.id
-        };
-        localStorage.setItem(existingKey, JSON.stringify(merged));
-      } else {
-        const key = `todo:${stableGoogleLocalId("gt_", t.id)}`;
-        if (!localStorage.getItem(key)) {
-          localStorage.setItem(key, JSON.stringify({
-            ...mapped,
-            dueTime: "", list: "개인", priority: "mid", repeat: "none",
-            flagged: false, subtasks: [], createdAt: Date.now(), gtaskId: t.id
-          }));
-        }
+    const stats = { count: 0, added: 0, updated: 0, unchanged: 0, skipped: 0, doneCompleted: 0, doneReopened: 0, pages: 0, changed: false };
+    const MAX_PAGES = 5;
+    const SYNC_FIELDS = ["title", "notes", "due", "done"];
+    let pageToken = "";
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const url = `${GTASKS_API}?showCompleted=true&showHidden=true&maxResults=100${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
+      const res = await googleApiFetch(token, url, { method: "GET" });
+      if (res.status === 403) throw new Error("Google Tasks 권한이 부족해요. '지금 동기화'를 다시 눌러 권한을 허용해 주세요");
+      if (!res.ok) {
+        if (page === 0) throw new Error(`Google Tasks 불러오기 실패 (${res.status})`);
+        console.warn("[gtasks] 추가 페이지 불러오기 실패", res.status);
+        break;
       }
-      count += 1;
-    });
-    return count;
+      const data = await res.json();
+      stats.pages += 1;
+      const items = Array.isArray(data.items) ? data.items : [];
+      items.forEach((t) => {
+        if (!t || !t.id || t.deleted) return;
+        const title = String(t.title || "").trim();
+        if (!title) return; // hidden / empty completed leftovers carry no title
+        const mapped = { title, notes: t.notes || "", due: t.due ? String(t.due).slice(0, 10) : "", done: t.status === "completed" };
+        const existingKey = findLocalKeyByField("todo:", "gtaskId", t.id);
+        if (existingKey) {
+          const localId = existingKey.slice(5);
+          if (isGoogleLocalItemProtected("todo", localId)) { stats.skipped += 1; stats.count += 1; return; } // v2.1.9: 편집 중·방금 토글한 항목 보호
+          let ex = null;
+          try { ex = JSON.parse(localStorage.getItem(existingKey) || "null"); } catch (_) { ex = null; }
+          const prev = ex || {};
+          const merged = {
+            ...prev,
+            ...mapped,
+            // local-only fields stay as they are
+            list: prev.list || "개인",
+            priority: prev.priority || "mid",
+            flagged: !!prev.flagged,
+            subtasks: Array.isArray(prev.subtasks) ? prev.subtasks : [],
+            repeat: prev.repeat || "none",
+            dueTime: prev.dueTime || "",
+            createdAt: prev.createdAt || Date.now(),
+            gtaskId: t.id
+          };
+          const prevDone = !!prev.done;
+          const differs = SYNC_FIELDS.some((f) => {
+            if (f === "done") return prevDone !== mapped.done;
+            return (prev[f] || "") !== (mapped[f] || "");
+          });
+          if (differs) {
+            if (prevDone !== mapped.done) {
+              if (mapped.done) stats.doneCompleted += 1;
+              else stats.doneReopened += 1;
+            }
+            localStorage.setItem(existingKey, JSON.stringify(merged));
+            stats.updated += 1;
+            stats.changed = true;
+          } else {
+            stats.unchanged += 1;
+          }
+        } else {
+          const key = `todo:${stableGoogleLocalId("gt_", t.id)}`;
+          if (!localStorage.getItem(key)) {
+            localStorage.setItem(key, JSON.stringify({
+              ...mapped,
+              dueTime: "", list: "개인", priority: "mid", repeat: "none",
+              flagged: false, subtasks: [], createdAt: Date.now(), gtaskId: t.id
+            }));
+            stats.added += 1;
+            stats.changed = true;
+          } else {
+            stats.unchanged += 1;
+          }
+        }
+        stats.count += 1;
+      });
+      pageToken = data.nextPageToken ? String(data.nextPageToken) : "";
+      if (!pageToken) break;
+    }
+    return stats;
   }
 
   // ===== v2.1.8: 연결 전부터 기기에 있던 일정·할 일을 Google로 올리는(push) 경로 =====
@@ -5230,10 +5334,8 @@
   // 다시 올리지 않으므로 중복이 생기지 않는다.
   // 자동 실행(연결 직후 · 앱 실행 · 앱 복귀)과 "지금 동기화" 버튼이 같은 경로를 쓰며,
   // googlePushInFlight 플래그로 두 번 겹쳐 불려도 POST가 겹치지 않게 한다.
-  const GOOGLE_AUTO_PUSH_INTERVAL_MS = 60 * 1000;
   let googlePushInFlight = false;
   let googlePushPromise = null;
-  let googleAutoPushLastAt = 0;
 
   function isGoogleLocalItemTrashed(data) {
     return !data || typeof data !== "object" || data.deletedAt != null || data.trashed === true || data.inTrash === true;
@@ -5301,45 +5403,105 @@
     return googlePushPromise;
   }
 
-  // 팝업 없이 조용히: 유효한 캐시 토큰이 있을 때만 기존 항목을 올린다. 실패해도 다음 복귀·"지금 동기화"에서 다시 시도된다.
-  // 자동 실행은 직전 자동 실행에서 60초가 지나야 다시 돈다(앱 복귀가 잦아도 반복 호출하지 않음).
-  function autoPushMissingGoogleItems(reason) {
-    if (googlePushInFlight) return;
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
-    if (!isGcalSyncOn() && !isGtasksSyncOn()) return;
-    if (localStorage.getItem("cfg:gdriveConnected") !== "1") return;
-    const nowMs = Date.now();
-    if (nowMs - googleAutoPushLastAt < GOOGLE_AUTO_PUSH_INTERVAL_MS) return;
+  // ===== v2.1.9: 자동 양방향 동기화(push → pull) =====
+  // 팝업 없이 조용히: 유효한 캐시 토큰이 있을 때만 기존 항목을 올리고(push) 바로 이어서 Google의
+  // 변경(완료 표시·되돌림·제목·메모·날짜 등)을 가져온다(pull). 실패해도 다음 복귀·주기 실행·"지금 동기화"에서 다시 시도한다.
+  // 자동 실행은 직전 자동 동기화에서 60초가 지나야 다시 돈다(단, OAuth 연결 직후 "login"은 즉시 1회 허용).
+  // googleSyncInFlight: 자동 동기화 전체(push+일) 겹침 방지, googlePullInFlight: pull 자체 겹침 방지.
+  const GOOGLE_AUTO_SYNC_INTERVAL_MS = 60 * 1000;
+  let googleSyncInFlight = false;
+  let googleSyncPromise = null;
+  let googleAutoSyncLastAt = 0;
+  let lastGoogleAutoSyncStats = null;
+
+  function autoSyncGoogle(reason) {
+    if (googleSyncInFlight && googleSyncPromise) return googleSyncPromise;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return Promise.resolve(null);
+    if (!isGcalSyncOn() && !isGtasksSyncOn()) return Promise.resolve(null);
+    if (localStorage.getItem("cfg:gdriveConnected") !== "1") return Promise.resolve(null);
     const token = getValidGdriveToken();
-    if (!token) return;
-    googleAutoPushLastAt = nowMs;
-    pushMissingGoogleItems(token)
-      .then((res) => {
-        if (res && (res.calCreated || res.taskCreated)) {
-          console.info(`[google] 기존 항목 자동 업로드(${reason}) — 캘린더 +${res.calCreated} · 할 일 +${res.taskCreated}`);
+    if (!token) return Promise.resolve(null); // 팝업 없는 자동 실행은 유효 토큰이 있을 때만
+    const nowMs = Date.now();
+    if (reason !== "login" && nowMs - googleAutoSyncLastAt < GOOGLE_AUTO_SYNC_INTERVAL_MS) return Promise.resolve(null);
+    googleAutoSyncLastAt = nowMs;
+    googleSyncInFlight = true;
+    googleSyncPromise = (async () => {
+      try {
+        const push = await pushMissingGoogleItems(token);
+        const res = await pullGoogleSync(token, { auto: true });
+        lastGoogleAutoSyncStats = { reason, at: Date.now(), push, pull: res };
+        const parts = [];
+        if (push && push.calCreated) parts.push(`캘린더 +${push.calCreated}건 업로드`);
+        if (push && push.taskCreated) parts.push(`할 일 +${push.taskCreated}건 업로드`);
+        if (res && res.doneCompleted) parts.push(`완료 처리 +${res.doneCompleted}`);
+        if (res && res.doneReopened) parts.push(`완료 해제 ${res.doneReopened}`);
+        if (res && res.calAdded) parts.push(`캘린더 새 일정 +${res.calAdded}`);
+        if (res && res.calUpdated) parts.push(`캘린더 변경 ${res.calUpdated}`);
+        if (res && res.taskAdded) parts.push(`할 일 새 항목 +${res.taskAdded}`);
+        if (res && res.taskUpdated) parts.push(`할 일 변경 ${res.taskUpdated}`);
+        if (parts.length) {
+          console.info(`[google] 자동 동기화(${reason}) — ${parts.join(" · ")}`);
+          try { gStatus(`자동 동기화됨 ${pad(new Date().getHours())}:${pad(new Date().getMinutes())} — ${parts.join(" · ")}`); } catch (_) {}
         }
-      })
-      .catch((err) => {
-        console.warn(`[google] 기존 항목 자동 업로드 실패(${reason})`, err && err.message);
-      });
+        if (res && res.errors && res.errors.length) console.warn(`[google] 자동 동기화 일부 실패(${reason})`, res.errors[0]);
+        return { push, pull: res };
+      } catch (err) {
+        if (err && err.unauthorized) {
+          clearGdriveTokenCache(); // 401: 캐시 토큰만 비우고 조용히 종료(팝업 없음)
+          try { updateGdriveUI(); } catch (_) {}
+        } else {
+          console.warn(`[google] 자동 동기화 실패(${reason})`, err && err.message);
+        }
+        return null;
+      } finally {
+        googleSyncInFlight = false;
+        googleSyncPromise = null;
+      }
+    })();
+    return googleSyncPromise;
   }
 
-  async function pullGoogleSync(token) {
-    let cal = 0;
-    let tasks = 0;
-    const errors = [];
-    if (isGcalSyncOn()) {
-      try { cal = await pullGoogleCalendarEvents(token); }
-      catch (err) { if (err && err.unauthorized) throw err; errors.push(err.message || "캘린더 동기화에 실패했어요"); }
-    }
-    if (isGtasksSyncOn()) {
-      try { tasks = await pullGoogleTasks(token); }
-      catch (err) { if (err && err.unauthorized) throw err; errors.push(err.message || "할 일 동기화에 실패했어요"); }
-    }
-    renderCalendarAll();
-    renderTodos();
-    updateSyncUI();
-    return { cal, tasks, calOn: isGcalSyncOn(), tasksOn: isGtasksSyncOn(), errors };
+  let googlePullInFlight = false;
+  let googlePullPromise = null;
+
+  function pullGoogleSync(token, opts = {}) {
+    if (googlePullInFlight && googlePullPromise) return googlePullPromise;
+    googlePullInFlight = true;
+    googlePullPromise = (async () => {
+      let calStats = { count: 0, added: 0, updated: 0, skipped: 0, changed: false };
+      let taskStats = { count: 0, added: 0, updated: 0, skipped: 0, doneCompleted: 0, doneReopened: 0, changed: false };
+      const errors = [];
+      if (isGcalSyncOn()) {
+        try { calStats = await pullGoogleCalendarEvents(token); }
+        catch (err) { if (err && err.unauthorized) throw err; errors.push(err.message || "캘린더 동기화에 실패했어요"); }
+      }
+      if (isGtasksSyncOn()) {
+        try { taskStats = await pullGoogleTasks(token); }
+        catch (err) { if (err && err.unauthorized) throw err; errors.push(err.message || "할 일 동기화에 실패했어요"); }
+      }
+      const calChanged = !!calStats.changed;
+      const taskChanged = !!taskStats.changed;
+      const changed = calChanged || taskChanged;
+      // v2.1.9: 실제로 추가·변경된 종류만 다시 그린다(스크롤·입력 중 화면 깜빡임 방지)
+      if (calChanged) renderCalendarAll();
+      if (taskChanged) renderTodos();
+      if (changed || !opts.auto) { updateSyncUI(); updateGoogleSyncUI(); }
+      // v2.1.9: 자동 동기화에서 실제 변경이 있을 때만 한 번(2.5초 디바운스) Drive 백업을 예약한다.
+      if (changed && opts.auto) {
+        try { if (typeof scheduleAutoGdriveBackup === "function" && isGdriveAutoOn()) scheduleAutoGdriveBackup(); } catch (_) {}
+      }
+      return {
+        cal: calStats.count, tasks: taskStats.count, calOn: isGcalSyncOn(), tasksOn: isGtasksSyncOn(), errors,
+        calAdded: calStats.added || 0, calUpdated: calStats.updated || 0, calSkipped: calStats.skipped || 0, calChanged,
+        taskAdded: taskStats.added || 0, taskUpdated: taskStats.updated || 0, taskSkipped: taskStats.skipped || 0, taskChanged,
+        doneCompleted: taskStats.doneCompleted || 0, doneReopened: taskStats.doneReopened || 0,
+        changed, unchanged: !changed
+      };
+    })().finally(() => {
+      googlePullInFlight = false;
+      googlePullPromise = null;
+    });
+    return googlePullPromise;
   }
 
   // ---- Sync sheet controls (계정 · 백업) ----
@@ -5382,6 +5544,11 @@
       const uploadPrefix = uploads.length ? `${uploads.join(" · ")} · ` : "";
       const calPart = res.calOn ? `캘린더 ${res.cal}건` : "캘린더 꺼짐";
       const taskPart = res.tasksOn ? `할 일 ${res.tasks}건` : "Tasks 꺼짐";
+      // v2.1.9: Google에서 완료/되돌림한 건수를 상태줄에 표시
+      const doneParts = [];
+      if (res.doneCompleted > 0) doneParts.push(`완료 ${res.doneCompleted}건 반영`);
+      if (res.doneReopened > 0) doneParts.push(`완료 해제 ${res.doneReopened}건 반영`);
+      const doneSuffix = doneParts.length ? ` (${doneParts.join(" · ")})` : "";
       const pushErrors = [];
       if (push.calOn && push.calFailed > 0) pushErrors.push(`캘린더 ${push.calFailed}건 업로드 실패`);
       if (push.tasksOn && push.taskFailed > 0) pushErrors.push(`할 일 ${push.taskFailed}건 업로드 실패`);
@@ -5389,9 +5556,10 @@
       if (allErrors.length) {
         gStatus(`${uploadPrefix}${calPart} · ${taskPart} — ${allErrors[0]}`);
       } else {
-        gStatus(`${uploadPrefix}${calPart} · ${taskPart} 동기화됨${backedUp ? " · Drive 백업 완료" : ""}`);
+        gStatus(`${uploadPrefix}${calPart} · ${taskPart}${doneSuffix} 동기화됨${backedUp ? " · Drive 백업 완료" : ""}`);
         triggerHaptic(18);
-        showToast(uploads.length ? "기존 항목을 Google에 올리고 동기화를 마쳤어요" : "Google 동기화를 마쳤어요");
+        showToast(uploads.length ? "기존 항목을 Google에 올리고 동기화를 마쳤어요"
+          : (res.doneCompleted > 0 ? `Google에서 완료한 할 일 ${res.doneCompleted}건을 반영했어요` : "Google 동기화를 마쳤어요"));
       }
       updateGdriveUI();
     } catch (err) {
@@ -5413,18 +5581,20 @@
   updateGoogleSyncUI();
   updateGdriveUI();
   // v2.1.7: 상시 연결이면 토큰이 만료돼 있을 때 조용히 미리 갱신해 둔다(팝업 없음).
-  // v2.1.8: 앱 실행 시 유효한 토큰이 이미 있으면 기존 로컬 항목을 자동 업로드, 없으면 갱신 성공 직후 자동 업로드된다.
-  if (getValidGdriveToken()) autoPushMissingGoogleItems("app-load");
+  // v2.1.9: 앱 실행 시 유효한 토큰이 이미 있으면 양방향 자동 동기화(push→pull), 없으면 갱신 성공 직후 자동 실행된다.
+  if (getValidGdriveToken()) autoSyncGoogle("app-load");
   else if (isWorkerConnected()) refreshViaWorker();
-  // 앱을 다시 열거나 오래 켜 둔 동안에도 1시간 만료에 걸리지 않게 주기적으로 확인한다.
+  // 앱을 다시 열거나 오래 켜 둔 동안에도 1시간 만료에 걸리지 않게 주기적으로 확인하고,
+  // 5분마다 조용히 양방향 동기화(push→pull)한다(화면이 보일 때·연결돼 있을 때만).
   setInterval(() => {
     if (document.visibilityState !== "visible") return;
     if (isWorkerConnected() && !getValidGdriveToken()) refreshViaWorker();
+    else autoSyncGoogle("interval");
   }, 5 * 60 * 1000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
     if (isWorkerConnected() && !getValidGdriveToken()) refreshViaWorker();
-    autoPushMissingGoogleItems("resume"); // v2.1.8: 앱 복귀 시(직전 자동 실행 60초 경과 후) 기존 항목 자동 업로드
+    autoSyncGoogle("resume"); // v2.1.9: 앱 복귀 시(직전 자동 동기화 60초 경과 후) push→pull
   });
 
   // v2.1.2: 상태바/theme-color 메타 동기화 — 수조(liquid)·기본(mono)·베리(berry)·민트 초코(mintchoco)는 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
