@@ -823,6 +823,12 @@
     const notes = readPrefix("note:").length;
     const sum = document.getElementById("backupSummaryText");
     if (sum) sum.textContent = `일정 ${evs}건 · 할 일 ${todos}건 · 일기 ${diaries}건 · 메모 ${notes}건`;
+    // v2.1.4: 내 데이터 4칸 컴팩트 그리드 숫자 갱신
+    const counts = { dataCountEv: evs, dataCountTodo: todos, dataCountDiary: diaries, dataCountNote: notes };
+    Object.keys(counts).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(counts[id]);
+    });
     updateGdriveUI();
   }
 
@@ -838,17 +844,24 @@
   function updateGdriveUI() {
     const connected = localStorage.getItem("cfg:gdriveConnected") === "1";
     const last = localStorage.getItem("cfg:gdriveLastBackup") || "";
+    // v2.1.4: 토큰(약 1시간)이 만료됐는데도 '연결됨'으로 보이면 자동 백업이 조용히 멈춘 걸 놓친다.
+    // cfg:gdriveConnected 기록이 있어도 유효 토큰이 없으면 '만료됨'(중립/주의)으로 정직하게 표시.
+    const tokenValid = connected && !!getValidGdriveToken();
+    const expired = connected && !tokenValid;
     const badge = document.getElementById("authBadge");
     const badgeText = document.getElementById("authBadgeText");
     if (badge) {
-      badge.classList.toggle("on", connected);
+      badge.classList.toggle("on", connected && tokenValid);
+      badge.classList.toggle("warn", expired);
       badge.classList.toggle("off", !connected);
     }
-    if (badgeText) badgeText.textContent = connected ? "연결됨" : "미연결";
+    if (badgeText) badgeText.textContent = !connected ? "미연결" : (tokenValid ? "연결됨" : "만료됨");
+    const expireHint = document.getElementById("gdriveExpireHint");
+    if (expireHint) expireHint.style.display = expired ? "block" : "none";
     const lastEl = document.getElementById("gdriveLastBackup");
     if (lastEl) {
       if (last) {
-        lastEl.textContent = `최근 백업: ${last}`;
+        lastEl.textContent = `최근 백업 ${last}`;
         lastEl.style.display = "block";
       } else {
         lastEl.textContent = "";
@@ -4660,12 +4673,11 @@
     if (hint) {
       hint.style.display = (connected && !hasGoogleSyncScope()) ? "block" : "none";
     }
-    // v2.0.8: clarify what the Google connection actually reaches (primary Google calendar; Apple Calendar is not web-accessible)
+    // v2.1.4: 긴 안내 문구는 시트에서 제거 — 호환용 요소는 숨김 상태로 비워 둔다
     const note = document.getElementById("googleConnNote");
     if (note) {
-      note.innerHTML = connected
-        ? `<b>기본 Google 캘린더(primary)</b>와 연동됨 · 애플 캘린더 직접 접근은 웹앱 불가`
-        : `연결하면 <b>기본 Google 캘린더(primary)</b>·Google Tasks·Drive에 연동돼요 · 애플 캘린더·미리알림은 웹앱에서 직접 접근할 수 없어요 (아이폰 캘린더 앱에 Google 계정을 추가한 것은 이 웹앱과 별개)`;
+      note.textContent = "";
+      note.hidden = true;
     }
   }
 
@@ -5199,6 +5211,20 @@
     switchTab, renderCalendarAll, renderDdayStrip, toggleEventPin,
     isTapGuardBlocking, refreshHapticOverlays, isIOS,
     forceHapticOverlays: () => refreshHapticOverlays(true)
+  };
+
+  // v2.1.4 test hook (계정 · 백업 시트 개편: 4칸 데이터 그리드 · 만료됨 배지 · 2열 버튼 · 토글 리스트)
+  window.__scheduleV214 = {
+    version: "2.1.4",
+    normalizeTheme, applyTheme, setTheme: applyTheme,
+    updateSyncUI, updateGdriveUI, updateGoogleSyncUI,
+    openBackupSheet: () => document.getElementById("openSyncBtn").click(),
+    closeBackupSheet: () => hideBackdrop(document.getElementById("syncSheet")),
+    badgeState: () => {
+      const b = document.getElementById("authBadge");
+      const t = document.getElementById("authBadgeText");
+      return { text: t ? t.textContent : null, cls: b ? b.className : null };
+    }
   };
 
   // v2.1.1 test hook (two-tone clean flat theme / theme-color sync / note long-press haptics)

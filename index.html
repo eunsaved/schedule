@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="일정">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="./styles.css?v=25">
+<link rel="stylesheet" href="./styles.css?v=26">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
@@ -25,7 +25,7 @@
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.1.3</span>
+        <span class="version-pill" id="versionPill">v2.1.4</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -258,7 +258,7 @@
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.3</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.4</span>
       </div>
     </div>
   </section>
@@ -559,57 +559,66 @@
       <button type="button" class="icon-btn" data-close="syncSheet" aria-label="닫기"></button>
     </div>
 
-    <div class="backup-box">
-      <strong>내 데이터 요약</strong><br>
-      <span id="backupSummaryText">일정 0건 · 할 일 0건 · 일기 0건 · 메모 0건</span>
-    </div>
+    <!-- v2.1.4: 계정 · 백업 시트 — 간결·심플 개편 (내 데이터 4칸 그리드 · Google 카드 · 파일 백업 2열) -->
+    <section class="backup-box data-sum-card" aria-labelledby="dataSumTitle">
+      <strong class="backup-card-title" id="dataSumTitle">내 데이터</strong>
+      <div class="data-sum-grid">
+        <div class="data-sum-tile"><span class="data-sum-label">일정</span><span class="data-sum-num" id="dataCountEv">0</span></div>
+        <div class="data-sum-tile"><span class="data-sum-label">할 일</span><span class="data-sum-num" id="dataCountTodo">0</span></div>
+        <div class="data-sum-tile"><span class="data-sum-label">일기</span><span class="data-sum-num" id="dataCountDiary">0</span></div>
+        <div class="data-sum-tile"><span class="data-sum-label">메모</span><span class="data-sum-num" id="dataCountNote">0</span></div>
+      </div>
+      <span id="backupSummaryText" class="sr-only">일정 0건 · 할 일 0건 · 일기 0건 · 메모 0건</span>
+    </section>
 
-    <div class="backup-box gdrive-card" style="margin-bottom:12px;">
+    <section class="backup-box gdrive-card" aria-labelledby="googleCardTitle">
       <div class="box-head">
-        <strong>Google 연동 · 백업</strong>
+        <strong class="backup-card-title" id="googleCardTitle">Google</strong>
         <span id="authBadge" class="conn-pill off"><span class="conn-dot"></span><span id="authBadgeText">미연결</span></span>
       </div>
-      <div id="googleConnNote" class="google-conn-note" role="status"></div>
-      <div class="btn-stack" style="gap:8px;margin-top:10px;">
-        <button type="button" class="primary-btn" id="gdriveSaveBtn">Google Drive에 저장</button>
-        <button type="button" class="secondary-btn" id="gdriveLoadBtn">Google Drive에서 불러오기</button>
-      </div>
-      <div class="gdrive-auto-row">
-        <div class="gdrive-auto-text">
-          <strong class="gdrive-auto-title">자동 저장</strong>
-          <span class="gdrive-auto-sub">변경할 때마다 Google Drive에 자동 백업</span>
-        </div>
-        <button type="button" class="toggle on" id="gdriveAutoToggle" aria-pressed="true" aria-label="Google Drive 자동 저장"></button>
-      </div>
-      <div class="gdrive-auto-row">
-        <div class="gdrive-auto-text">
-          <strong class="gdrive-auto-title">Google 캘린더 연동</strong>
-          <span class="gdrive-auto-sub">일정 변경을 Google 캘린더에 자동으로 반영</span>
-        </div>
-        <button type="button" class="toggle on" id="gcalSyncToggle" aria-pressed="true" aria-label="Google 캘린더 연동"></button>
-      </div>
-      <div class="gdrive-auto-row">
-        <div class="gdrive-auto-text">
-          <strong class="gdrive-auto-title">Google Tasks 연동</strong>
-          <span class="gdrive-auto-sub">할 일 변경을 Google Tasks에 자동으로 반영</span>
-        </div>
-        <button type="button" class="toggle on" id="gtasksSyncToggle" aria-pressed="true" aria-label="Google Tasks 연동"></button>
-      </div>
-      <button type="button" class="primary-btn" id="googlePullSyncBtn">지금 동기화</button>
-      <div id="googleScopeHint" class="gdrive-status" style="display:none;">캘린더·할 일 권한을 추가하려면 '지금 동기화'를 눌러 주세요</div>
-      <div id="gdriveLastBackup" class="gdrive-last" style="display:none;"></div>
-      <div id="gdriveStatus" class="gdrive-status"></div>
-      <button type="button" id="gdriveUnlinkBtn" class="link-btn" style="display:none;">연결 해제</button>
-    </div>
+      <div id="googleConnNote" class="google-conn-note" role="status" hidden></div>
 
-    <div class="backup-box" style="margin-bottom:0;">
-      <strong>파일 백업</strong>
+      <div class="gdrive-action-row">
+        <button type="button" class="primary-btn" id="gdriveSaveBtn" aria-label="Google Drive에 백업">백업</button>
+        <button type="button" class="secondary-btn" id="gdriveLoadBtn" aria-label="Google Drive에서 복원">복원</button>
+      </div>
+
+      <div class="gdrive-toggle-list">
+        <div class="gdrive-auto-row">
+          <strong class="gdrive-auto-title">자동 백업</strong>
+          <button type="button" class="toggle on" id="gdriveAutoToggle" aria-pressed="true" aria-label="자동 백업"></button>
+        </div>
+        <div class="gdrive-auto-row">
+          <strong class="gdrive-auto-title">캘린더 연동</strong>
+          <button type="button" class="toggle on" id="gcalSyncToggle" aria-pressed="true" aria-label="캘린더 연동"></button>
+        </div>
+        <div class="gdrive-auto-row">
+          <strong class="gdrive-auto-title">할 일 연동</strong>
+          <button type="button" class="toggle on" id="gtasksSyncToggle" aria-pressed="true" aria-label="할 일 연동"></button>
+        </div>
+      </div>
+
+      <button type="button" class="sync-now-btn" id="googlePullSyncBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01"/><path d="M20.5 4.5V10h-5.5"/></svg><span>지금 동기화</span>
+      </button>
+
+      <div class="gdrive-status-area">
+        <div id="googleScopeHint" class="gdrive-status" style="display:none;">‘지금 동기화’를 누르면 캘린더·할 일 권한을 허용해요</div>
+        <div id="gdriveLastBackup" class="gdrive-last" style="display:none;"></div>
+        <div id="gdriveExpireHint" class="gdrive-expire" style="display:none;">만료됨 — 백업·동기화를 누르면 다시 연결돼요</div>
+        <div id="gdriveStatus" class="gdrive-status"></div>
+      </div>
+      <button type="button" id="gdriveUnlinkBtn" class="link-btn" style="display:none;">연결 해제</button>
+    </section>
+
+    <section class="backup-box file-backup-card" aria-labelledby="fileBackupTitle">
+      <strong class="backup-card-title" id="fileBackupTitle">파일 백업</strong>
       <div class="file-backup-row">
-        <button type="button" class="secondary-btn" id="exportBackupBtn">JSON 저장</button>
-        <button type="button" class="secondary-btn" id="importBackupBtn">JSON 복원</button>
+        <button type="button" class="secondary-btn" id="exportBackupBtn" aria-label="JSON 파일로 내보내기">내보내기</button>
+        <button type="button" class="secondary-btn" id="importBackupBtn" aria-label="JSON 파일에서 가져오기">가져오기</button>
       </div>
       <input type="file" id="importBackupFile" accept="application/json,.json" style="display:none;">
-    </div>
+    </section>
   </div>
 </div>
 
@@ -743,7 +752,7 @@
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
-<script src="./app.js?v=25" defer></script>
+<script src="./app.js?v=26" defer></script>
 <script>
   // v2.0.11: 새 서비스 워커가 제어를 넘겨받으면(예: 예전 캐시 → network-first SW) 한 번 새로고침해
   // HTML·CSS·JS의 버전이 어긋난 채 화면에 남지 않게 한다.

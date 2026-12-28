@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>v2.1.4 seed (temp)</title></head>
+<body style="font-family:system-ui;padding:20px;">
+<pre id="out">seeding…</pre>
+<script>
+(function () {
+  var now = new Date();
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function dk(off){ var d=new Date(now.getFullYear(), now.getMonth(), now.getDate()+off); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  var ts = Date.now();
+  var keys = [];
+  for (var i = 0; i < localStorage.length; i++) {
+    var k = localStorage.key(i);
+    if (k && /^(ev|note|todo|diary|trash):|^cfg:/.test(k)) keys.push(k);
+  }
+  keys.forEach(function (k) { localStorage.removeItem(k); });
+  function ev(title, off, cal, opts) {
+    opts = opts || {};
+    var d = dk(off);
+    return JSON.stringify({ title: title, startDate: d, endDate: d, all_day: opts.all_day !== false, startTime: opts.startTime || "10:00", endTime: opts.endTime || "11:00", calendar: cal, location: opts.location || "", notes: "", repeat: "", repeatUntil: "", pinned: !!opts.pinned, syncToApple: "pending" });
+  }
+  // 일정 3건 (요약 그리드: 일정 3 · 할 일 0 · 일기 2 · 메모 3)
+  localStorage.setItem('ev:seed0a', ev('겨울방학 시작', 0, '개인'));
+  localStorage.setItem('ev:seed0b', ev('친구랑 저녁 약속', 0, '여가', { all_day: false, startTime: '18:30', endTime: '20:30', location: '홍대' }));
+  localStorage.setItem('ev:seed1a', ev('수시 논술', 1, '공식', { all_day: false, startTime: '09:00', endTime: '11:00' }));
+  // 일기 2건
+  function dy(off, mood, title, body) { var d = dk(off); localStorage.setItem('diary:' + d, JSON.stringify({ mood: mood, title: title, body: body, tags: [], updatedAt: ts + off * 1000 })); }
+  dy(0, 'green', '수능 끝나고 여유로운 하루', '오랜만에 늦잠 자고 친구를 만났다.');
+  dy(-1, 'yellow', '조금 피곤했던 날', '일찍 일어나서 볼일 보고 왔다.');
+  // 메모 3건
+  localStorage.setItem('cfg:noteFolders', JSON.stringify([{ id: 'fld_study', name: '공부', createdAt: ts - 3000, order: 1 }]));
+  localStorage.setItem('cfg:noteSort', 'updated');
+  localStorage.setItem('note:seed1', JSON.stringify({ title: '겨울방학 계획', body: '수능 끝나고 준비할 것들', tint: 'blue', pinned: true, folderId: 'fld_study', toggles: [], createdAt: ts - 5000, updatedAt: ts - 1000 }));
+  localStorage.setItem('note:seed2', JSON.stringify({ title: '보고 싶은 영화', body: '12월 말 개봉작 세 편', tint: 'violet', pinned: false, folderId: null, toggles: [], createdAt: ts - 4000, updatedAt: ts - 2000 }));
+  localStorage.setItem('note:seed3', JSON.stringify({ title: '여행 체크리스트', body: '여권, 충전기, 보조배터리', tint: 'violet', pinned: false, folderId: null, toggles: [], createdAt: ts - 3000, updatedAt: ts - 3000 }));
+  // 테마 · Google '연결 기록은 있지만 토큰 만료' 상태
+  localStorage.setItem('cfg:theme', 'liquid');
+  localStorage.setItem('cfg:gdriveConnected', '1');
+  localStorage.setItem('cfg:googleScopeVer', 'cal-tasks-v1');
+  localStorage.setItem('cfg:gdriveLastBackup', '12월 28일 12:55');
+  localStorage.setItem('cfg:gdriveAutoBackup', '1');
+  try { sessionStorage.setItem('activeTab', 'calendar'); } catch (e) {}
+  document.getElementById('out').textContent = 'SEEDED v2.1.4 ' + new Date().toISOString() + ' today=' + dk(0);
+})();
+</script>
+<p><a href="./harness-v214.html?r=1">390px 하네스로 이동</a></p>
+</body></html>

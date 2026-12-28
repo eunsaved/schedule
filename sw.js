@@ -1,9 +1,9 @@
-// 일정 PWA service worker — schedule-pwa-v25
-// build: 2026-12-28 (v2.1.3 · 메모 자동저장 · 폴더 칩 햅틱 · 하단 블러 veil · 일기 한눈에 블록 순서 · D-Day 5개/고정 우선/좌우 스크롤 · 2주 뷰 월간형 칩 · 플랫 3색 새 아이콘 icon-v3 · 신규 '베리' 핑크 테마 · 테마 2×2 그리드: 기본→수조→베리→레트로)
+// 일정 PWA service worker — schedule-pwa-v26
+// build: 2026-12-28 (v2.1.4 · 계정·백업 시트 간결 개편: 내 데이터 4칸 그리드 · Google 카드(만료됨 배지·백업/복원 2열·토글 리스트·보조 지금 동기화) · 파일 백업 2열 · 4개 테마 정리)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
 // · Fonts / icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v25';
+const CACHE = 'schedule-pwa-v26';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v3-192.png',
