@@ -3566,7 +3566,14 @@
     const sheet = document.getElementById("noteSheet");
     sheet._hideToken = (sheet._hideToken || 0) + 1;
     clearTimeout(sheet._closeTimer);
-    sheet.classList.remove("closing");
+    sheet.classList.remove("closing", "swipe-closing");
+    // v2.1.6: 이전 스와이프 뒤로가기 중 닫혔다가 다시 열린 경우에도 페이지 변형이 남지 않게 원복
+    const notePageEl = sheet.querySelector(".note-page");
+    if (notePageEl) {
+      notePageEl.classList.remove("swipe-dragging");
+      notePageEl.style.transition = "";
+      notePageEl.style.transform = "";
+    }
     sheet.classList.add("open");
     const scroller = document.getElementById("notePageScroll");
     if (scroller) scroller.scrollTop = 0;
@@ -3659,6 +3666,127 @@
       if (t && t.closest && t.closest(".note-tool-btn")) return;
       setNoteOptionsOpen(false);
     });
+  })();
+
+  // ===== v2.1.6: 메모 전체 화면 편집기 — 왼쪽 가장자리 슬라이드 뒤로가기 (iOS 네이티브 스와이프) =====
+  // · 화면 왼쪽 가장자리(clientX <= 36px)에서 시작해 오른쪽으로 미는 터치에만 반응해 편집기 안 다른 컨트롤·커서와 충돌하지 않는다.
+  // · 가로 슬라이드로 판정(dx > 8px && |dx| > |dy|)되기 전에는 preventDefault 하지 않아 세로 스크롤(touch-action: pan-y)을 방해하지 않는다.
+  // · 이동 중에는 .note-page 를 transform: translate3d(dx, 0, 0) 로만 움직인다(GPU 합성 전용, 이동 중에만 .swipe-dragging).
+  // · 화면 폭 30% 이상 또는 빠른 플릭이면 기존 뒤로가기 버튼과 같은 hideBackdrop() 경로로 닫으며 미저장 내용을 즉시 자동 저장한다.
+  // · 임계치 미만이면 --ease-smooth 로 부드럽게 원위치(translate3d(0, 0, 0))로 복귀한다.
+  (function bindNoteSwipeBack() {
+    const sheet = document.getElementById("noteSheet");
+    const page = sheet ? sheet.querySelector(".note-page") : null;
+    if (!sheet || !page) return;
+    const EDGE_START = 36;        // 왼쪽 가장자리 시작 허용 폭(px)
+    const H_SLOP = 8;             // 가로 슬라이드 판정 최소 이동(px)
+    const CLOSE_RATIO = 0.30;     // 화면 폭 대비 닫힘 임계치
+    const FLICK_VELOCITY = 0.5;   // px/ms — 짧게 밀어도 닫히는 플릭 속도
+    const FLICK_MIN_DX = 24;      // 플릭으로 닫히는 최소 이동(px)
+    const SETTLE_MS = 260;        // 원위치 복귀 transition(--dur-base 240ms) 정리 시점
+    const st = { tracking: false, dragging: false, touchId: null, startX: 0, startY: 0, dx: 0, width: 0, lastX: 0, lastT: 0, vx: 0, raf: 0, pendingDx: 0 };
+    let settleTimer = 0;
+    let settleToken = 0;
+
+    function applySwipeFrame() {
+      st.raf = 0;
+      page.style.transform = `translate3d(${st.pendingDx}px, 0, 0)`;
+    }
+    function pushSwipeDx(dx) {
+      st.dx = dx;
+      st.pendingDx = dx;
+      if (!st.raf) st.raf = requestAnimationFrame(applySwipeFrame);
+    }
+
+    sheet.addEventListener("touchstart", (e) => {
+      if (!sheet.classList.contains("open") || sheet.classList.contains("closing") || sheet.classList.contains("swipe-closing")) return;
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (t.clientX > EDGE_START) return; // 왼쪽 가장자리에서 시작한 터치만
+      st.tracking = true;
+      st.dragging = false;
+      st.touchId = t.identifier;
+      st.startX = t.clientX;
+      st.startY = t.clientY;
+      st.dx = 0;
+      st.vx = 0;
+      st.pendingDx = 0;
+      st.width = page.getBoundingClientRect().width || window.innerWidth || 390;
+      st.lastX = t.clientX;
+      st.lastT = performance.now();
+    }, { passive: true });
+
+    sheet.addEventListener("touchmove", (e) => {
+      if (!st.tracking) return;
+      let t = null;
+      for (let i = 0; i < e.touches.length; i += 1) {
+        if (e.touches[i].identifier === st.touchId) { t = e.touches[i]; break; }
+      }
+      if (!t) t = e.touches[0];
+      if (!t) return;
+      const dx = t.clientX - st.startX;
+      const dy = t.clientY - st.startY;
+      if (!st.dragging) {
+        // 세로로 더 움직였으면 스크롤에 맡기고 포기
+        if (Math.abs(dy) > H_SLOP && Math.abs(dy) >= Math.abs(dx)) { st.tracking = false; return; }
+        if (dx <= H_SLOP || Math.abs(dx) <= Math.abs(dy)) return; // 아직 가로 슬라이드 아님 → 브라우저 기본 동작(세로 스크롤) 유지
+        st.dragging = true;
+        settleToken += 1;            // 이전 원위치 복귀 정리 타이머 무효화
+        clearTimeout(settleTimer);
+        settleTimer = 0;
+        page.classList.add("swipe-dragging");
+        page.style.transition = "none";
+        triggerHaptic(6);
+      }
+      if (e.cancelable) e.preventDefault(); // 세로 스크롤·브라우저 가장자리 뒤로가기 제스처 차단
+      if (dx <= 0) { pushSwipeDx(0); return; }
+      const now = performance.now();
+      const dt = now - st.lastT;
+      if (dt > 0) {
+        const inst = (t.clientX - st.lastX) / dt;
+        st.vx = st.vx * 0.55 + inst * 0.45;
+      }
+      st.lastX = t.clientX;
+      st.lastT = now;
+      pushSwipeDx(Math.min(dx, st.width));
+    }, { passive: false });
+
+    function endSwipe() {
+      if (!st.tracking) return;
+      const wasDragging = st.dragging;
+      st.tracking = false;
+      st.dragging = false;
+      st.touchId = null;
+      if (!wasDragging) return;
+      if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+      const dx = Math.max(0, st.dx);
+      const width = st.width || window.innerWidth || 390;
+      const quickFlick = st.vx >= FLICK_VELOCITY && dx >= FLICK_MIN_DX;
+      const passed = dx >= width * CLOSE_RATIO || quickFlick;
+      page.classList.remove("swipe-dragging");
+      st.dx = 0;
+      st.vx = 0;
+      if (passed) {
+        // 뒤로가기 버튼과 같은 경로로 닫기 — hideBackdrop 이 미저장 내용을 즉시 flush·목록 갱신 후 220ms 뒤 스타일 정리
+        sheet.classList.add("swipe-closing");
+        page.style.transition = "transform var(--dur-exit) var(--ease-smooth)";
+        page.style.transform = `translate3d(${width}px, 0, 0)`;
+        triggerHaptic(10);
+        hideBackdrop(sheet);
+      } else {
+        // 임계치 미만 — --ease-smooth 로 부드럽게 원위치
+        const token = (settleToken += 1);
+        page.style.transition = "transform var(--dur-base) var(--ease-smooth)";
+        page.style.transform = "translate3d(0, 0, 0)";
+        settleTimer = setTimeout(() => {
+          if (token !== settleToken) return;
+          page.style.transition = "";
+          page.style.transform = "";
+        }, SETTLE_MS);
+      }
+    }
+    sheet.addEventListener("touchend", endSwipe, { passive: true });
+    sheet.addEventListener("touchcancel", endSwipe, { passive: true });
   })();
 
   // ===== v2.0.8: Integrated search (일정 · 할 일 · 일기 · 메모) =====
@@ -4029,6 +4157,12 @@
   function hideBackdrop(bd) {
     if (!bd || !bd.classList.contains("open") || bd.classList.contains("closing")) return;
     if (bd.id === "noteSheet") {
+      // v2.1.6: 스와이프 닫힘이 아닌 경로(뒤로가기 버튼·Escape 등)로 닫을 때 진행 중이던 스와이프 변형은 즉시 원복
+      // (스와이프 닫힘은 endSwipe 에서 inline transition·transform 을 건 뒤 hideBackdrop 을 부르므로 그대로 둔다)
+      if (!bd.classList.contains("swipe-closing")) {
+        const np = bd.querySelector(".note-page");
+        if (np) { np.classList.remove("swipe-dragging"); np.style.transition = ""; np.style.transform = ""; }
+      }
       // v2.1.3: 뒤로가기·닫기 버튼·Escape 직전 — 미저장 변경사항 즉시 저장 (빈 새 메모는 생성하지 않음)
       clearTimeout(noteSaveTimer);
       noteSaveTimer = 0;
@@ -4045,6 +4179,11 @@
       bd.classList.remove("closing", "open");
       bd.style.opacity = "";
       bd.style.transition = "";
+      if (bd.id === "noteSheet") {
+        const np = bd.querySelector(".note-page");
+        if (np) { np.classList.remove("swipe-dragging"); np.style.transition = ""; np.style.transform = ""; }
+        bd.classList.remove("swipe-closing");
+      }
     }, 220);
   }
 
@@ -4960,13 +5099,14 @@
   updateGdriveAutoUI();
   updateGoogleSyncUI();
 
-  // v2.1.2: 상태바/theme-color 메타 동기화 — 수조(liquid)·기본(mono)은 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
-  const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", mono: "#FFFFFF", berry: "#FFFFFF", retro: "#f3f6fc" };
-  // v2.1.3: 테마 4종 — 기본(mono) · 수조(liquid) · 베리(berry, 핑크 #F4569B/#FECBEA) · 레트로(retro)
+  // v2.1.2: 상태바/theme-color 메타 동기화 — 수조(liquid)·기본(mono)·베리(berry)·민트 초코(mintchoco)는 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
+  const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", mono: "#FFFFFF", berry: "#FFFFFF", mintchoco: "#FFFFFF", retro: "#f3f6fc" };
+  // v2.1.6: 테마 5종 — 기본(mono) · 수조(liquid) · 베리(berry, 핑크 #F4569B/#FECBEA) · 민트 초코(mintchoco, 민트 #6CCCB1 · 초코 #473007 · 크림 #F6F8ED) · 레트로(retro)
   function normalizeTheme(theme) {
     if (theme === "retro") return "retro";
     if (theme === "mono") return "mono";
     if (theme === "berry") return "berry";
+    if (theme === "mintchoco") return "mintchoco";
     return "liquid";
   }
   function syncThemeColorMeta(theme) {
@@ -4984,7 +5124,7 @@
     syncThemeColorMeta(th);
     return th;
   }
-  const THEME_TOAST_TEXT = { liquid: "수조 테마를 적용했어요", mono: "기본 테마를 적용했어요", berry: "베리 테마를 적용했어요", retro: "레트로 테마를 적용했어요" };
+  const THEME_TOAST_TEXT = { liquid: "수조 테마를 적용했어요", mono: "기본 테마를 적용했어요", berry: "베리 테마를 적용했어요", mintchoco: "민트 초코 테마를 적용했어요", retro: "레트로 테마를 적용했어요" };
 
   // Initial render
   normalizeDiaryStorage(); // v2.0.10: 옛 다중 신호등 데이터를 하루 1개로 정리

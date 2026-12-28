@@ -7499,6 +7499,154 @@ html[data-theme="retro"] #syncSheet .file-backup-row .secondary-btn {
 }
 
 /* =====================================================================
+   v2.1.6 — 새 테마 ‘민트 초코’(mintchoco) + 테마 5장 균형 그리드 +
+   메모 전체 화면 편집기 왼쪽 가장자리 슬라이드 뒤로가기
+   ===================================================================== */
+
+/* ---------- 신규 ‘민트 초코’(mintchoco) 테마 — 민트 #6CCCB1 · 초코 #473007 · 크림 #F6F8ED + 흰 배경 ----------
+   ‘기본’(mono)·‘베리’(berry)와 같은 클린 플랫 구조: html:not([data-theme="retro"]) 공통 규칙 위에 변수만 교체.
+   html[data-theme] 규칙이라 다크 미디어쿼리보다 뒤에서 이기고, 라이트에서는 항상 흰 배경·흰 글자 조합을 유지한다.
+   (다크 모드는 아래 @media 블록에서 딥 초코 배경 + 민트 포인트로 따로 정의) */
+html[data-theme="mintchoco"] {
+  --tw-deep: #473007;        /* 딥 초코 — 주 강조 풀 컬러 채움 (흰 글자) */
+  --tw-deep-press: #352303;
+  --tw-on-deep: #FFFFFF;
+  --tw-on-deep-soft: #EFE6CF; /* 초코 위 보조 글자 — 크림 */
+  --tw-sky: #6CCCB1;         /* 민트 — 보조 강조 풀 컬러 채움 (딥 초코 글자, 대비 ≈ 6.4:1) */
+  --tw-sky-press: #56B69B;
+  --tw-on-sky: #473007;
+  --tw-paper: #FFFFFF;
+  --tw-mist: #F6F8ED;        /* 크림 — 보조 중립 면 */
+  --tw-mist-2: #E2EEE3;      /* 아주 옅은 민트-크림 틴트 */
+  --tw-ink: #2B1B05;
+  --tw-ink-2: #5B4526;
+  --tw-muted: #7E6B4F;
+  --tw-danger: #C81E3A;
+  --tw-danger-bg: #FCE4E8;
+  --top-veil: #FFFFFF;
+  --top-veil-mid: rgba(255, 255, 255, 0);
+  --sheet-overlay: rgba(43, 25, 4, 0.32);
+  /* 일정 분류 · 우선순위 — 초코 · 민트 계열 톤 */
+  --cat-personal: #473007;
+  --cat-official: #237A62;
+  --cat-leisure: #6CCCB1;
+  --cat-holiday: #8A6A3A;
+  --cat-local: #5B4526;
+  --prio-high: #473007;
+  --prio-mid: #237A62;
+  --prio-low: #A9D9CB;
+  --prio-dot-none: #C9C2B2;
+  --prio-dot-low: #A9D9CB;
+  --prio-dot-mid: #6CCCB1;
+  --prio-dot-high: #473007;
+  --note-tint-blue: #473007;
+  --note-tint-violet: #6CCCB1;
+}
+/* 민트 초코 — 일요일은 딥 민트, 토요일은 초코(--tw-deep) */
+html[data-theme="mintchoco"] .day-cell.sun:not(.today):not(.selected) .day-num,
+html[data-theme="mintchoco"] .week-day-tile.sun:not(.selected) .wd-num,
+html[data-theme="mintchoco"] .week-day-tile.sun:not(.selected) .wd-label { color: #237A62; }
+html[data-theme="mintchoco"] .note-drag-ghost {
+  box-shadow: 0 18px 40px rgba(71, 48, 7, 0.24), 0 4px 10px rgba(71, 48, 7, 0.12);
+}
+html[data-theme="mintchoco"] .toast {
+  box-shadow: 0 10px 26px rgba(71, 48, 7, 0.28);
+}
+html[data-theme="mintchoco"] .sheet { box-shadow: 0 18px 48px rgba(43, 25, 4, 0.22); }
+
+/* 민트 초코 — 전체 화면 메모 편집기 · ⋯ 옵션 팝오버도 초코/민트/크림 토큰으로 (레트로 스큐어모픽은 그대로) */
+html[data-theme="mintchoco"] #noteSheet .note-page,
+html[data-theme="mintchoco"] #noteSheet .note-topbar,
+html[data-theme="mintchoco"] .note-toolbar { background: var(--tw-paper); color: var(--tw-ink); }
+html[data-theme="mintchoco"] .note-round-btn { background: var(--tw-mist); color: var(--tw-ink); }
+html[data-theme="mintchoco"] .note-round-btn:active { background: var(--tw-mist-2); }
+html[data-theme="mintchoco"] .note-done-btn { background: var(--tw-deep); color: var(--tw-on-deep); }
+html[data-theme="mintchoco"] .note-done-btn:active { background: var(--tw-deep-press); }
+html[data-theme="mintchoco"] .note-date-line { color: var(--tw-muted); }
+html[data-theme="mintchoco"] .note-title-input,
+html[data-theme="mintchoco"] .note-body-input,
+html[data-theme="mintchoco"] .note-toggle-title { color: var(--tw-ink); }
+html[data-theme="mintchoco"] .note-toggle-body { color: var(--tw-ink-2); }
+html[data-theme="mintchoco"] .note-title-input::placeholder,
+html[data-theme="mintchoco"] .note-body-input::placeholder,
+html[data-theme="mintchoco"] .note-toggle-title::placeholder,
+html[data-theme="mintchoco"] .note-toggle-body::placeholder { color: var(--tw-muted); opacity: 0.78; }
+html[data-theme="mintchoco"] .note-toggle-chev { background: var(--tw-paper); color: var(--tw-deep); }
+html[data-theme="mintchoco"] .note-toggle-del { color: var(--tw-muted); }
+html[data-theme="mintchoco"] .note-tool-pill { background: var(--tw-mist); }
+html[data-theme="mintchoco"] .note-tool-btn { color: var(--tw-deep); }
+html[data-theme="mintchoco"] .note-tool-btn:active { background: var(--tw-sky); color: var(--tw-on-sky); }
+html[data-theme="mintchoco"] .note-tool-color-dot { background: var(--tw-deep); }
+html[data-theme="mintchoco"] .note-options { background: var(--tw-paper); }
+html[data-theme="mintchoco"] .note-meta-label { color: var(--tw-ink); }
+html[data-theme="mintchoco"] .note-meta-row + .note-meta-row::before { background: var(--tw-mist-2); }
+
+/* 민트 초코 — 다크 모드: 딥 초코 배경 + 민트 주 포인트 · 밀크 초코 보조 포인트 */
+@media (prefers-color-scheme: dark) {
+  html[data-theme="mintchoco"] {
+    --tw-deep: #6CCCB1;
+    --tw-deep-press: #57B79D;
+    --tw-on-deep: #1C1504;
+    --tw-on-deep-soft: #3D2C0B;
+    --tw-sky: #E9DFC4;
+    --tw-sky-press: #D8CBA9;
+    --tw-on-sky: #473007;
+    --tw-paper: #17120A;
+    --tw-mist: #221A0D;
+    --tw-mist-2: #32260F;
+    --tw-ink: #F6F8ED;
+    --tw-ink-2: #D9D0BA;
+    --tw-muted: #A69A80;
+    --tw-danger: #FF8A9C;
+    --tw-danger-bg: #3A1626;
+    --top-veil: #17120A;
+    --top-veil-mid: rgba(23, 18, 10, 0);
+    --sheet-overlay: rgba(0, 0, 0, 0.58);
+    --cat-personal: #6CCCB1;
+    --cat-official: #E9DFC4;
+    --cat-leisure: #57B79D;
+    --cat-holiday: #C9A86A;
+    --cat-local: #8CCFB9;
+    --prio-high: #6CCCB1;
+    --prio-mid: #E9DFC4;
+    --prio-low: #A69A80;
+    --prio-dot-none: #6B6046;
+    --prio-dot-low: #A69A80;
+    --prio-dot-mid: #E9DFC4;
+    --prio-dot-high: #6CCCB1;
+    --note-tint-blue: #6CCCB1;
+    --note-tint-violet: #E9DFC4;
+  }
+  html[data-theme="mintchoco"] .day-cell.sun:not(.today):not(.selected) .day-num,
+  html[data-theme="mintchoco"] .week-day-tile.sun:not(.selected) .wd-num,
+  html[data-theme="mintchoco"] .week-day-tile.sun:not(.selected) .wd-label { color: #6CCCB1; }
+}
+
+/* ---------- 테마 스와치: 민트 초코 ---------- */
+.theme-swatch-mintchoco {
+  background:
+    radial-gradient(circle at 21px 31px, #6CCCB1 0 6.5px, transparent 7px),
+    radial-gradient(circle at 37px 31px, #473007 0 6.5px, transparent 7px),
+    linear-gradient(#473007, #473007) 12px 10px / 25px 7px no-repeat,
+    #F6F8ED;
+}
+
+/* ---------- 테마 선택 그리드: 카드 5장 — 1행 3장(기본·수조·베리) + 2행 2장(민트 초코·레트로) ----------
+   6열 그리드에서 1~3번째는 2열씩(3장), 4~5번째는 3열씩(2장) 차지해 마지막 ‘레트로’가 어정쩡하게 남지 않는다. */
+.theme-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.theme-grid > .theme-card { grid-column: span 2; }
+.theme-grid > .theme-card:nth-child(4),
+.theme-grid > .theme-card:nth-child(5) { grid-column: span 3; }
+
+/* ---------- 메모 전체 화면 편집기: 왼쪽 가장자리 슬라이드 뒤로가기 (v2.1.6) ----------
+   · 손가락을 따라가는 동안은 JS가 .note-page 에 inline transform: translate3d(dx,0,0) 만 갱신한다(GPU 합성 전용).
+   · 이동 중에만 .swipe-dragging 으로 will-change: transform 을 켠다(상시 will-change 금지).
+   · 닫힘: .swipe-closing 이 notePageOut 키프레임을 끄고 inline transition(--dur-exit + --ease-smooth)으로
+     화면 오른쪽 밖까지 이어서 미끄러진 뒤, hideBackdrop() 정리(220ms)에서 스타일을 원복한다. */
+#noteSheet .note-page.swipe-dragging { will-change: transform; }
+#noteSheet.open.swipe-closing .note-page { animation: none; }
+
+/* =====================================================================
    v2.1.5 — prefers-reduced-motion 최종 폴백
    위 블록에서 이름을 지정해 끈 모션 외에 남은 모든 전환·애니메이션·부드러운 스크롤까지 확실히 멈춘다.
    (duration을 0.01ms로 줄여 animationend에 의존하는 클래스 정리 로직도 그대로 동작한다)
