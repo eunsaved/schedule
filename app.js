@@ -4602,9 +4602,9 @@
     triggerHaptic(10);
     if (next) {
       if (localStorage.getItem("cfg:gdriveConnected") !== "1") {
-        gStatus("Google Drive에 먼저 저장하면 자동 저장이 켜져요");
+        gStatus("먼저 Google Drive에 백업하면 자동 저장이 켜져요");
       } else if (!getValidGdriveToken()) {
-        gStatus("Google Drive에 저장을 누르면 자동 저장이 시작돼요");
+        gStatus("백업을 누르면 자동 저장이 시작돼요");
       } else {
         gStatus("자동 저장을 켰어요");
         scheduleAutoGdriveBackup();

@@ -7483,6 +7483,8 @@ html[data-theme="retro"] .bottom-blur {
      토글 3개 리스트 그룹 · 슬림 보조 '지금 동기화' · 상태 영역) · 파일 백업 2열
    ===================================================================== */
 #syncSheet .sheet { overflow-y: auto; }
+html:not([data-theme="retro"]) #syncSheet .sheet { padding-top: 14px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+html:not([data-theme="retro"]) #syncSheet .sheet-handle { margin-bottom: 10px; }
 #syncSheet .backup-box {
   padding: 12px 12px;
   margin-bottom: 10px;
