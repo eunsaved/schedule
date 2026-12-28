@@ -63,9 +63,23 @@
   --radius-xl: 30px;
   --radius-lg: 24px;
   --radius-md: 18px;
-  --radius-sm: 12px;
-  --spring: cubic-bezier(0.22, 1.32, 0.36, 1);
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ── Motion tokens (v2.1.5 · motionin.design 원칙) ──
+     빠르게 출발해 길게 감속하며 안착한다. 과한 오버슈트(바운스)는 쓰지 않는다.
+     transform · opacity 전용, 시트는 열림(느린 안착)과 닫힘(짧은 가라앉기)을 분리한다. */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);      /* 기본 감속 — 대부분의 transform/opacity 전환 */
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);          /* 길게 미끄러지며 안착 — 시트·독 렌즈·인디케이터 */
+  --ease-spring-soft: cubic-bezier(0.22, 1.04, 0.36, 1); /* 아주 옅은 안착 — 튀지 않는 미세 스프링 */
+  --ease-in-soft: cubic-bezier(0.4, 0, 1, 1);            /* 닫힘·가라앉기 전용 가속 */
+  --dur-fast: 160ms;   /* 프레스 피드백·작은 상태 변화 */
+  --dur-base: 240ms;   /* 기본 전환 */
+  --dur-slow: 320ms;   /* 달력 슬라이드·인디케이터 이동 */
+  --dur-sheet: 420ms;  /* 시트·에디터 진입, 독 렌즈 이동 */
+  --dur-exit: 200ms;   /* 시트·에디터 닫힘 */
+  /* 기존 규칙이 참조하는 별칭 — 값은 위 토큰을 따른다 */
+  --spring: var(--ease-spring-soft);
+  --ease: var(--ease-out-quint);
+  --ease-out: var(--ease-out-quint);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -196,9 +210,6 @@ html:not([data-theme="retro"]) .top-blur {
     transparent calc(env(safe-area-inset-top, 0px) + 34px));
 }
 /* Slightly more headroom under the top edge so the feathered strip never washes the title glyphs */
-html:not([data-theme="retro"]) .app-shell {
-  padding-top: calc(env(safe-area-inset-top, 0px) + 20px);
-}
 
 /* Liquid Glass primitives (liquidglass.onemorethink.dev v4.0, GPU-optimized v2.0.1) */
 .glass {
@@ -230,8 +241,7 @@ html:not([data-theme="retro"]) .app-shell {
   pointer-events: none;
   opacity: var(--bloom, 0);
   background: radial-gradient(160px circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.45), transparent 68%);
-  transition: opacity 0.24s var(--ease);
-  will-change: opacity;
+  transition: opacity var(--dur-base) var(--ease-out-quint);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -240,22 +250,12 @@ html:not([data-theme="retro"]) .app-shell {
   }
 }
 
-.sync-btn:active {
-  transform: scale(1.035) translateZ(0);
-}
-
-.fab:active {
-  transform: scale(1.045) translateZ(0);
-}
-
 .dock-wrap {
-  will-change: transform;
   transform: translateZ(0);
 }
 
 .dock-btn {
-  transition: transform 0.26s var(--spring), color 0.18s ease;
-  will-change: transform;
+  transition: transform var(--dur-base) var(--ease-spring-soft), color var(--dur-fast) ease;
 }
 
 .dock-btn.active {
@@ -266,8 +266,7 @@ html:not([data-theme="retro"]) .app-shell {
   background: var(--dock-lens) !important;
   box-shadow: var(--dock-lens-shadow) !important;
   border: 0.5px solid rgba(255, 255, 255, 0.65);
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  will-change: transform;
+  transition: transform var(--dur-sheet) var(--ease-smooth) !important;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
 }
@@ -573,21 +572,6 @@ html:not([data-theme="retro"]) .app-shell {
   font-variant-numeric: tabular-nums;
 }
 
-.day-dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  margin-top: 4px;
-  min-height: 5px;
-}
-
-.day-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-}
-
 /* Selected Day Section */
 .section-head {
   display: flex;
@@ -725,7 +709,7 @@ html:not([data-theme="retro"]) .app-shell {
   background: var(--dock-lens);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), 0 4px 12px rgba(31, 52, 92, 0.08);
-  transition: transform 0.34s var(--spring);
+  transition: transform var(--dur-slow) var(--ease-smooth);
 }
 
 /* Quick add bar */
@@ -956,7 +940,7 @@ html:not([data-theme="retro"]) .app-shell {
   box-shadow: 0 4px 14px var(--accent-soft);
 }
 
-.field-input, .field-textarea, .field-select {
+.field-input, .field-textarea {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -987,7 +971,7 @@ input[type="time"].field-input {
   line-height: 46px;
 }
 
-.field-input:focus, .field-textarea:focus, .field-select:focus {
+.field-input:focus, .field-textarea:focus {
   border-color: var(--accent);
   background: var(--glass-bg-strong);
 }
@@ -996,20 +980,6 @@ input[type="time"].field-input {
   resize: vertical;
   min-height: 118px;
   line-height: 1.58;
-}
-
-.field-group {
-  margin-bottom: 11px;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.field-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  margin: 0 0 6px 2px;
 }
 
 .primary-btn {
@@ -1219,11 +1189,6 @@ input[type="time"].field-input {
   transition: transform 0.2s var(--spring);
 }
 
-.tint-opt.selected {
-  transform: scale(1.12);
-  border-color: var(--text-primary);
-}
-
 /* Inline Add pill in section header */
 .sec-add-btn {
   display: inline-flex;
@@ -1307,8 +1272,6 @@ input[type="time"].field-input {
   background: var(--dock-lens);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), 0 4px 12px rgba(31, 52, 92, 0.12);
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
 }
@@ -1356,7 +1319,7 @@ input[type="time"].field-input {
 
 .sheet-backdrop.open {
   display: flex;
-  animation: fadeIn 0.18s ease;
+  animation: fadeIn var(--dur-base) var(--ease-out-quint);
 }
 
 @media (min-width: 640px) {
@@ -1374,20 +1337,19 @@ input[type="time"].field-input {
   overscroll-behavior: contain;
   border-radius: 30px;
   padding: 18px 18px 20px;
-  animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
+  animation: sheetUp var(--dur-sheet) var(--ease-smooth);
   transform: translate3d(0, 0, 0);
 }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes sheetUp {
-  from { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.96); }
+  from { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.965); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes sheetDown {
   from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  to { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.965); }
+  to { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.97); }
 }
 @keyframes modalPop {
   from { opacity: 0; transform: scale(0.96); }
@@ -1440,62 +1402,6 @@ input[type="time"].field-input {
   overflow: hidden;
 }
 
-.switch-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--glass-bg-soft);
-  border: 1px solid var(--glass-border-subtle);
-  margin-bottom: 11px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.toggle {
-  position: relative;
-  width: 48px;
-  height: 28px;
-  border-radius: 999px;
-  border: none;
-  background: var(--glass-border-subtle);
-  cursor: pointer;
-  transition: background 0.22s ease;
-}
-
-.toggle.on { background: var(--accent); }
-
-.toggle::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
-  transition: transform 0.26s var(--spring);
-}
-
-.toggle.on::after { transform: translateX(20px); }
-
-.info-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 13px;
-  border-radius: 14px;
-  background: var(--glass-bg-soft);
-  border: 1px solid var(--glass-border-subtle);
-  margin-bottom: 8px;
-  font-size: 13.5px;
-}
-
-.info-row strong { font-weight: 700; }
-.info-row span { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-
 .note-box {
   padding: 12px 14px;
   border-radius: 15px;
@@ -1504,13 +1410,6 @@ input[type="time"].field-input {
   line-height: 1.5;
   color: var(--text-secondary);
   margin: 12px 0;
-}
-
-.btn-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
 }
 
 /* ===== v2.0.7: Sonner-style stacked toasts (up to 3 deep, spring enter/exit, tap to dismiss) ===== */
@@ -1541,8 +1440,7 @@ input[type="time"].field-input {
   cursor: pointer;
   opacity: 0;
   transform: translate3d(0, -18px, 0) scale(0.94);
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
-  will-change: transform, opacity;
+  transition: transform var(--dur-slow) var(--ease-smooth), opacity var(--dur-base) var(--ease-out-quint);
   z-index: 10;
 }
 .toast.show {
@@ -1553,7 +1451,7 @@ input[type="time"].field-input {
 .toast.leaving {
   opacity: 0 !important;
   transform: translate3d(0, -14px, 0) scale(0.9) !important;
-  transition: transform 0.22s ease, opacity 0.2s ease;
+  transition: transform var(--dur-fast) var(--ease-in-soft), opacity 150ms linear;
   pointer-events: none;
 }
 /* Retro (iOS 6) dark glossy HUD pill — the theme-specific override lives in the v2.0.7 block at the end
@@ -1561,17 +1459,17 @@ input[type="time"].field-input {
 
 /* v2.0.7: sheet exit + confirm modal pop (Radix-style scale 0.96→1) */
 .sheet-backdrop.open.closing {
-  animation: fadeOut 0.18s ease forwards;
+  animation: fadeOut var(--dur-exit) var(--ease-in-soft) forwards;
   pointer-events: none;
 }
 .sheet-backdrop.open.closing .sheet {
-  animation: sheetDown 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: sheetDown var(--dur-exit) var(--ease-in-soft) forwards;
 }
 .sheet-backdrop.open.closing .confirm-card {
-  animation: modalOut 0.16s ease forwards;
+  animation: modalOut var(--dur-exit) var(--ease-in-soft) forwards;
 }
 /* Vaul-style drag zones: the header / grabber area of each sheet drives drag-to-dismiss */
-.sheet-drag-zone, .sheet-handle, .sheet-head, .sheet-navbar {
+.sheet-handle, .sheet-head, .sheet-navbar {
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -1581,29 +1479,13 @@ input[type="time"].field-input {
   animation: none !important;
   transition: none !important;
   cursor: grabbing;
+  will-change: transform;
 }
 .sheet.dragging * { cursor: grabbing; }
-
-.changelog {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--glass-border-subtle);
-  font-size: 12.5px;
-  color: var(--text-secondary);
-  line-height: 1.55;
-}
-
-.changelog strong { color: var(--text-primary); }
 
 svg.ic {
   display: block;
   flex-shrink: 0;
-}
-
-/* D3 Motion inspired damped spring physics & micro-interactions */
-:root {
-  --spring-motion: cubic-bezier(0.22, 1.18, 0.36, 1);
-  --spring-soft: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .calendar-card {
@@ -1623,23 +1505,15 @@ svg.ic {
   0% { opacity: 0; transform: translate3d(0, 7px, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-@keyframes checkPop {
-  0% { transform: scale3d(0.78, 0.78, 1); }
-  55% { transform: scale3d(1.16, 1.16, 1); }
-  100% { transform: scale3d(1, 1, 1); }
-}
 
-.cal-grid { will-change: transform, opacity; }
-.cal-grid.slide-next { animation: calSlideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-.cal-grid.slide-prev { animation: calSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-.cal-month-title.pop { animation: monthOdometer 0.22s var(--spring-soft); will-change: transform, opacity; }
+.cal-grid.slide-next { animation: calSlideFromRight var(--dur-slow) var(--ease-out-quint); will-change: transform, opacity; }
+.cal-grid.slide-prev { animation: calSlideFromLeft var(--dur-slow) var(--ease-out-quint); will-change: transform, opacity; }
+.cal-month-title.pop { animation: monthOdometer var(--dur-slow) var(--ease-out-quint); will-change: transform, opacity; }
 
 /* v2.1.2: 목록 카드 진입 스프링 애니메이션(cardSpringIn) 제거 — 탭 전환·재렌더링 때 바운스 없이 바로 표시 */
-.event-card, .todo-card, .note-card, .diary-entry {
+.event-card, .todo-card, .note-card {
   transform: translate3d(0, 0, 0);
 }
-
-.todo-check.checked { animation: checkPop 0.28s var(--spring-motion); }
 
 .backup-box {
   background: var(--glass-bg-soft);
@@ -1690,8 +1564,7 @@ svg.ic {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cal-grid.slide-next, .cal-grid.slide-prev, .cal-month-title.pop,
-  .event-card, .todo-card, .note-card, .diary-entry, .todo-check.checked {
+  .event-card, .todo-card, .note-card {
     animation: none !important;
   }
 }
@@ -1764,7 +1637,7 @@ svg.ic {
   padding: 4px 10px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.22s var(--ease);
+  transition: transform var(--dur-fast) var(--ease-out-quint), background-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 .cal-view-btn.active {
   background: var(--glass-bg-strong);
@@ -1828,30 +1701,6 @@ svg.ic {
   text-shadow: none;
   white-space: normal;
   overflow: hidden;
-}
-.day-ev-title {
-  display: block;
-  overflow: hidden;
-  /* wraps naturally up to 2 lines and clips cleanly — no "…" ellipsis (line-clamp draws one in WebKit) */
-  max-height: 2.36em;
-  font-size: 9.5px;
-  font-weight: 600;
-  line-height: 1.18;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-  letter-spacing: -0.035em;
-  text-align: left;
-}
-.day-ev-time {
-  margin-top: 1px;
-  font-size: 8.5px;
-  font-weight: 600;
-  line-height: 1.1;
-  opacity: 0.78;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-  text-align: left;
 }
 .day-ev-more {
   font-size: 8.5px;
@@ -2062,18 +1911,6 @@ html[data-theme="retro"] .day-cell.selected .day-ev-pill.is-allday {
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
-.tl-card-badge {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 800;
-  flex-shrink: 0;
-}
 
 /* Settings Tab */
 .settings-group {
@@ -2278,9 +2115,6 @@ html[data-theme="retro"] .dock-btn {
   color: rgba(255,255,255,0.88) !important;
   text-shadow: 0 -1px 0 rgba(0,0,0,0.4);
 }
-html[data-theme="retro"] .dock-btn.active {
-  color: #fff !important;
-}
 html[data-theme="retro"] .fab {
   background: linear-gradient(180deg, #6b9ce8 0%, #2f6cc4 50%, #215bb0 51%, #1c509e 100%) !important;
   border: 1px solid #163d7a !important;
@@ -2408,15 +2242,10 @@ html[data-theme="retro"] .dday-date {
 }
 
 /* v2.0.3: SUIT typography — headings / titles / numbers tight tracking (wins over earlier same-specificity rules) */
-h1, h2, h3,
-.app-title, .cal-month-title, .sheet-title, .section-title, .dday-title, .event-title, .todo-title,
+h1, h2, h3, .dday-title, .event-title, .todo-title,
 .diary-entry-title, .note-title, .week-summary-title, .tl-card-title,
-.dday-badge, .day-num, .section-count, .version-pill, .dday-date, .event-meta, .todo-meta,
-.day-ev-time, .gdrive-last, .conn-pill, .sync-btn, .dock-btn, .primary-btn, .secondary-btn {
+.dday-badge, .day-num, .section-count, .version-pill, .dday-date, .event-meta, .todo-meta, .gdrive-last, .conn-pill, .sync-btn, .dock-btn, .primary-btn, .secondary-btn {
   letter-spacing: -0.045em;
-}
-html[data-theme="retro"] body {
-  letter-spacing: -0.04em;
 }
 
 /* ================= v2.0.4 ================= */
@@ -2429,8 +2258,8 @@ html[data-theme="retro"] body {
 .cal-view-btn { padding: 4px 7px; }
 
 /* Week / 2-week slide animation matching month view */
-.week-strip.slide-next, .timeline-list.slide-next { animation: calSlideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-.week-strip.slide-prev, .timeline-list.slide-prev { animation: calSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+.week-strip.slide-next, .timeline-list.slide-next { animation: calSlideFromRight var(--dur-slow) var(--ease-out-quint); will-change: transform, opacity; }
+.week-strip.slide-prev, .timeline-list.slide-prev { animation: calSlideFromLeft var(--dur-slow) var(--ease-out-quint); will-change: transform, opacity; }
 
 /* v2.0.4: Month (월) view — strictly fixed 62px cells; every chip is ONE line with right-edge fade */
 /* v2.1.3: 2주 view 도 월 view 와 완전히 동일한 칩 규칙을 쓴다 (한 줄 + 오른쪽 페이드(블러) 마스크 + +N) */
@@ -2550,21 +2379,6 @@ html[data-theme="retro"] .twoweek-cell.selected {
   box-shadow: var(--glass-rim), var(--glass-shadow);
 }
 .diary-write-toggle .dwt-icon { font-size: 17px; line-height: 1; font-weight: 700; }
-html[data-theme="retro"] .diary-write-toggle {
-  border-radius: 7px !important;
-  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 52%, #1a64bc 100%) !important;
-  border: 1px solid #164f96 !important;
-  color: #fff !important;
-  text-shadow: 0 -1px 0 rgba(0,0,0,0.35);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.18) !important;
-}
-html[data-theme="retro"] .diary-write-toggle.open {
-  background: linear-gradient(180deg, #fafbfc 0%, #e4e8ee 100%) !important;
-  border: 1px solid #9ea8b4 !important;
-  color: #1c2430 !important;
-  text-shadow: 0 1px 0 rgba(255,255,255,0.8);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 1px 2px rgba(0,0,0,0.14) !important;
-}
 .diary-editor-wrap[hidden] { display: none !important; }
 .diary-editor-wrap .danger-btn { margin-top: 10px; }
 .diary-entry-tools { display: inline-flex; align-items: center; gap: 8px; }
@@ -2612,7 +2426,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
   border-radius: 22px;
   padding: 22px 18px 18px;
   text-align: center;
-  animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: modalPop var(--dur-base) var(--ease-out-quint);
 }
 .confirm-title { margin: 0 0 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.035em; color: var(--text-primary); word-break: keep-all; }
 .confirm-sub { margin: 0 0 18px; font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); word-break: keep-all; }
@@ -2709,11 +2523,6 @@ html[data-theme="retro"] .diary-write-toggle.open {
 .trash-purge-btn { border: 1px solid rgba(229, 57, 53, 0.24); background: rgba(229, 57, 53, 0.07); color: #e53935; }
 .trash-restore-btn:active, .trash-purge-btn:active { transform: scale(0.97); }
 .trash-empty-state { text-align: center; padding: 26px 12px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
-#trashCountBadge { font-variant-numeric: tabular-nums; }
-
-@media (prefers-reduced-motion: reduce) {
-  .week-strip.slide-next, .week-strip.slide-prev, .timeline-list.slide-next, .timeline-list.slide-prev, .confirm-card { animation: none !important; }
-}
 
 /* ================= v2.0.5 ================= */
 /* 1) Scroll-safety: calendar grid tiles only handle vertical panning; a gesture that travels
@@ -2737,9 +2546,7 @@ html[data-theme="retro"] .diary-write-toggle.open {
   background: var(--glass-bg-soft);
   border: 1px solid var(--glass-border-subtle);
 }
-.gdrive-auto-text { min-width: 0; }
 .gdrive-auto-title { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
-.gdrive-auto-sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--text-muted); line-height: 1.35; word-break: keep-all; }
 .gdrive-auto-row .toggle { flex-shrink: 0; }
 /* v2.0.7: Google 캘린더·Tasks 연동 rows + 지금 동기화 button (shared by Liquid Glass & Retro) */
 #googlePullSyncBtn {
@@ -3113,20 +2920,6 @@ html[data-theme="retro"] .gdrive-auto-row {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 html[data-theme="retro"] .gdrive-auto-title { color: #1c2430; text-shadow: 0 1px 0 #fff; }
-html[data-theme="retro"] .gdrive-auto-sub { color: #5a6878; }
-html[data-theme="retro"] .toggle {
-  border: 1px solid #808b98 !important;
-  background: linear-gradient(180deg, #9aa5b3 0%, #c3ccd6 100%) !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
-}
-html[data-theme="retro"] .toggle.on {
-  border-color: #14549f !important;
-  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%) !important;
-}
-html[data-theme="retro"] .toggle::after {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 #fff;
-}
-
 
 /* =====================================================================
    v2.0.6 — Whole-app haptic coverage + authentic editor sheets
@@ -3138,7 +2931,6 @@ html[data-theme="retro"] .toggle::after {
    While a finger drags (>8px), html.is-scrolling switches every native-switch overlay off so a
    switch under a scrolling finger can never toggle; calendar tiles only pan vertically. */
 html.is-scrolling .haptic-overlay { pointer-events: none !important; }
-.day-cell, .week-day-tile { touch-action: pan-y; }
 /* inner tools painted above the parent card's overlay */
 .diary-entry-card .diary-more-btn { position: relative; z-index: 7; }
 
@@ -3330,7 +3122,6 @@ html.is-scrolling .haptic-overlay { pointer-events: none !important; }
 }
 .form-flush-textarea { min-height: 44px; }
 .form-notes-input { min-height: 40px; }
-.form-note-body { min-height: 150px; font-weight: 500; }
 .form-diary-body { min-height: 152px; }
 .form-flush-input::placeholder,
 .form-flush-textarea::placeholder,
@@ -3503,15 +3294,16 @@ input[type="time"].form-value-input:focus { background: rgba(15, 23, 42, 0.05); 
   border-radius: 50%;
   background: linear-gradient(180deg, #ffffff 0%, #f1f4f8 100%);
   box-shadow: 0 2px 5px rgba(15, 23, 42, 0.24), 0 0.5px 1px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
-  transition: transform 0.26s var(--spring), width 0.18s ease;
+  transform-origin: left center;
+  transition: transform 0.26s var(--ease-spring-soft);
 }
 .toggle.on, .ios-switch.on {
   background: linear-gradient(180deg, #54e06c 0%, #34c759 58%, #2ab14b 100%);
   box-shadow: inset 0 1px 2px rgba(0, 60, 20, 0.18), 0 0 0 0.5px rgba(0, 90, 30, 0.28);
 }
 .toggle.on::after, .ios-switch.on::after { transform: translateX(20px); }
-.toggle:active::after, .ios-switch:active::after { width: 30px; }
-.toggle.on:active::after, .ios-switch.on:active::after { transform: translateX(17px); }
+.toggle:active::after, .ios-switch:active::after { transform: scaleX(1.11); }
+.toggle.on:active::after, .ios-switch.on:active::after { transform: translateX(17px) scaleX(1.11); }
 
 /* Destructive row at the bottom */
 .sheet-delete-btn {
@@ -3703,7 +3495,6 @@ html[data-theme="retro"] .sheet-nav-btn.save {
 html[data-theme="retro"] .sheet-nav-btn.save .nav-txt-liquid { display: none; }
 html[data-theme="retro"] .sheet-nav-btn.save .nav-txt-retro { display: inline; }
 html[data-theme="retro"] .sheet-nav-btn:active { transform: none; filter: brightness(0.88); }
-html[data-theme="retro"] .sheet-btn.save:focus { outline: none; }
 
 /* iOS 6 grouped table views */
 html[data-theme="retro"] .sheet-editor .form-group-card {
@@ -3863,7 +3654,7 @@ html[data-theme="retro"] .ios-switch::after {
 html[data-theme="retro"] .toggle.on::after,
 html[data-theme="retro"] .ios-switch.on::after { transform: translateX(48px); }
 html[data-theme="retro"] .toggle:active::after,
-html[data-theme="retro"] .ios-switch:active::after { width: 27px; }
+html[data-theme="retro"] .ios-switch:active::after { transform: none; }
 html[data-theme="retro"] .toggle.on:active::after,
 html[data-theme="retro"] .ios-switch.on:active::after { transform: translateX(48px); }
 html[data-theme="retro"] .toggle.on,
@@ -4023,12 +3814,11 @@ html[data-theme="retro"] .app-shell { transform: none; }
 
 /* number-flow style: tabular numbers everywhere a count / date / D-Day is shown + roll/fade tick */
 .dday-badge, .day-num, .section-count, .version-pill, .dday-date, #trashCountBadge,
-.trash-remain, .cal-month-title, .info-row span, .todo-meta, .event-meta, .week-summary-sub,
+.trash-remain, .cal-month-title, .todo-meta, .event-meta, .week-summary-sub,
 #gdriveLastBackup, .gdrive-status { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
 .num-tick {
   display: inline-block;
-  animation: numTick 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
+  animation: numTick var(--dur-base) var(--ease-out-quint);
 }
 
 /* v2.0.11: 입력창 포커스 시 파란 박스 제거 — 글자를 쓰는 동안 테두리·아웃라인이 튀지 않게 조용히 둔다 */
@@ -4097,22 +3887,9 @@ html[data-theme="retro"] .toast {
    ===================================================================== */
 :root {
   /* spacing (8px rhythm) & radius tokens (design.md groups) */
-  --space-1: 4px;
   --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
   --radius-pill: 999px;
-  --radius-card: 24px;
-  /* motion tokens */
-  --dur-fast: 140ms;
-  --dur-base: 220ms;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   /* mood traffic-light palette (user photo: #e66a4e · #f6bc3f · #6bb659) */
-  --mood-red: #e66a4e;
-  --mood-yellow: #f6bc3f;
-  --mood-green: #6bb659;
   --mood-empty: rgba(15, 23, 42, 0.055);
   --mood-empty-text: #8a94a6;
   --mood-today: var(--accent);
@@ -4195,13 +3972,6 @@ html[data-theme="retro"] .search-open-btn {
   color: var(--text-secondary);
   letter-spacing: -0.035em;
 }
-.dday-sort {
-  display: inline-flex;
-  padding: 2px;
-  border-radius: var(--radius-pill);
-  background: var(--chip-bg);
-  border: 1px solid var(--glass-border-subtle);
-}
 .dday-sort-btn {
   min-height: 30px;
   padding: 0 11px;
@@ -4244,12 +4014,6 @@ html[data-theme="retro"] .search-open-btn {
 .dday-pin-toggle svg { width: 14px; height: 14px; }
 .dday-pin-toggle.on { color: var(--accent); background: var(--accent-soft); }
 .dday-pin-toggle:active { transform: scale(0.88); }
-html[data-theme="retro"] .dday-sort {
-  border-radius: 6px;
-  background: linear-gradient(180deg, #cfd6df 0%, #e9edf2 100%);
-  border: 1px solid #8a94a0;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.16);
-}
 html[data-theme="retro"] .dday-sort-btn { border-radius: 4px; color: #3a4a5e; }
 html[data-theme="retro"] .dday-sort-btn.active {
   background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
@@ -4321,8 +4085,7 @@ html[data-theme="retro"] .google-conn-note {
   background: var(--search-bg) !important;
   box-shadow: var(--glass-rim), var(--glass-shadow-lg);
   transform: translate3d(0, 0, 0);
-  animation: searchPanelIn 0.28s var(--ease-out);
-  will-change: transform, opacity;
+  animation: searchPanelIn var(--dur-slow) var(--ease-smooth);
 }
 @media (min-width: 640px) {
   .search-panel {
@@ -4342,7 +4105,7 @@ html[data-theme="retro"] .google-conn-note {
   to { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.985); }
 }
 .sheet-backdrop.open.closing .search-panel {
-  animation: searchPanelOut 0.16s ease forwards;
+  animation: searchPanelOut var(--dur-exit) var(--ease-in-soft) forwards;
 }
 .search-grabber {
   display: flex;
@@ -4360,7 +4123,7 @@ html[data-theme="retro"] .google-conn-note {
   border-radius: var(--radius-pill);
   background: var(--glass-border-subtle);
 }
-.search-panel.dragging { animation: none !important; transition: none !important; }
+.search-panel.dragging { animation: none !important; transition: none !important; will-change: transform; }
 .search-top { flex-shrink: 0; padding: 0 2px; }
 .search-input-wrap {
   display: flex;
@@ -4627,7 +4390,7 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   display: flex;
   flex-direction: column;
   gap: 14px;
-  animation: moodIn 0.3s var(--ease-out);
+  animation: moodIn var(--dur-slow) var(--ease-out-quint);
 }
 @keyframes moodIn {
   from { opacity: 0; transform: translate3d(0, 10px, 0); }
@@ -4820,26 +4583,6 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   letter-spacing: -0.035em;
 }
 .mood-tile.face .mood-orb { width: 100%; height: 100%; }
-.mood-tile.multi {
-  background: var(--mood-empty);
-  gap: 0;
-  overflow: hidden;
-}
-.mood-tile.multi .mood-mini-face {
-  width: 25px;
-  height: 25px;
-  display: inline-flex;
-  margin: 0 -3px;
-  border-radius: 50%;
-}
-.mood-tile.multi .mood-mini-face .mood-orb {
-  width: 100%;
-  height: 100%;
-  box-shadow:
-    inset 0 1px 0.6px rgba(255, 255, 255, 0.55),
-    0 0 0 1.5px rgba(255, 255, 255, 0.92),
-    0 1px 3px rgba(24, 34, 58, 0.18);
-}
 .mood-day.today .mood-tile {
   box-shadow: 0 0 0 2.5px var(--bg-base), 0 0 0 5px var(--mood-today);
 }
@@ -4870,7 +4613,7 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
 .mood-analysis-chev { display: inline-flex; color: var(--text-muted); transition: transform 0.26s var(--ease-out); }
 .mood-analysis-chev svg { width: 18px; height: 18px; }
 .mood-analysis-toggle[aria-expanded="true"] .mood-analysis-chev { transform: rotate(90deg); }
-.mood-analysis { padding: 4px 6px 8px; animation: moodIn 0.24s var(--ease-out); }
+.mood-analysis { padding: 4px 6px 8px; animation: moodIn var(--dur-base) var(--ease-out-quint); }
 .mood-analysis-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4919,7 +4662,8 @@ html[data-theme="retro"] .diary-view-seg .seg-btn.active { color: #164f96; }
   overflow: hidden;
   background: var(--mood-empty);
 }
-.mood-ratio-seg { height: 100%; min-width: 4px; transition: width 0.4s var(--ease-out); }
+.mood-ratio-seg { height: 100%; min-width: 4px; transform-origin: left center; animation: ratioGrow var(--dur-sheet) var(--ease-smooth) both; }
+@keyframes ratioGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .mood-ratio-legend {
   display: flex;
   flex-wrap: wrap;
@@ -4940,8 +4684,7 @@ html[data-theme="retro"] .mood-cal-card {
   border: 1px solid #a1a9b3 !important;
   box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.10) !important;
 }
-html[data-theme="retro"] .mood-tile.empty,
-html[data-theme="retro"] .mood-tile.multi {
+html[data-theme="retro"] .mood-tile.empty {
   background: linear-gradient(180deg, #e9ecf0 0%, #dfe4ea 100%);
   color: #5d6b7e;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
@@ -4971,13 +4714,6 @@ html[data-theme="retro"] .mood-orb::after {
   top: 5%;
   height: 40%;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.08) 100%);
-}
-html[data-theme="retro"] .mood-tile.multi {
-  background: linear-gradient(180deg, #e9ecf0 0%, #dfe4ea 100%);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
-}
-html[data-theme="retro"] .mood-tile.multi .mood-mini-face .mood-orb {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.30);
 }
 
 /* ---------- Accessibility: focus rings + touch targets ---------- */
@@ -5054,25 +4790,13 @@ html[data-theme="retro"] body { letter-spacing: -0.04em; }
 .day-cell, .week-day-tile, .mood-day { touch-action: pan-y; }
 
 /* ---------- D-Day 고정 카드 (v2.1.0 · 클린 플랫): ‘고정’ 배지 없음 · 얇은 파란 테두리 + 파란 채움 핀 버튼만 ---------- */
-html:not([data-theme="retro"]) .dday-card { overflow: hidden; }
-html:not([data-theme="retro"]) .dday-card.pinned {
-  background: var(--pin-surface);
-  border: 1.5px solid var(--pin-border);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
 html:not([data-theme="retro"]) .dday-card.pinned::before { content: none; display: none; }
-html:not([data-theme="retro"]) .dday-pin-toggle {
-  border: 1px solid var(--pin-idle-border);
-  background: var(--pin-idle-bg);
-  color: #94A3B8;
-}
 html:not([data-theme="retro"]) .dday-pin-toggle.on {
   color: #fff;
   border-color: var(--pin-fill);
   background: var(--pin-fill);
   box-shadow: none;
 }
-html:not([data-theme="retro"]) .dday-pin-toggle.on svg { fill: #fff; }
 
 /* ---------- D-Day 고정 카드 (Retro iOS 6, v2.1.0 정리): 5px 파란 바·과한 글로우 제거, 단정한 블루 테두리 + 은은한 틴트 ---------- */
 html[data-theme="retro"] .dday-card { overflow: hidden; }
@@ -5127,7 +4851,6 @@ html[data-theme="retro"] .dday-pin-toggle.on svg { fill: #fff; }
   transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease;
 }
 .notes-sort-btn .notes-sort-ic { display: inline-flex; color: var(--text-muted); }
-.notes-sort-btn svg { width: 13px; height: 13px; }
 .notes-sort-btn:active { transform: scale(0.95); }
 .notes-sort-btn.open { color: var(--accent); }
 .notes-sort-btn.open .notes-sort-ic { color: var(--accent); }
@@ -5143,7 +4866,7 @@ html[data-theme="retro"] .dday-pin-toggle.on svg { fill: #fff; }
   flex-direction: column;
   gap: 1px;
   transform-origin: 90% 0;
-  animation: sortMenuIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sortMenuIn var(--dur-base) var(--ease-out-quint);
 }
 @keyframes sortMenuIn {
   from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.96); }
@@ -5214,7 +4937,7 @@ html[data-theme="retro"] .dday-pin-toggle.on svg { fill: #fff; }
   user-select: none;
   -webkit-touch-callout: none;
   touch-action: manipulation;
-  transition: transform 0.24s cubic-bezier(0.22, 1.36, 0.36, 1), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform var(--dur-base) var(--ease-spring-soft), background-color var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 .folder-chip .folder-ic { display: inline-flex; color: var(--text-muted); }
 .folder-chip .folder-count { font-size: 10.5px; font-weight: 800; color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -5261,7 +4984,7 @@ html[data-theme="retro"] .dday-pin-toggle.on svg { fill: #fff; }
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 0.2s cubic-bezier(0.22, 1.36, 0.36, 1), color 0.18s ease, border-color 0.18s ease;
+  transition: transform var(--dur-fast) var(--ease-spring-soft), color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 .folder-add-btn svg { width: 13px; height: 13px; }
 .folder-add-btn:active { transform: scale(0.95); }
@@ -5278,12 +5001,11 @@ html[data-theme="retro"] .dday-pin-toggle.on svg { fill: #fff; }
 .folder-chip.drag-over .folder-count { color: var(--accent); }
 @keyframes folderDropBounce {
   0% { transform: scale(1); }
-  28% { transform: scale(1.14); }
-  58% { transform: scale(0.96); }
-  80% { transform: scale(1.03); }
+  38% { transform: scale(1.07); }
+  72% { transform: scale(0.99); }
   100% { transform: scale(1); }
 }
-.folder-chip.folder-drop-bounce { animation: folderDropBounce 0.46s cubic-bezier(0.22, 1, 0.36, 1); }
+.folder-chip.folder-drop-bounce { animation: folderDropBounce var(--dur-sheet) var(--ease-out-quint); }
 
 /* ---------- 메모: 길게 눌러 드래그 ---------- */
 .note-card {
@@ -5305,10 +5027,10 @@ html[data-theme="retro"] .dday-pin-toggle.on svg { fill: #fff; }
   backface-visibility: hidden;
 }
 .note-drag-ghost.note-drag-drop {
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s cubic-bezier(0.4, 0, 0.6, 1);
+  transition: transform var(--dur-slow) var(--ease-out-quint), opacity var(--dur-base) var(--ease-out-quint);
 }
 .note-drag-ghost.note-drag-return {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  transition: transform var(--dur-base) var(--ease-out-quint), opacity var(--dur-base) var(--ease-out-quint);
 }
 html.note-dragging, html.note-dragging body { -webkit-user-select: none; user-select: none; }
 
@@ -5461,20 +5183,19 @@ html[data-theme="retro"] .folder-name-input {
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  animation: notePageIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
+  animation: notePageIn var(--dur-sheet) var(--ease-smooth);
   transform: translate3d(0, 0, 0);
 }
 @keyframes notePageIn {
-  from { opacity: 0.5; transform: translate3d(0, 44px, 0); }
+  from { opacity: 0.6; transform: translate3d(0, 32px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes notePageOut {
   from { opacity: 1; transform: translate3d(0, 0, 0); }
   to { opacity: 0; transform: translate3d(0, 36px, 0); }
 }
-#noteSheet.open.closing { animation: fadeOut 0.2s ease forwards; }
-#noteSheet.open.closing .note-page { animation: notePageOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; }
+#noteSheet.open.closing { animation: fadeOut var(--dur-exit) var(--ease-in-soft) forwards; }
+#noteSheet.open.closing .note-page { animation: notePageOut var(--dur-exit) var(--ease-in-soft) forwards; }
 
 /* ---------- 상단 헤더: 〈 좌 / 실행취소 · 완료 · ⋯ 우 ---------- */
 #noteSheet .note-topbar {
@@ -5514,7 +5235,7 @@ html[data-theme="retro"] .folder-name-input {
   font-family: var(--font);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.18s cubic-bezier(0.22, 1.36, 0.36, 1), background-color 0.16s ease, opacity 0.16s ease;
+  transition: transform var(--dur-fast) var(--ease-out-quint), background-color var(--dur-fast) ease, opacity var(--dur-fast) ease;
 }
 .note-round-btn:active { transform: scale(0.92); background: #E5EAF1; }
 .note-round-btn svg { width: 19px; height: 19px; }
@@ -5618,10 +5339,6 @@ html[data-theme="retro"] .folder-name-input {
 /* ---------- 토글 블록 ---------- */
 .note-toggles { margin-top: 14px; }
 .note-toggle-list { display: flex; flex-direction: column; gap: 8px; }
-.note-toggle-empty {
-  /* v2.1.1: 가운데 안내 멘트·점선 박스 삭제 — 남아 있어도 보이지 않게 */
-  display: none !important;
-}
 .note-toggle-card {
   border-radius: 18px;
   padding: 4px 6px 6px;
@@ -5652,9 +5369,9 @@ html[data-theme="retro"] .folder-name-input {
   background: #FFFFFF;
   color: #4124B2;
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.22, 1.36, 0.36, 1), color 0.18s ease;
+  transition: transform var(--dur-fast) var(--ease-out-quint), color var(--dur-fast) ease;
 }
-.note-toggle-chev svg { width: 14px; height: 14px; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.note-toggle-chev svg { width: 14px; height: 14px; transition: transform var(--dur-slow) var(--ease-out-quint); }
 .note-toggle-chev:active { transform: scale(0.9); }
 .note-toggle-card.collapsed .note-toggle-chev svg { transform: rotate(-90deg); }
 .note-toggle-title {
@@ -5695,7 +5412,7 @@ html[data-theme="retro"] .folder-name-input {
   display: grid;
   grid-template-rows: 1fr;
   opacity: 1;
-  transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  transition: grid-template-rows var(--dur-slow) var(--ease-out-quint), opacity var(--dur-base) var(--ease-out-quint);
 }
 .note-toggle-card.collapsed .note-toggle-body-wrap {
   grid-template-rows: 0fr;
@@ -5764,7 +5481,7 @@ html[data-theme="retro"] .folder-name-input {
   cursor: pointer;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.16s cubic-bezier(0.22, 1.36, 0.36, 1), background-color 0.16s ease;
+  transition: transform var(--dur-fast) var(--ease-out-quint), background-color var(--dur-fast) ease;
 }
 .note-tool-btn:active { transform: scale(0.95); background: #94D5E9; }
 .note-tool-btn svg { width: 18px; height: 18px; }
@@ -5789,7 +5506,7 @@ html[data-theme="retro"] .folder-name-input {
   border: 0;
   box-shadow: 0 16px 38px rgba(17, 24, 39, 0.18), 0 2px 6px rgba(17, 24, 39, 0.06);
   transform-origin: 92% 0;
-  animation: noteOptIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: noteOptIn var(--dur-base) var(--ease-out-quint);
 }
 .note-options[hidden] { display: none; }
 @keyframes noteOptIn {
@@ -5926,13 +5643,6 @@ html[data-theme="retro"] .note-title-input { color: #1c2430; font-size: 18px; }
 html[data-theme="retro"] .note-body-input,
 html[data-theme="retro"] .note-toggle-body { color: #2a3543; }
 html[data-theme="retro"] .note-toggle-title { color: #1c2430; }
-html[data-theme="retro"] .note-toggle-empty {
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.7);
-  border-color: #a1a9b3;
-  color: #5a6878;
-}
-html[data-theme="retro"] .note-toggle-empty b { color: #164f96; }
 html[data-theme="retro"] .note-toggle-chev { color: #3a4a5e; }
 html[data-theme="retro"] .note-toggle-del { color: #7d8793; }
 html[data-theme="retro"] .note-title-input::placeholder,
@@ -6000,7 +5710,7 @@ html[data-theme="retro"] .note-meta-row + .note-meta-row::before { background: #
   display: inline-flex;
   color: var(--text-muted);
   flex-shrink: 0;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+  transition: transform var(--dur-slow) var(--ease-out-quint), color var(--dur-fast) ease;
 }
 .note-mini-chev svg { width: 12px; height: 12px; }
 .note-mini-toggle.open > .note-mini-toggle-head .note-mini-chev { transform: rotate(90deg); color: var(--accent); }
@@ -6009,7 +5719,7 @@ html[data-theme="retro"] .note-meta-row + .note-meta-row::before { background: #
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  transition: grid-template-rows var(--dur-slow) var(--ease-out-quint), opacity var(--dur-base) var(--ease-out-quint);
 }
 .note-mini-toggle.open > .note-mini-body { grid-template-rows: 1fr; opacity: 1; }
 .note-mini-body-inner {
@@ -6053,7 +5763,7 @@ html[data-theme="retro"].note-dragging body::after {
   backdrop-filter: blur(7px) saturate(140%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.24s ease;
+  transition: opacity var(--dur-base) var(--ease-out-quint);
 }
 .note-ctx-backdrop.open { opacity: 1; pointer-events: auto; }
 
@@ -6071,11 +5781,10 @@ html[data-theme="retro"].note-dragging body::after {
   border: 1px solid rgba(255, 255, 255, 0.78);
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24), 0 6px 18px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transform-origin: 50% 50%;
-  will-change: transform, opacity;
 }
 .note-ctx[hidden] { display: none; }
-.note-ctx.open { animation: noteCtxIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.note-ctx.closing { animation: noteCtxOut 0.16s ease forwards; pointer-events: none; }
+.note-ctx.open { animation: noteCtxIn var(--dur-slow) var(--ease-out-quint) both; }
+.note-ctx.closing { animation: noteCtxOut var(--dur-fast) var(--ease-in-soft) forwards; pointer-events: none; }
 @keyframes noteCtxIn {
   0% { opacity: 0; transform: scale(0.92) translateY(-4px); }
   60% { opacity: 1; }
@@ -6105,7 +5814,7 @@ html[data-theme="retro"].note-dragging body::after {
 }
 .note-ctx-panel { display: flex; flex-direction: column; gap: 1px; }
 .note-ctx-panel[hidden] { display: none; }
-.note-ctx-panel.ctx-panel-anim { animation: ctxPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.note-ctx-panel.ctx-panel-anim { animation: ctxPanelIn var(--dur-base) var(--ease-out-quint); }
 .note-ctx-panel.ctx-panel-anim.ctx-panel-back { animation-name: ctxPanelBackIn; }
 @keyframes ctxPanelIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @keyframes ctxPanelBackIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
@@ -6128,7 +5837,7 @@ html[data-theme="retro"].note-dragging body::after {
   letter-spacing: -0.035em;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1.36, 0.36, 1), color 0.16s ease;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out-quint), color var(--dur-fast) ease;
 }
 .note-ctx-item:active { transform: scale(0.97); background: rgba(0, 122, 255, 0.10); }
 .note-ctx-ic { display: inline-flex; width: 20px; justify-content: center; color: var(--text-secondary); flex-shrink: 0; }
@@ -6159,7 +5868,7 @@ html[data-theme="retro"].note-dragging body::after {
   letter-spacing: -0.03em;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1.36, 0.36, 1), color 0.16s ease;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out-quint), color var(--dur-fast) ease;
 }
 .note-ctx-folder.active { color: var(--accent); background: var(--accent-soft); }
 .note-ctx-folder:active { transform: scale(0.97); }
@@ -6298,15 +6007,10 @@ html:not([data-theme="retro"]) {
   --mood-empty-text: var(--tw-muted);
   --mood-today: var(--tw-deep);
   --focus-ring: var(--tw-deep);
-  --pin-surface: var(--tw-deep);
-  --pin-border: var(--tw-deep);
   --pin-fill: var(--tw-deep);
-  --pin-idle-border: transparent;
-  --pin-idle-bg: rgba(255, 255, 255, 0.66);
   --radius-xl: 28px;
   --radius-lg: 22px;
   --radius-md: 18px;
-  --radius-sm: 12px;
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="retro"]) {
@@ -6325,7 +6029,6 @@ html:not([data-theme="retro"]) {
     --tw-muted: #9C94C8;
     --tw-danger: #FF8A9C;
     --tw-danger-bg: #3A1626;
-    --pin-idle-bg: rgba(255, 255, 255, 0.10);
     --top-veil: #0D0B22;
     --top-veil-mid: rgba(13, 11, 34, 0);
     --sheet-overlay: rgba(0, 0, 0, 0.58);
@@ -6404,11 +6107,6 @@ html:not([data-theme="retro"]) .sync-dot.busy { background: var(--tw-on-deep); }
 
 /* ---------- D-Day (두 카드 = 두 포인트 컬러 그대로: 일반=스카이 / 고정=딥 인디고) ---------- */
 html:not([data-theme="retro"]) .dday-head-label { color: var(--tw-ink); font-weight: 900; font-size: 13px; }
-html:not([data-theme="retro"]) .dday-sort {
-  background: var(--tw-mist);
-  border: 0;
-  padding: 3px;
-}
 html:not([data-theme="retro"]) .dday-sort-btn { color: var(--tw-muted); font-weight: 800; }
 html:not([data-theme="retro"]) .dday-sort-btn.active {
   background: var(--tw-deep);
@@ -6592,7 +6290,6 @@ html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(even) .tl-card .
 html:not([data-theme="retro"]) .timeline-list .tl-dots { color: var(--tw-deep) !important; }
 html:not([data-theme="retro"]) .tl-now-pill { background: var(--tw-deep); color: var(--tw-on-deep); box-shadow: none; }
 html:not([data-theme="retro"]) .tl-dots { background-image: none; background: currentColor; width: 2px; opacity: 0.22; }
-html:not([data-theme="retro"]) .tl-card-badge { background: var(--tw-deep); color: var(--tw-on-deep); }
 html:not([data-theme="retro"]) .week-summary-title { color: var(--tw-ink); font-weight: 900; }
 
 /* 섹션 헤더 + 일정 카드 */
@@ -6950,7 +6647,7 @@ html:not([data-theme="retro"]) .backup-box { background: var(--tw-mist); border:
 html:not([data-theme="retro"]) .conn-pill { background: var(--tw-mist-2); color: var(--tw-muted); }
 html:not([data-theme="retro"]) .conn-pill.on { background: var(--tw-sky); color: var(--tw-on-sky); }
 html:not([data-theme="retro"]) .conn-pill.on .conn-dot { background: var(--tw-deep); box-shadow: none; }
-html:not([data-theme="retro"]) .connect-btn, html:not([data-theme="retro"]) .gdrive-auto-row { background: var(--tw-paper); border: 0; }
+html:not([data-theme="retro"]) .gdrive-auto-row { background: var(--tw-paper); border: 0; }
 html:not([data-theme="retro"]) .note-box { background: var(--tw-mist); color: var(--tw-ink-2); border: 0; }
 html:not([data-theme="retro"]) .settings-group {
   background: var(--tw-mist);
@@ -6970,42 +6667,8 @@ html:not([data-theme="retro"]) .theme-card {
 html:not([data-theme="retro"]) .theme-card.selected { background: var(--tw-sky); box-shadow: none; }
 html:not([data-theme="retro"]) .theme-card.selected > div { color: var(--tw-on-sky) !important; }
 html:not([data-theme="retro"]) .theme-swatch { border: 0; border-radius: 14px; box-shadow: none; }
-html:not([data-theme="retro"]) .theme-swatch-clean {
-  position: relative;
-  overflow: hidden;
-  display: block;
-  background: var(--tw-paper) !important;
-}
-html:not([data-theme="retro"]) .theme-swatch-clean-bar {
-  position: absolute;
-  left: 10px;
-  top: 9px;
-  width: 24px;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--tw-deep);
-}
-html:not([data-theme="retro"]) .theme-swatch-clean-dot {
-  position: absolute;
-  left: 10px;
-  top: 21px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--tw-sky);
-}
-html:not([data-theme="retro"]) .theme-swatch-clean-dot2 {
-  position: absolute;
-  left: 26px;
-  top: 21px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--tw-deep);
-}
 html:not([data-theme="retro"]) .trash-item { background: var(--tw-mist); border: 0; border-radius: 18px; }
 html:not([data-theme="retro"]) .trash-empty-btn { background: var(--tw-danger-bg); border: 0; color: var(--tw-danger); }
-html:not([data-theme="retro"]) .trash-note { color: var(--tw-muted); }
 
 /* ---------- 통합 검색 ---------- */
 html:not([data-theme="retro"]) .search-panel {
@@ -7148,7 +6811,7 @@ html:not([data-theme="retro"]) .note-drag-ghost {
   box-shadow: 0 18px 40px rgba(65, 36, 178, 0.26), 0 4px 10px rgba(17, 24, 39, 0.12);
 }
 html:not([data-theme="retro"]) .note-drag-ghost.note-lift-pop {
-  transition: transform 0.24s cubic-bezier(0.22, 1.45, 0.36, 1), box-shadow 0.24s ease, opacity 0.2s ease;
+  transition: transform var(--dur-base) var(--ease-spring-soft), box-shadow var(--dur-base) ease, opacity var(--dur-fast) ease;
 }
 html:not([data-theme="retro"]).note-dragging body::after {
   background: rgba(17, 24, 39, 0.10);
@@ -7245,7 +6908,6 @@ html[data-theme="mono"] {
   --tw-muted: #6B7280;
   --tw-danger: #C81E3A;
   --tw-danger-bg: #FCE4E8;
-  --pin-idle-bg: rgba(255, 255, 255, 0.66);
   --top-veil: #FFFFFF;
   --top-veil-mid: rgba(255, 255, 255, 0);
   --sheet-overlay: rgba(17, 24, 39, 0.32);
@@ -7354,7 +7016,6 @@ html[data-theme="berry"] {
   --tw-muted: #9A6B80;
   --tw-danger: #C81E3A;
   --tw-danger-bg: #FCE4E8;
-  --pin-idle-bg: rgba(255, 255, 255, 0.66);
   --top-veil: #FFFFFF;
   --top-veil-mid: rgba(255, 255, 255, 0);
   --sheet-overlay: rgba(43, 15, 30, 0.32);
@@ -7835,4 +7496,21 @@ html:not([data-theme="retro"]) #syncSheet .file-backup-row .secondary-btn:active
 html[data-theme="retro"] #syncSheet .file-backup-row .secondary-btn {
   border-radius: 7px !important;
   min-height: 40px !important;
+}
+
+/* =====================================================================
+   v2.1.5 — prefers-reduced-motion 최종 폴백
+   위 블록에서 이름을 지정해 끈 모션 외에 남은 모든 전환·애니메이션·부드러운 스크롤까지 확실히 멈춘다.
+   (duration을 0.01ms로 줄여 animationend에 의존하는 클래스 정리 로직도 그대로 동작한다)
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }

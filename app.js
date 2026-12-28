@@ -386,7 +386,6 @@
   let selectedNoteTint = "blue";
   let evAllDay = false;
   let ntPinned = false;
-  let lastSyncAttempt = 0;
   // v2.0.8 state
   let evPin = false;
   let evSheetReadonly = false;
@@ -741,47 +740,6 @@
     if (t) triggerHaptic(8);
   });
 
-  // Test hook (desktop verification of the iOS overlay path + Drive connection badge)
-  window.__scheduleHaptics = { isIOS, refresh: refreshHapticOverlays, selector: HAPTIC_OVERLAY_SELECTOR, setGdrive: setGdriveConnected, markBackup: markGdriveBackup, isScrolling: isScrollingNow };
-  window.__scheduleScrollGuard = {
-    isScrolling: isScrollingNow,
-    slopPx: SCROLL_SLOP_PX,
-    releaseMs: SCROLL_RELEASE_MS,
-    // Desktop verification helper: starts a drag, feeds a move, and reports the flag state.
-    simulateDrag: (dx, dy) => {
-      document.documentElement.classList.remove("is-scrolling");
-      scrollGuardStart = { x: 100, y: 100 };
-      const far = Math.hypot(dx || 0, dy || 0) > SCROLL_SLOP_PX;
-      if (far) document.documentElement.classList.add("is-scrolling");
-      return { moved: far, scrolling: isScrollingNow() };
-    },
-    release: () => {
-      scrollGuardStart = null;
-      if (isScrollingNow()) clearScrollGuardSoon(SCROLL_RELEASE_MS);
-      return { scrolling: isScrollingNow() };
-    }
-  };
-  window.__scheduleTapGuard = {
-    isBlocking: isTapGuardBlocking,
-    state: tapGuard,
-    // Pure logic helpers for desktop verification (no DOM events dispatched): feed the guard a gesture.
-    simulateGesture: (dx, dy) => {
-      tapGuard.ignoreClickUntil = 0;
-      tapGuardStart(100, 100);
-      tapGuardMove(100 + (dx || 0), 100 + (dy || 0));
-      const moved = tapGuard.moved;
-      tapGuardEnd();
-      return { moved, blocking: isTapGuardBlocking(), ignoreWindowMs: Math.max(0, Math.round(tapGuard.ignoreClickUntil - performance.now())) };
-    },
-    simulateTap: () => {
-      tapGuard.ignoreClickUntil = 0;
-      tapGuardStart(100, 100);
-      tapGuardEnd();
-      return { blocking: isTapGuardBlocking(), ignoreWindowMs: Math.max(0, Math.round(tapGuard.ignoreClickUntil - performance.now())) };
-    },
-    reset: () => { tapGuard.active = false; tapGuard.moved = false; tapGuard.ignoreClickUntil = 0; }
-  };
-  window.__scheduleDaySelectCheck = () => selectedDateKey;
   // Standalone Backup & Settings helpers (no Pickle/Apple copy)
   function getBackupPayload() {
     const items = {};
@@ -889,11 +847,6 @@
   function markGdriveBackup(date) {
     localStorage.setItem("cfg:gdriveLastBackup", formatBackupStamp(date || new Date()));
     setGdriveConnected(true);
-  }
-
-  async function syncApple() {
-    // Standalone GitHub Pages app runs offline-first using localStorage.
-    return;
   }
 
   // Events helpers
@@ -1486,9 +1439,6 @@
     document.getElementById("evSaveBtn").style.display = isApple ? "none" : "";
     document.getElementById("evDeleteBtn").style.display = editingEventId ? "block" : "none";
 
-    const promptLink = document.getElementById("evApplePrompt");
-    promptLink.textContent = isApple ? "애플 캘린더 일정 수정 요청" : "애플 캘린더에도 추가 요청";
-
     document.getElementById("eventSheet").classList.add("open");
     refreshHapticOverlays();
   }
@@ -1532,7 +1482,6 @@
     viewMonth = m - 1;
     closeSheet("eventSheet");
     renderCalendarAll();
-    updateApplePendingBanner();
     showToast(editingEventId ? "일정을 수정했어요" : "일정을 추가했어요");
   });
 
@@ -1546,7 +1495,6 @@
     if (gcalId) deleteEventFromGoogle(gcalId); // v2.0.7: moving to trash also deletes it in Google Calendar
     closeSheet("eventSheet");
     renderCalendarAll();
-    updateApplePendingBanner();
     showToast("일정을 삭제했어요");
   });
 
@@ -1576,7 +1524,6 @@
   let tdList = "개인";
   let tdSubtasks = [];
 
-  const PRIO_LABEL = { none: "없음", low: "낮음", mid: "보통", high: "높음" };
   const PRIO_COLOR = { none: "var(--prio-dot-none, #94a3b8)", low: "var(--prio-dot-low, #94D5E9)", mid: "var(--prio-dot-mid, #4124B2)", high: "var(--prio-dot-high, #D92D4B)" };
   const REPEAT_LABEL = { none: "", daily: "매일", weekly: "매주", monthly: "매월" };
   const FLAG_ICON = `<svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="#ff3b5c" stroke="#ff3b5c" stroke-width="2" stroke-linejoin="round"><path d="M5 3v18M5 4h12l-2.8 4L17 12H5"/></svg>`;
@@ -3013,63 +2960,6 @@
   window.addEventListener("pointercancel", (e) => finishNoteDrag(e, true), { passive: true });
   document.addEventListener("touchmove", onNoteTouchMove, { passive: false });
 
-  // v2.0.10 verification helper: drives the exact long-press → hover → drop state machine without raw pointer events
-  // (returns whether the ghost lifted, which chip highlighted, and whether a drop animation class was applied).
-  function simulateNoteDrag(noteId, targetFolderKey) {
-    const card = document.querySelector(`.note-card[data-noteid="${noteId}"]`);
-    const chip = document.querySelector(`.folder-chip[data-dropfolder="${targetFolderKey}"]`);
-    if (!card || !chip) return { ok: false, reason: !card ? "card not found" : "chip not found" };
-    const cr = card.getBoundingClientRect();
-    noteDrag.pending = true;
-    noteDrag.noteId = noteId;
-    noteDrag.sourceEl = card;
-    noteDrag.pointerId = 999;
-    noteDrag.startX = cr.left + cr.width / 2;
-    noteDrag.startY = cr.top + 20;
-    noteDrag.curX = noteDrag.startX;
-    noteDrag.curY = noteDrag.startY;
-    beginNoteDrag();
-    const lifted = !!noteDrag.ghostEl && document.body.contains(noteDrag.ghostEl);
-    const sourceDim = card.classList.contains("note-drag-source");
-    const gr = chip.getBoundingClientRect();
-    noteDrag.curX = gr.left + gr.width / 2;
-    noteDrag.curY = gr.top + gr.height / 2;
-    moveNoteGhost();
-    const hovered = noteDrag.hoverEl ? noteDrag.hoverEl.dataset.dropfolder : null;
-    const hoverClass = chip.classList.contains("drag-over");
-    finishNoteDrag({ pointerId: 999 }, false);
-    const bounce = chip.classList.contains("folder-drop-bounce");
-    const ghostDropping = !!(noteDrag.ghostEl === null);
-    return { ok: true, lifted, sourceDim, hovered, hoverClass, bounce, ghostDropping, activeAfter: noteDrag.active };
-  }
-
-  // v2.0.11 verification helper: lifts the card and releases in place → should open the note context menu
-  function simulateNoteLongPress(noteId) {
-    const card = document.querySelector(`.note-card[data-noteid="${noteId}"]`);
-    if (!card) return { ok: false, reason: "card not found" };
-    const cr = card.getBoundingClientRect();
-    noteDrag.pending = true;
-    noteDrag.noteId = noteId;
-    noteDrag.sourceEl = card;
-    noteDrag.pointerId = 998;
-    noteDrag.moved = false;
-    noteDrag.startX = cr.left + cr.width / 2;
-    noteDrag.startY = cr.top + 20;
-    noteDrag.curX = noteDrag.startX;
-    noteDrag.curY = noteDrag.startY;
-    beginNoteDrag();
-    const lifted = !!noteDrag.ghostEl && document.body.contains(noteDrag.ghostEl);
-    const liftedScale = noteDrag.ghostEl ? noteDrag.ghostEl.style.transform : "";
-    const sourceDim = card.classList.contains("note-drag-source");
-    const veil = document.documentElement.classList.contains("note-dragging");
-    finishNoteDrag({ pointerId: 998 }, false);
-    return {
-      ok: true, lifted, liftedScale, sourceDim, veil, moved: noteDrag.moved,
-      activeAfter: noteDrag.active, ctxOpen: noteCtxOpen, ctxNoteId: noteCtxNoteId,
-      menuHidden: document.getElementById("noteCtxMenu").hidden
-    };
-  }
-
   // ===== v2.0.11: 메모 길게 누르기 컨텍스트 메뉴 (편집 · 고정 · 폴더로 이동 · 복제 · 삭제) =====
   let noteCtxNoteId = null;
   let noteCtxAnchorEl = null;
@@ -3771,12 +3661,6 @@
     });
   })();
 
-  function updateApplePendingBanner() {
-    // Standalone Safari PWA stores data locally in this browser only.
-    const box = document.getElementById("applePendingCard");
-    if (box) box.style.display = "none";
-  }
-
   // ===== v2.0.8: Integrated search (일정 · 할 일 · 일기 · 메모) =====
   const SEARCH_CATS = [
     { id: "event", label: "일정" },
@@ -4100,8 +3984,8 @@
       active = false;
       const v = dy / Math.max(1, performance.now() - t0);
       const dismiss = dy >= 90 || (dy > 24 && v > 0.55);
-      panel.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
-      bd.style.transition = "opacity 0.2s ease";
+      panel.style.transition = "transform var(--dur-base) var(--ease-out-quint)";
+      bd.style.transition = "opacity var(--dur-base) var(--ease-out-quint)";
       if (dismiss) {
         panel.style.transform = `translate3d(0, ${Math.max(dy, 140)}px, 0)`;
         bd.style.opacity = "0";
@@ -4111,7 +3995,7 @@
           panel.style.transition = ""; panel.style.transform = "";
           bd.style.transition = ""; bd.style.opacity = "";
           bd.classList.remove("open", "closing");
-        }, 200);
+        }, 260);
       } else {
         panel.style.transform = "";
         bd.style.opacity = "";
@@ -4119,7 +4003,7 @@
           panel.classList.remove("dragging");
           panel.style.transition = "";
           bd.style.transition = "";
-        }, 240);
+        }, 260);
       }
     };
     grab.addEventListener("pointerup", end);
@@ -4161,7 +4045,7 @@
       bd.classList.remove("closing", "open");
       bd.style.opacity = "";
       bd.style.transition = "";
-    }, 190);
+    }, 220);
   }
 
   function closeSheet(id) {
@@ -4245,9 +4129,9 @@
       const dismiss = dy >= 90 || (dy > 24 && velocity > 0.55);
       bd.classList.remove("drag-pulling");
       if (dismiss) {
-        sheet.style.transition = "transform 0.2s cubic-bezier(0.4, 0, 1, 1)";
+        sheet.style.transition = "transform var(--dur-exit) var(--ease-in-soft)";
         sheet.style.transform = `translate3d(0, ${Math.max(dy, 120) + sheet.offsetHeight}px, 0)`;
-        bd.style.transition = "opacity 0.2s ease";
+        bd.style.transition = "opacity var(--dur-exit) var(--ease-in-soft)";
         bd.style.opacity = "0";
         triggerHaptic(12);
         setTimeout(() => {
@@ -4257,17 +4141,17 @@
           bd.style.transition = "";
           bd.style.opacity = "";
           bd.classList.remove("open");
-        }, 205);
+        }, 230);
       } else {
-        sheet.style.transition = "transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)";
-        bd.style.transition = "opacity 0.24s ease";
+        sheet.style.transition = "transform var(--dur-slow) var(--ease-smooth)";
+        bd.style.transition = "opacity var(--dur-base) var(--ease-out-quint)";
         sheet.style.transform = "";
         bd.style.opacity = "";
         setTimeout(() => {
           sheet.classList.remove("dragging");
           sheet.style.transition = "";
           bd.style.transition = "";
-        }, 340);
+        }, 360);
       }
     }
 
@@ -4290,13 +4174,6 @@
     hideBackdrop(openBds[openBds.length - 1]);
     e.preventDefault();
   });
-
-  // Test hook for the v2.0.7 motion / polish pass
-  window.__schedulePolish = {
-    showToast, tickNumber, hideBackdrop, closeSheet, syncSheetOpenClass,
-    isSheetOpen: () => document.documentElement.classList.contains("sheet-open"),
-    toastCount: () => toastItems.length
-  };
 
   document.getElementById("openSyncBtn").addEventListener("click", () => {
     updateSyncUI();
@@ -5083,87 +4960,6 @@
   updateGdriveAutoUI();
   updateGoogleSyncUI();
 
-  // Test hook for the Drive auto-save path (desktop verification without a real Google account)
-  window.__scheduleGdrive = {
-    cacheToken: (tok, ttl) => cacheGdriveToken(tok, ttl),
-    restore: restoreGdriveTokenCache,
-    clearToken: clearGdriveTokenCache,
-    getValidToken: getValidGdriveToken,
-    schedule: scheduleAutoGdriveBackup,
-    runNow: runAutoGdriveBackup,
-    isAutoOn: isGdriveAutoOn,
-    expiresAt: () => gdriveTokenExpiresAt,
-    state: () => ({ timer: !!gdriveAutoTimer, saving: gdriveAutoSaving, again: gdriveAutoSaveAgain })
-  };
-
-  // Test hook for the v2.0.7 Google Calendar / Tasks sync path (verification without a real Google account)
-  window.__scheduleGoogleSync = {
-    scopeVer: GOOGLE_SCOPE_VER,
-    scopes: GOOGLE_SCOPES,
-    hasScope: hasGoogleSyncScope,
-    grant: () => localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER),
-    ungrant: () => localStorage.removeItem("cfg:googleScopeVer"),
-    dump: () => ({
-      events: readPrefix("ev:").map(({ key, data }) => ({ key, ...data })),
-      todos: readPrefix("todo:").map(({ key, data }) => ({ key, ...data })),
-      trashCount: readPrefix("trash:").length,
-      connected: localStorage.getItem("cfg:gdriveConnected") === "1",
-      scopeGranted: hasGoogleSyncScope(),
-      gcalOn: isGcalSyncOn(),
-      gtasksOn: isGtasksSyncOn(),
-      tokenValid: !!getGoogleBgToken()
-    }),
-    buildGcalPayload,
-    buildGtaskPayload,
-    mapEvent: mapGoogleEventToLocal,
-    syncEvent: syncEventToGoogle,
-    deleteEvent: deleteEventFromGoogle,
-    syncTodo: syncTodoToGoogle,
-    deleteTodo: deleteTodoFromGoogle,
-    pull: pullGoogleSync,
-    ensureToken: ensureGdriveToken,
-    isGcalOn: isGcalSyncOn,
-    isGtasksOn: isGtasksSyncOn
-  };
-
-  // v2.0.8 test hook (search / repeat / D-Day pin / mood overview)
-  window.__scheduleV208 = {
-    openSearchSheet, closeSearchSheet, renderSearchResults, runGlobalSearch, buildSearchIndex,
-    handleSearchResultClick, expandEventsInRange, occurrencesOnDate, eventsOnDate,
-    toggleEventPin, setDdaySort, getDdaySort, syncDdaySortUI,
-    setDiaryView, renderMoodView, renderMoodAnalysis, setMoodAnalysisOpen, shiftMoodMonth,
-    moodStatsForYear, moodStreak, getDiaryMoodMap, moodFaceSvg,
-    buildGcalPayload, buildEventRrule, parseGcalRecurrence, mapGoogleEventToLocal,
-    setTodoFilter, version: "2.0.10"
-  };
-
-  // v2.0.10 test hook (dock motion / single traffic light / note folders & sort / drag state)
-  window.__scheduleV210 = {
-    switchTab,
-    entryMoodOf, getDiaryMoodMap, normalizeDiaryStorage,
-    getNoteFolders, saveNoteFolders, noteFolderName, noteCompare,
-    getNoteSort, setNoteSort, setNoteSortMenu, moveNoteToFolder,
-    openFolderEdit, openFolderMenu, renderNotes, renderNoteFolderBar,
-    simulateNoteDrag,
-    noteDrag,
-    version: "2.1.0"
-  };
-
-  // v2.0.11 test hook (full-screen note editor / toggle blocks / long-press context menu / pin fix)
-  window.__scheduleV211 = {
-    version: "2.1.0",
-    switchTab, openNoteSheet, closeSheet, renderNotes,
-    autoGrowTextarea, growAllNoteTextareas,
-    renderNoteToggles, getEditingToggles: () => editingToggles,
-    addNoteToggle: () => { document.getElementById("ntToggleAddBtn").click(); },
-    toggleNoteChevron: (i) => { const b = document.querySelector(`[data-tglchev="${i}"]`); if (b) b.click(); },
-    openNoteContextMenu, closeNoteContextMenu, handleNoteCtxAction, showNoteCtxPanel,
-    isNoteCtxOpen: () => noteCtxOpen,
-    simulateNoteLongPress, simulateNoteDrag, noteDrag,
-    toggleEventPin, getNoteFolders, moveNoteToFolder, noteDisplayTitle, noteToggleList,
-    isIOS, forceHapticOverlays: () => refreshHapticOverlays(true)
-  };
-
   // v2.1.2: 상태바/theme-color 메타 동기화 — 수조(liquid)·기본(mono)은 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
   const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", mono: "#FFFFFF", berry: "#FFFFFF", retro: "#f3f6fc" };
   // v2.1.3: 테마 4종 — 기본(mono) · 수조(liquid) · 베리(berry, 핑크 #F4569B/#FECBEA) · 레트로(retro)
@@ -5190,70 +4986,6 @@
   }
   const THEME_TOAST_TEXT = { liquid: "수조 테마를 적용했어요", mono: "기본 테마를 적용했어요", berry: "베리 테마를 적용했어요", retro: "레트로 테마를 적용했어요" };
 
-  // v2.1.2 test hook (theme 3-way / no pin toast / no tab-enter bounce)
-  window.__scheduleV212 = {
-    version: "2.1.2",
-    normalizeTheme, applyTheme, syncThemeColorMeta,
-    getThemeColorMeta: () => { const m = document.querySelector('meta[name="theme-color"]'); return m ? m.getAttribute("content") : null; },
-    setTheme: applyTheme,
-    toggleEventPin, switchTab, renderCalendarAll,
-    getToastCount: () => document.querySelectorAll(".toast").length
-  };
-
-  // v2.1.3 test hook (memo autosave · D-Day 5-limit/pinned-first · 2-week month chips · berry theme · folder chip haptics)
-  window.__scheduleV213 = {
-    version: "2.1.3",
-    normalizeTheme, applyTheme, syncThemeColorMeta,
-    setTheme: applyTheme,
-    getThemeColorMeta: () => { const m = document.querySelector('meta[name="theme-color"]'); return m ? m.getAttribute("content") : null; },
-    openNoteSheet, closeSheet, saveNoteFromEditor, noteAutoSaveNow, noteEditorDraft, noteDraftKey,
-    getEditingNoteId: () => editingNoteId,
-    switchTab, renderCalendarAll, renderDdayStrip, toggleEventPin,
-    isTapGuardBlocking, refreshHapticOverlays, isIOS,
-    forceHapticOverlays: () => refreshHapticOverlays(true)
-  };
-
-  // v2.1.4 test hook (계정 · 백업 시트 개편: 4칸 데이터 그리드 · 만료됨 배지 · 2열 버튼 · 토글 리스트)
-  window.__scheduleV214 = {
-    version: "2.1.4",
-    normalizeTheme, applyTheme, setTheme: applyTheme,
-    updateSyncUI, updateGdriveUI, updateGoogleSyncUI,
-    openBackupSheet: () => document.getElementById("openSyncBtn").click(),
-    closeBackupSheet: () => hideBackdrop(document.getElementById("syncSheet")),
-    badgeState: () => {
-      const b = document.getElementById("authBadge");
-      const t = document.getElementById("authBadgeText");
-      return { text: t ? t.textContent : null, cls: b ? b.className : null };
-    }
-  };
-
-  // v2.1.1 test hook (two-tone clean flat theme / theme-color sync / note long-press haptics)
-  window.__scheduleV2111 = {
-    version: "2.1.1",
-    syncThemeColorMeta,
-    getThemeColorMeta: () => { const m = document.querySelector('meta[name="theme-color"]'); return m ? m.getAttribute("content") : null; },
-    setTheme: applyTheme,
-    openNoteSheet, closeSheet, openNoteContextMenu, closeNoteContextMenu, renderNotes, renderNoteToggles,
-    simulateNoteLongPress, noteDrag, isNoteCtxOpen: () => noteCtxOpen,
-    triggerHaptic, iosHapticPulse, isIOS, addNoteToggle: () => { const b = document.getElementById("ntToggleAddBtn"); if (b) b.click(); }
-  };
-
-  // v2.1.0 test hook (Apple Notes-style editor / options popover / undo / long-press haptics / clean flat theme)
-  window.__scheduleV2100 = {
-    version: "2.1.0",
-    openNoteSheet, closeSheet, saveNoteFromEditor, noteUndo, noteResetUndo,
-    setNoteOptionsOpen, isNoteOptionsOpen: () => noteOptionsOpen,
-    renderNoteToggles, getEditingToggles: () => editingToggles,
-    getNoteUndoDepth: () => noteUndoStack.length,
-    openNoteContextMenu, closeNoteContextMenu, handleNoteCtxAction,
-    simulateNoteLongPress, noteDrag, toggleEventPin, renderNotes,
-    triggerHaptic, iosHapticPulse, isIOS,
-    setTheme: (th) => {
-      const t = applyTheme(th);
-      return t;
-    }
-  };
-
   // Initial render
   normalizeDiaryStorage(); // v2.0.10: 옛 다중 신호등 데이터를 하루 1개로 정리
   purgeExpiredTrash();
@@ -5267,7 +4999,6 @@
   updateCalNavLabels();
   syncDdaySortUI();
   updateSyncUI(false);
-  updateApplePendingBanner();
 
   let savedTab = "calendar";
   try {
@@ -5277,7 +5008,6 @@
   switchTab(savedTab);
   setDiaryView(diaryView);
   refreshHapticOverlays();
-
 
   // ===== v2.0.0 Theme (수조 liquid / 기본 mono / Retro) + Week Timeline (IMG_0891) =====
   try {
@@ -5438,9 +5168,6 @@
     });
   });
 
-  // Silent initial background refresh while app is open
-  setTimeout(() => syncApple(false), 600);
-
   // Liquid Glass UI v4.0 pointer-origin optical press light bloom + dock rubbery edge stretch
   document.addEventListener("pointerdown", (e) => {
     const surface = e.target.closest(".glass, .dock, .sync-btn");
@@ -5532,7 +5259,7 @@
       const tabW = dock.dockWidth / 5;
       const curIdx = Math.max(0, TAB_ORDER.indexOf(activeTab));
       const targetIdx = Math.max(0, Math.min(4, Math.round(dock.startIdx + dx / tabW)));
-      lens.style.transition = ""; // restore the 0.38s cubic-bezier glide before moving again
+      lens.style.transition = ""; // restore the CSS var(--dur-sheet) glide before moving again
       if (Math.abs(dx) > 18 && targetIdx !== curIdx) {
         triggerHaptic(10);
         switchTab(TAB_ORDER[targetIdx]);
@@ -5540,7 +5267,7 @@
         lens.style.transform = lensX(curIdx);
       }
       if (dockEl.style.transform) {
-        dockEl.style.transition = "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
+        dockEl.style.transition = "transform var(--dur-sheet) var(--ease-smooth)";
         dockEl.style.transform = "";
         setTimeout(() => { dockEl.style.transition = ""; }, 440);
       }
@@ -5555,11 +5282,6 @@
         e.stopImmediatePropagation();
       }
     }, true);
-    window.__scheduleDock = {
-      state: dock,
-      lensTransform: () => lens.style.transform,
-      lensTransition: () => lens.style.transition
-    };
   }
 })();
 
