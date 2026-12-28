@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>v2.1.5 harness (temp)</title>
+<style>
+  html,body{margin:0;padding:0;background:#8b93a1}
+  #wrap{display:flex;gap:0;align-items:flex-start}
+  iframe{width:390px;height:844px;border:0;display:block;background:#fff;flex:0 0 390px}
+  #panel{font:13px/1.5 system-ui;padding:12px;color:#fff;width:340px}
+  button{margin:2px;padding:5px 8px}
+</style></head>
+<body>
+<div style="display:flex">
+  <iframe id="phone" src="./?v=27"></iframe>
+  <div id="panel">
+    <div>v2.1.5 390×844 harness</div>
+    <div>theme: <button data-th="mono">기본</button><button data-th="liquid">수조</button><button data-th="berry">베리</button><button data-th="retro">레트로</button></div>
+    <div>tab: <button data-tab="calendar">일정</button><button data-tab="todo">할 일</button><button data-tab="diary">일기</button><button data-tab="notes">메모</button><button data-tab="settings">설정</button></div>
+    <div>cal view: <button data-cv="month">월</button><button data-cv="twoweek">2주</button><button data-cv="week">주</button></div>
+    <div>sheet: <button id="openBackup">계정·백업</button><button id="closeSheet">닫기</button></div>
+  </div>
+</div>
+<script>
+  const f = document.getElementById('phone');
+  const D = () => f.contentDocument;
+  document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => {
+    const d = D(); const w = f.contentWindow;
+    w.localStorage.setItem('cfg:theme', b.dataset.th);
+    f.src = './?v=27&t=' + Date.now();
+  });
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    const el = D().querySelector('.dock-btn[data-tab="' + b.dataset.tab + '"]'); if (el) el.click();
+  });
+  document.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => {
+    const el = D().querySelector('.cal-view-btn[data-calview="' + b.dataset.cv + '"]'); if (el) el.click();
+  });
+  document.getElementById('openBackup').onclick = () => { const el = D().getElementById('openSyncBtn'); if (el) el.click(); };
+  document.getElementById('closeSheet').onclick = () => { const el = D().querySelector('#syncSheet [data-close]'); if (el) el.click(); };
+  window.__h = { D, frame: f };
+</script>
+</body></html>
