@@ -506,11 +506,14 @@
     ".ios-switch", ".prio-cycle-btn",
     // v2.0.10: date tiles (.day-cell, .week-day-tile, .mood-day) are deliberately NOT covered anymore —
     // the native switch input swallowed vertical scroll gestures on iOS. Scrolling wins; tiles use tap-only guard.
-    ".dday-card", ".event-card", ".todo-body", ".note-card",
+    // v2.1.3: .dday-card 는 햅틱 오버레이 제외 — 카드 위를 가로로 쓸 때 iOS 네이티브 switch 입력이
+    //   가로 스크롤 제스처를 가로채 D-Day 스트립이 좌우로 스크롤되지 않던 원인. 카드 탭 햅틱은
+    //   탭 가드 + iosHapticPulse/triggerHaptic(click)으로 처리하고, 핀 버튼(.dday-pin-toggle)만 오버레이 유지.
+    ".event-card", ".todo-body", ".note-card",
     ".diary-entry-card", ".tl-card",
     ".search-open-btn", ".search-chip", ".search-result", ".search-close-btn",
     ".mood-nav-btn", ".mood-analysis-toggle", ".mood-total", ".dday-sort-btn", ".dday-pin-toggle",
-    ".notes-sort-btn", ".notes-sort-opt", ".folder-add-btn",
+    ".notes-sort-btn", ".notes-sort-opt", ".folder-add-btn", ".folder-chip",
     // v2.0.11: 토글 블록 + 카드 내 토글 미리보기 + 메모 컨텍스트 메뉴
     ".note-mini-toggle-head", ".note-toggle-add", ".note-toggle-chev", ".note-toggle-del",
     ".note-ctx-item", ".note-ctx-folder", ".note-ctx-back",
@@ -664,6 +667,8 @@
   // v2.0.9: "한눈에" 탭도 캘린더와 같은 strict tap-only guard — 쓸어 올리면 스크롤만, 톡 눌러야만 연다.
   ["moodGrid", "moodSummary"].forEach((id) => bindTapOnlyGuard(document.getElementById(id)));
   bindTapOnlyGuard(document.querySelector(".mood-cal-card"));
+  // v2.1.3: D-Day 가로 스트립 · 메모 폴더 칩 바 — 가로 드래그(스크롤)가 탭으로 오선택되지 않게 탭 가드
+  ["ddayStrip", "noteFolderBar"].forEach((id) => bindTapOnlyGuard(document.getElementById(id)));
 
   // ===== v2.0.6: Global touch-scroll guard for every haptic overlay =====
   // Any finger movement beyond 8px marks the page as scrolling (html.is-scrolling), and the CSS rule
@@ -707,7 +712,7 @@
     if (isScrollingNow()) return true;
     const ov = e.target && e.target.closest ? e.target.closest(".haptic-overlay") : null;
     const host = ov && ov.parentElement;
-    if (host && host.closest && host.closest("#calGrid, #twoWeekGrid, #weekStrip, #moodGrid, #moodSummary, .mood-cal-card")) return isTapGuardBlocking();
+    if (host && host.closest && host.closest("#calGrid, #twoWeekGrid, #weekStrip, #moodGrid, #moodSummary, .mood-cal-card, #ddayStrip, #noteFolderBar")) return isTapGuardBlocking();
     return false;
   }
   // Capture phase: runs before any card/cell/button handler, so a scroll-released switch click dies here.
@@ -1059,17 +1064,13 @@
     if (wrap) wrap.hidden = false;
     syncDdaySortUI();
 
+    // v2.1.3: 고정 우선 + 날짜 가까운(오름차순) 순 — 최대 5개만 표시 (전체 데이터는 그대로 보존)
+    //   · 고정된 D-Day 먼저, 고정끼리도 날짜가 앞선 것부터
+    //   · 이어서 고정되지 않은 D-Day 를 날짜 순으로 채워 최종 5개
     const byDiff = (a, b) => a.diff - b.diff || (a.ev.startTime || "").localeCompare(b.ev.startTime || "");
     const pinned = items.filter((x) => x.ev.pinned).sort(byDiff);
-    const sorted = [...items].sort(byDiff);
-    let list;
-    if (getDdaySort() === "pinned") {
-      const rest = sorted.filter((x) => !x.ev.pinned).slice(0, Math.max(0, 8 - pinned.length));
-      list = [...pinned, ...rest];
-    } else {
-      list = sorted.filter((x) => x.ev.pinned || x.diff <= 45).slice(0, 8);
-      pinned.forEach((p) => { if (!list.includes(p)) list.push(p); });
-    }
+    const rest = items.filter((x) => !x.ev.pinned).sort(byDiff);
+    const list = [...pinned, ...rest].slice(0, 5);
 
     strip.innerHTML = list.map(({ ev, diff }) => {
       const col = CAT_COLORS[ev.calendar] || "var(--accent)";
@@ -1095,12 +1096,15 @@
     strip.querySelectorAll("[data-ddaypin]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (isTapGuardBlocking()) return; // v2.1.3: 좌우 스크롤 드래그 끝의 클릭 무시
         toggleEventPin(btn.dataset.ddaypin);
       });
     });
 
     strip.querySelectorAll("[data-jump]").forEach((card) => {
       card.addEventListener("click", () => {
+        if (isTapGuardBlocking()) return; // v2.1.3: 좌우 스크롤 드래그 끝의 클릭 무시
+        iosHapticPulse(); // v2.1.3: 카드 햅틱 오버레이 제거에 따른 탭 햅틱 대체 경로
         const key = card.dataset.jump;
         const [y, m] = key.split("-").map(Number);
         viewYear = y;
@@ -1130,8 +1134,8 @@
   function buildDayCell(c, all, mode) {
     const evs = eventsOnDate(all, c.key);
     let chips = "";
-    if (mode === "month") {
-      // v2.0.4: 월 view — ALL chips (all-day & timed) are strictly 1 line with right-edge fade, no time line
+    // v2.1.3: 2주 view 도 월 view 와 똑같이 — 모든 일정 칩 1줄 · 오른쪽 페이드(블러) 마스크 · 최대 2개 + '+N'
+    if (mode === "month" || mode === "twoweek") {
       chips = evs.slice(0, 2).map((e) => {
         const catCls = EV_CAT_CLASS[e.calendar] || "ev-cat-default";
         if (e.all_day) {
@@ -1139,17 +1143,6 @@
         }
         return `<span class="day-ev-pill is-timed ${catCls}">${esc(e.title)}</span>`;
       }).join("") + (evs.length > 2 ? `<span class="day-ev-more">+${evs.length - 2}</span>` : "");
-    } else {
-      // 2주 view — full multi-line timed cards (with start time) + single-line all-day pills
-      const maxChips = 4;
-      chips = evs.slice(0, maxChips).map((e) => {
-        const catCls = EV_CAT_CLASS[e.calendar] || "ev-cat-default";
-        if (e.all_day) {
-          return `<span class="day-ev-pill is-allday ${catCls}">${esc(e.title)}</span>`;
-        }
-        const timeTxt = e.startTime || "";
-        return `<span class="day-ev-pill is-timed ${catCls}"><span class="day-ev-title">${esc(e.title)}</span>${timeTxt ? `<span class="day-ev-time">${esc(timeTxt)}</span>` : ""}</span>`;
-      }).join("") + (evs.length > maxChips ? `<span class="day-ev-more">+${evs.length - maxChips}</span>` : "");
     }
     const cls = [
       "day-cell",
@@ -2363,6 +2356,7 @@
       btn.addEventListener("click", () => {
         selectedNoteTint = btn.dataset.tint;
         renderNoteTints();
+        scheduleNoteAutosave(); // v2.1.3: 색상 변경도 자동저장
         triggerHaptic(8);
       });
     });
@@ -2504,9 +2498,11 @@
       el.addEventListener("click", (e) => {
         if (e.target.closest && e.target.closest(".folder-more")) return;
         if (noteDrag.active) return;
+        if (isTapGuardBlocking()) return; // v2.1.3: 폴더 칩 바 가로 스크롤/드래그 끝의 클릭은 무시
         const next = el.dataset.folderfilter;
         if (noteFolderFilter === next) return;
         noteFolderFilter = next;
+        iosHapticPulse(); // v2.1.3: 전체·미분류·폴더 칩 탭 햅틱(Android 진동 + iOS 펄스)
         triggerHaptic(8);
         renderNotes();
       });
@@ -2538,6 +2534,7 @@
         openFolderMenu(btn.dataset.foldermore);
       });
     });
+    refreshHapticOverlays(); // v2.1.3: 전체·미분류·폴더 칩에 iOS switch 햅틱 오버레이 부착
   }
 
   // "+ 폴더" button sits outside the scrollable chip bar so it is always reachable
@@ -2602,6 +2599,7 @@
       if (folderEditFromSheet) {
         selectedNoteFolderId = id;
         renderNoteFolderPicker();
+        scheduleNoteAutosave(); // v2.1.3: 새 폴더 선택도 자동저장
       }
       showToast(`'${name}' 폴더를 만들었어요`);
     }
@@ -3302,7 +3300,7 @@
     t.setAttribute("aria-pressed", String(ntPinned));
   }
 
-  document.getElementById("ntPinToggle").addEventListener("click", () => setNotePin(!ntPinned));
+  document.getElementById("ntPinToggle").addEventListener("click", () => { setNotePin(!ntPinned); scheduleNoteAutosave(); });
 
   // ===== v2.0.11: 메모 토글 블록 (Notion / Apple Notes 스타일 접고 펴는 블록) — 전체 화면 편집기 =====
   let editingToggles = []; // [{ id, title, body, open }]
@@ -3390,8 +3388,87 @@
     renderNoteToggles();
     autoGrowTextarea(document.getElementById("ntBody"));
     syncNoteUndoBtn();
+    scheduleNoteAutosave(); // v2.1.3: 실행 취소 결과도 자동저장
     triggerHaptic(8);
     return true;
+  }
+
+  // ===== v2.1.3: 메모 자동저장 — 500ms debounce + 닫기(뒤로가기·완료·Escape) 시 즉시 flush =====
+  // · 새 메모는 내용이 생긴 순간 한 번만 생성되고, 이후에는 같은 editingNoteId 로 계속 업데이트한다.
+  // · 아무 내용도 쓰지 않고 닫으면 빈 메모를 만들지 않는다.
+  let noteSaveTimer = 0;
+  let noteDirty = false;
+  let noteDraftBaseline = "";
+
+  function noteEditorDraft() {
+    const t = document.getElementById("ntTitle");
+    const b = document.getElementById("ntBody");
+    return {
+      title: t ? t.value : "",
+      body: b ? b.value : "",
+      tint: selectedNoteTint,
+      pinned: ntPinned,
+      folderId: selectedNoteFolderId || null,
+      toggles: editingToggles.map((x) => ({ id: x.id || "", title: String(x.title || ""), body: String(x.body || ""), open: x.open !== false }))
+    };
+  }
+  function noteDraftKey(d) { return JSON.stringify(d); }
+  function noteDraftHasContent(d) {
+    if (String(d.title || "").trim() || String(d.body || "").trim()) return true;
+    return (d.toggles || []).some((t) => String(t.title || "").trim() || String(t.body || "").trim());
+  }
+  function cancelNoteAutosave() {
+    clearTimeout(noteSaveTimer);
+    noteSaveTimer = 0;
+    noteDirty = false;
+  }
+  function writeNoteDraft(draft) {
+    const wasNew = !editingNoteId;
+    const id = editingNoteId || uid("note");
+    let prev = null;
+    if (editingNoteId) { try { prev = JSON.parse(localStorage.getItem(`note:${id}`) || "null"); } catch (_) {} }
+    const nowTs = Date.now();
+    const toggles = draft.toggles
+      .map((t) => ({ id: t.id || uid("tgl"), title: String(t.title || "").trim(), body: String(t.body || "").trim(), open: t.open !== false }))
+      .filter((t) => t.title || t.body);
+    localStorage.setItem(`note:${id}`, JSON.stringify({
+      title: String(draft.title || "").trim(),
+      body: String(draft.body || "").trim(),
+      tint: draft.tint,
+      pinned: !!draft.pinned,
+      folderId: draft.folderId || null,
+      toggles,
+      createdAt: (prev && Number(prev.createdAt)) || nowTs,
+      updatedAt: nowTs
+    }));
+    editingNoteId = id;
+    noteDraftBaseline = noteDraftKey(draft);
+    noteDirty = false;
+    if (wasNew) {
+      document.getElementById("noteSheetTitle").textContent = "메모 편집";
+      document.getElementById("ntDeleteBtn").style.display = "block";
+    }
+    const dateLbl = document.getElementById("ntDateLabel");
+    if (dateLbl) dateLbl.textContent = formatNoteStamp(nowTs);
+    scheduleAutoGdriveBackup();
+    return id;
+  }
+  function noteAutoSaveNow() {
+    clearTimeout(noteSaveTimer);
+    noteSaveTimer = 0;
+    const sheet = document.getElementById("noteSheet");
+    if (sheet && !sheet.classList.contains("open")) return false;
+    const draft = noteEditorDraft();
+    const key = noteDraftKey(draft);
+    if (key === noteDraftBaseline) { noteDirty = false; return false; }
+    if (!noteDraftHasContent(draft)) { noteDirty = false; return false; }
+    writeNoteDraft(draft);
+    return true;
+  }
+  function scheduleNoteAutosave() {
+    noteDirty = true;
+    clearTimeout(noteSaveTimer);
+    noteSaveTimer = setTimeout(() => { noteSaveTimer = 0; noteAutoSaveNow(); }, 500);
   }
 
   function formatNoteStamp(ts) {
@@ -3485,6 +3562,7 @@
           const ta = cardEl.querySelector(".note-toggle-body");
           if (ta) requestAnimationFrame(() => autoGrowTextarea(ta));
         }
+        scheduleNoteAutosave(); // v2.1.3: 토글 접기/펴기도 자동저장
         triggerHaptic(8);
       });
     });
@@ -3495,6 +3573,7 @@
         noteUndoOnInput(`tgl-${field}-${i}`);
         if (editingToggles[i]) editingToggles[i][field] = el.value;
         if (field === "body") autoGrowTextarea(el);
+        scheduleNoteAutosave(); // v2.1.3: 토글 내용도 자동저장
       });
     });
     list.querySelectorAll("[data-tgldel]").forEach((btn) => {
@@ -3504,6 +3583,7 @@
         editingToggles.splice(i, 1);
         renderNoteToggles();
         noteUndoCommit();
+        scheduleNoteAutosave(); // v2.1.3: 토글 삭제도 자동저장
         triggerHaptic(10);
       });
     });
@@ -3526,14 +3606,16 @@
     editingToggles.push({ id: uid("tgl"), title: "", body: "", open: true });
     renderNoteToggles(editingToggles.length - 1);
     noteUndoCommit();
+    scheduleNoteAutosave(); // v2.1.3: 토글 추가도 자동저장
     triggerHaptic(10);
   });
 
   document.getElementById("ntBody").addEventListener("input", (e) => {
     noteUndoOnInput("body");
     autoGrowTextarea(e.target);
+    scheduleNoteAutosave(); // v2.1.3: 메모 자동저장
   });
-  document.getElementById("ntTitle").addEventListener("input", () => noteUndoOnInput("title"));
+  document.getElementById("ntTitle").addEventListener("input", () => { noteUndoOnInput("title"); scheduleNoteAutosave(); });
 
   function renderNoteFolderPicker() {
     const row = document.getElementById("ntFolderChips");
@@ -3547,6 +3629,7 @@
       b.addEventListener("click", () => {
         selectedNoteFolderId = b.dataset.ntfolder === "none" ? null : b.dataset.ntfolder;
         renderNoteFolderPicker();
+        scheduleNoteAutosave(); // v2.1.3: 폴더 변경도 자동저장
         triggerHaptic(8);
       });
     });
@@ -3588,38 +3671,24 @@
       growAllNoteTextareas();
       noteLastSnap = noteTakeSnap();
     });
+    cancelNoteAutosave(); // v2.1.3: 새 편집 세션 — 이전 타이머 정리 후 현재 상태를 자동저장 기준점으로
+    noteDraftBaseline = noteDraftKey(noteEditorDraft());
     refreshHapticOverlays();
   }
 
   function saveNoteFromEditor() {
-    const title = document.getElementById("ntTitle").value.trim();
-    const body = document.getElementById("ntBody").value.trim();
-    const toggles = editingToggles
-      .map((t) => ({
-        id: t.id || uid("tgl"),
-        title: String(t.title || "").trim(),
-        body: String(t.body || "").trim(),
-        open: t.open !== false
-      }))
-      .filter((t) => t.title || t.body);
-    if (!title && !body && !toggles.length) { showToast("제목이나 내용을 입력해 주세요"); return false; }
-    const id = editingNoteId || uid("note");
-    let prev = null;
-    if (editingNoteId) { try { prev = JSON.parse(localStorage.getItem(`note:${id}`) || "null"); } catch (_) {} }
-    const nowTs = Date.now();
-    localStorage.setItem(`note:${id}`, JSON.stringify({
-      title, body, tint: selectedNoteTint, pinned: ntPinned,
-      folderId: selectedNoteFolderId || null,
-      toggles,
-      createdAt: (prev && Number(prev.createdAt)) || nowTs,
-      updatedAt: nowTs
-    }));
-    scheduleAutoGdriveBackup(); // v2.0.5: note saved
+    // v2.1.3: 완료 버튼도 자동저장과 같은 경로(writeNoteDraft)로 저장 — 같은 메모 ID 로만 업데이트
+    clearTimeout(noteSaveTimer);
+    noteSaveTimer = 0;
+    const draft = noteEditorDraft();
+    if (!noteDraftHasContent(draft)) { showToast("제목이나 내용을 입력해 주세요"); return false; }
+    const wasNew = !editingNoteId;
+    writeNoteDraft(draft);
     setNoteOptionsOpen(false);
     closeSheet("noteSheet");
     renderNotes();
     triggerHaptic(12);
-    showToast(editingNoteId ? "메모를 수정했어요" : "메모를 저장했어요");
+    showToast(wasNew ? "메모를 저장했어요" : "메모를 수정했어요");
     return true;
   }
 
@@ -3631,10 +3700,13 @@
 
   document.getElementById("ntDeleteBtn").addEventListener("click", () => {
     if (!editingNoteId) return;
+    cancelNoteAutosave(); // v2.1.3: 삭제 직후 자동저장 타이머가 메모를 되살리지 않도록
+    noteDraftBaseline = noteDraftKey(noteEditorDraft()); // 닫힐 때 flush 재저장 방지
     const key = `note:${editingNoteId}`;
     let title = "";
     try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
     moveToTrash(key, "note", title);
+    editingNoteId = null;
     setNoteOptionsOpen(false);
     closeSheet("noteSheet");
     renderNotes();
@@ -4059,6 +4131,14 @@
   // Sheet helpers — v2.0.7: Radix-style enter/exit + Vaul-style drag-to-dismiss + Escape + app depth
   function hideBackdrop(bd) {
     if (!bd || !bd.classList.contains("open") || bd.classList.contains("closing")) return;
+    if (bd.id === "noteSheet") {
+      // v2.1.3: 뒤로가기·닫기 버튼·Escape 직전 — 미저장 변경사항 즉시 저장 (빈 새 메모는 생성하지 않음)
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = 0;
+      if (noteDirty || noteDraftKey(noteEditorDraft()) !== noteDraftBaseline) noteAutoSaveNow();
+      noteDirty = false;
+      if (activeTab === "notes") renderNotes();
+    }
     bd.classList.add("closing");
     bd._hideToken = (bd._hideToken || 0) + 1;
     const token = bd._hideToken;
@@ -5073,10 +5153,13 @@
   };
 
   // v2.1.2: 상태바/theme-color 메타 동기화 — 수조(liquid)·기본(mono)은 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
-  const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", mono: "#FFFFFF", retro: "#f3f6fc" };
-  // v2.1.2: 테마 3종 — 수조(liquid) · 기본(mono) · 레트로(retro) (내부 키 liquid는 기존 저장값 호환용)
+  const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", mono: "#FFFFFF", berry: "#FFFFFF", retro: "#f3f6fc" };
+  // v2.1.3: 테마 4종 — 기본(mono) · 수조(liquid) · 베리(berry, 핑크 #F4569B/#FECBEA) · 레트로(retro)
   function normalizeTheme(theme) {
-    return theme === "retro" ? "retro" : (theme === "mono" ? "mono" : "liquid");
+    if (theme === "retro") return "retro";
+    if (theme === "mono") return "mono";
+    if (theme === "berry") return "berry";
+    return "liquid";
   }
   function syncThemeColorMeta(theme) {
     const th = normalizeTheme(theme);
@@ -5093,7 +5176,7 @@
     syncThemeColorMeta(th);
     return th;
   }
-  const THEME_TOAST_TEXT = { liquid: "수조 테마를 적용했어요", mono: "기본 테마를 적용했어요", retro: "레트로 테마를 적용했어요" };
+  const THEME_TOAST_TEXT = { liquid: "수조 테마를 적용했어요", mono: "기본 테마를 적용했어요", berry: "베리 테마를 적용했어요", retro: "레트로 테마를 적용했어요" };
 
   // v2.1.2 test hook (theme 3-way / no pin toast / no tab-enter bounce)
   window.__scheduleV212 = {
@@ -5103,6 +5186,19 @@
     setTheme: applyTheme,
     toggleEventPin, switchTab, renderCalendarAll,
     getToastCount: () => document.querySelectorAll(".toast").length
+  };
+
+  // v2.1.3 test hook (memo autosave · D-Day 5-limit/pinned-first · 2-week month chips · berry theme · folder chip haptics)
+  window.__scheduleV213 = {
+    version: "2.1.3",
+    normalizeTheme, applyTheme, syncThemeColorMeta,
+    setTheme: applyTheme,
+    getThemeColorMeta: () => { const m = document.querySelector('meta[name="theme-color"]'); return m ? m.getAttribute("content") : null; },
+    openNoteSheet, closeSheet, saveNoteFromEditor, noteAutoSaveNow, noteEditorDraft, noteDraftKey,
+    getEditingNoteId: () => editingNoteId,
+    switchTab, renderCalendarAll, renderDdayStrip, toggleEventPin,
+    isTapGuardBlocking, refreshHapticOverlays, isIOS,
+    forceHapticOverlays: () => refreshHapticOverlays(true)
   };
 
   // v2.1.1 test hook (two-tone clean flat theme / theme-color sync / note long-press haptics)

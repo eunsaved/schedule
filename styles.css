@@ -2433,25 +2433,30 @@ html[data-theme="retro"] body {
 .week-strip.slide-prev, .timeline-list.slide-prev { animation: calSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* v2.0.4: Month (월) view — strictly fixed 62px cells; every chip is ONE line with right-edge fade */
-#monthViewWrap .day-cell {
+/* v2.1.3: 2주 view 도 월 view 와 완전히 동일한 칩 규칙을 쓴다 (한 줄 + 오른쪽 페이드(블러) 마스크 + +N) */
+#monthViewWrap .day-cell,
+#twoWeekWrap .day-cell {
   height: 62px !important;
   min-height: 62px !important;
   max-height: 62px !important;
   padding: 2px 2px 1px !important;
   overflow: hidden !important;
 }
-#monthViewWrap .day-num {
+#monthViewWrap .day-num,
+#twoWeekWrap .day-num {
   width: 19px;
   height: 19px;
   font-size: 11.5px;
   flex-shrink: 0;
 }
-#monthViewWrap .day-pills {
+#monthViewWrap .day-pills,
+#twoWeekWrap .day-pills {
   margin-top: 1px;
   gap: 1.5px;
   overflow: hidden;
 }
-#monthViewWrap .day-ev-pill {
+#monthViewWrap .day-ev-pill,
+#twoWeekWrap .day-ev-pill {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -2470,7 +2475,8 @@ html[data-theme="retro"] body {
   -webkit-mask-image: linear-gradient(to right, #000 72%, transparent 100%);
   mask-image: linear-gradient(to right, #000 72%, transparent 100%);
 }
-#monthViewWrap .day-ev-pill.is-timed {
+#monthViewWrap .day-ev-pill.is-timed,
+#twoWeekWrap .day-ev-pill.is-timed {
   display: block;
   border-radius: 999px;
   padding: 0 4px;
@@ -2481,27 +2487,22 @@ html[data-theme="retro"] body {
   white-space: nowrap;
   overflow: hidden;
 }
-#monthViewWrap .day-ev-more {
+#monthViewWrap .day-ev-more,
+#twoWeekWrap .day-ev-more {
   font-size: 8px;
   line-height: 8px;
   height: 8px;
   padding-left: 2px;
 }
 
-/* v2.0.4: 2-week (2주) view — 14 days, generous cells, full multi-line timed cards + time */
+/* v2.0.4: 2-week (2주) view — 14 days; v2.1.3: 날짜 칸 안 일정 표시는 월 view 와 동일(한 줄·페이드), 칸만 2주용 라운드 카드 */
 #twoWeekWrap .cal-grid { gap: 4px; }
 .twoweek-cell {
-  height: auto !important;
-  min-height: 112px !important;
-  max-height: none !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  padding: 6px 2px 6px !important;
   border-radius: 14px;
   background: var(--glass-bg-soft);
   border: 0.5px solid var(--glass-border-subtle);
 }
-.twoweek-cell .day-pills { margin-top: 3px; gap: 3px; }
+.twoweek-cell .day-pills { margin-top: 1px; gap: 1.5px; }
 .twoweek-cell .day-ev-pill { width: 100%; max-width: 100%; }
 .twoweek-cell.selected {
   background: var(--glass-bg-strong);
@@ -7276,9 +7277,9 @@ html[data-theme="mono"] .toast {
   box-shadow: 0 10px 26px rgba(17, 24, 39, 0.28);
 }
 
-/* ---------- 테마 선택 UI: 수조 · 기본 · 레트로 3장 카드 (390px에서도 말줄임·줄바꿈 없이) ---------- */
+/* ---------- 테마 선택 UI: 기본 · 수조 · 베리 · 레트로 4장 카드 — v2.1.3: 2×2 그리드 ---------- */
 .theme-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   padding: 12px 12px 14px;
 }
@@ -7328,3 +7329,150 @@ html:not([data-theme="retro"]) .theme-card {
     linear-gradient(#111827, #111827) 12px 10px / 25px 7px no-repeat,
     #FFFFFF;
 }
+
+/* =====================================================================
+   v2.1.3 — 베리(berry) 핑크 테마 · 테마 2×2 그리드 · 하단 블러 veil ·
+   D-Day 가로 스크롤/폴더 칩 탭 가드 보완
+   ===================================================================== */
+
+/* ---------- 신규 ‘베리’(berry) 테마 — 핑크 두 색 #F4569B(진한) · #FECBEA(연한) + 흰 배경 ----------
+   ‘기본’(mono)과 같은 구조: html:not([data-theme="retro"]) 공통 클린 플랫 규칙 위에 변수만 교체.
+   html[data-theme] 규칙이라 다크 미디어쿼리보다 뒤에서 이기고, 항상 흰 배경을 유지한다. */
+html[data-theme="berry"] {
+  --tw-deep: #F4569B;        /* 진한 핑크 — 주 강조 풀 컬러 채움 (흰 글자) */
+  --tw-deep-press: #E23A85;
+  --tw-on-deep: #FFFFFF;
+  --tw-on-deep-soft: #FFE1EF;
+  --tw-sky: #FECBEA;         /* 연한 핑크 — 보조 강조 풀 컬러 채움 (짙은 베리 글자) */
+  --tw-sky-press: #F7B6DD;
+  --tw-on-sky: #7A1246;
+  --tw-paper: #FFFFFF;
+  --tw-mist: #FDEFF6;        /* 보조 중립 면 — 아주 옅은 핑크 틴트 */
+  --tw-mist-2: #FECBEA;
+  --tw-ink: #2B0F1E;
+  --tw-ink-2: #6B3B50;
+  --tw-muted: #9A6B80;
+  --tw-danger: #C81E3A;
+  --tw-danger-bg: #FCE4E8;
+  --pin-idle-bg: rgba(255, 255, 255, 0.66);
+  --top-veil: #FFFFFF;
+  --top-veil-mid: rgba(255, 255, 255, 0);
+  --sheet-overlay: rgba(43, 15, 30, 0.32);
+  /* 일정 분류 · 우선순위 — 핑크 계열 톤 */
+  --cat-personal: #F4569B;
+  --cat-official: #D62F7A;
+  --cat-leisure: #FF8FBF;
+  --cat-holiday: #E85C9D;
+  --cat-local: #B31E63;
+  --prio-high: #C42A72;
+  --prio-mid: #F4569B;
+  --prio-low: #F7B6DD;
+  --prio-dot-none: #F3B7D3;
+  --prio-dot-low: #FECBEA;
+  --prio-dot-mid: #F4569B;
+  --prio-dot-high: #C42A72;
+  --note-tint-blue: #F4569B;
+  --note-tint-violet: #FECBEA;
+}
+html[data-theme="berry"] .day-cell.sun:not(.today):not(.selected) .day-num,
+html[data-theme="berry"] .week-day-tile.sun:not(.selected) .wd-num,
+html[data-theme="berry"] .week-day-tile.sun:not(.selected) .wd-label { color: #C42A72; }
+html[data-theme="berry"] .note-drag-ghost {
+  box-shadow: 0 18px 40px rgba(244, 86, 155, 0.24), 0 4px 10px rgba(122, 18, 70, 0.12);
+}
+html[data-theme="berry"] .toast {
+  box-shadow: 0 10px 26px rgba(122, 18, 70, 0.28);
+}
+
+/* ---------- 테마 스와치: 베리 ---------- */
+.theme-swatch-berry {
+  background:
+    radial-gradient(circle at 21px 31px, #FECBEA 0 6.5px, transparent 7px),
+    radial-gradient(circle at 37px 31px, #F4569B 0 6.5px, transparent 7px),
+    linear-gradient(#F4569B, #F4569B) 12px 10px / 25px 7px no-repeat,
+    #FFFFFF;
+}
+
+/* ---------- 하단 독 아래 남는 공간: 블러 + 배경 veil (상단 블러의 거울) ----------
+   스크롤 콘텐츠가 독 아래(safe-area 포함)에서 선명하게 비치지 않도록 fixed 레이어로 덮는다.
+   · 독(wrap z-index 30)보다 아래, 본문(z-index 1)보다 위 → z-index 29, pointer-events: none */
+.bottom-blur { display: none; }
+html:not([data-theme="retro"]) .bottom-blur {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom, 0px) + 34px);
+  z-index: 29;
+  pointer-events: none;
+  background: linear-gradient(to top,
+    var(--tw-paper) 0%,
+    var(--tw-paper) calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(255, 255, 255, 0.42) calc(env(safe-area-inset-bottom, 0px) + 11px),
+    rgba(255, 255, 255, 0) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-mask-image: linear-gradient(to top,
+    #000 0%,
+    #000 calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(0, 0, 0, 0.62) calc(env(safe-area-inset-bottom, 0px) + 11px),
+    rgba(0, 0, 0, 0.16) calc(env(safe-area-inset-bottom, 0px) + 22px),
+    transparent calc(env(safe-area-inset-bottom, 0px) + 34px));
+  mask-image: linear-gradient(to top,
+    #000 0%,
+    #000 calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(0, 0, 0, 0.62) calc(env(safe-area-inset-bottom, 0px) + 11px),
+    rgba(0, 0, 0, 0.16) calc(env(safe-area-inset-bottom, 0px) + 22px),
+    transparent calc(env(safe-area-inset-bottom, 0px) + 34px));
+}
+/* 레트로(iOS 6): iOS 6 회색 톤을 해치지 않게 같은 계열 회색 veil + 가벼운 블러만 */
+html[data-theme="retro"] .bottom-blur {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  z-index: 29;
+  pointer-events: none;
+  background: linear-gradient(to top,
+    #cbd2da 0%,
+    #cbd2da calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(205, 212, 220, 0.72) calc(env(safe-area-inset-bottom, 0px) + 9px),
+    rgba(205, 212, 220, 0) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(110%);
+  backdrop-filter: blur(10px) saturate(110%);
+  -webkit-mask-image: linear-gradient(to top,
+    #000 0%,
+    #000 calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(0, 0, 0, 0.58) calc(env(safe-area-inset-bottom, 0px) + 9px),
+    transparent calc(env(safe-area-inset-bottom, 0px) + 22px));
+  mask-image: linear-gradient(to top,
+    #000 0%,
+    #000 calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(0, 0, 0, 0.58) calc(env(safe-area-inset-bottom, 0px) + 9px),
+    transparent calc(env(safe-area-inset-bottom, 0px) + 22px));
+}
+
+/* ---------- v2.1.3: D-Day 가로 스크롤 보장 + 메모 폴더 칩 햅틱 오버레이 보완 ----------
+   · .dday-card 는 더 이상 전체를 덮는 native switch 오버레이가 없다 → 손가락으로 끌면 그대로 가로 스크롤.
+   · .dday-strip / .dday-card 모두 x·y 팬 허용, flex-wrap 금지, 부모 clip 없음. */
+.dday-wrap { overflow: visible; }
+.dday-strip {
+  flex-wrap: nowrap;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.dday-card {
+  touch-action: pan-x pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 폴더 칩: 가로 칩 바를 쓸어도 탭이 오선택되지 않게 x·y 팬 허용 + 탭 가드와 동일한 오버레이 규칙 */
+.folder-chip { touch-action: pan-x pan-y; }
+.folder-chip .haptic-overlay,
+.folder-chip .haptic-overlay input { touch-action: pan-x pan-y; }
+.folder-chip .folder-more { position: relative; z-index: 7; }

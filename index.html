@@ -5,25 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>일정</title>
 <link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" sizes="192x192" href="./icon-v2-192.png">
-<link rel="apple-touch-icon" sizes="512x512" href="./icon-v2-512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-v3-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-v3-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="일정">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="./styles.css?v=24">
+<link rel="stylesheet" href="./styles.css?v=25">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
 <!-- v2.0.9: Liquid Glass top progressive blur (feathered scroll edge — IMG_0969) -->
 <div class="top-blur" aria-hidden="true"></div>
+<!-- v2.1.3: 하단 독 아래 남는 공간 블러·페이드 veil -->
+<div class="bottom-blur" aria-hidden="true"></div>
 
 <div class="app-shell">
   <header class="topbar">
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.1.2</span>
+        <span class="version-pill" id="versionPill">v2.1.3</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -43,10 +45,6 @@
     <div class="dday-wrap" id="ddayWrap">
       <div class="dday-head" id="ddayHead">
         <span class="dday-head-label">D-Day</span>
-        <div class="dday-sort" id="ddaySortSeg" role="group" aria-label="D-Day 정렬 방식">
-          <button type="button" class="dday-sort-btn active" data-ddaysort="nearest" aria-pressed="true">가까운 순</button>
-          <button type="button" class="dday-sort-btn" data-ddaysort="pinned" aria-pressed="false">고정 우선</button>
-        </div>
       </div>
       <div class="dday-strip" id="ddayStrip"></div>
     </div>
@@ -162,7 +160,7 @@
     </div>
 
     <div class="mood-view" id="moodView" hidden>
-      <section class="mood-summary glass" id="moodSummary" aria-label="연도별 신호등 요약"></section>
+      <!-- v2.1.3: 월간 신호등 달력 블록을 위로, 신호등 색 개수(요약) 블록을 아래로 -->
       <section class="mood-cal-card glass" aria-label="신호등 달력">
         <div class="mood-cal-head">
           <button type="button" class="mood-nav-btn" id="moodPrevBtn" aria-label="이전 달"></button>
@@ -179,6 +177,7 @@
         </button>
         <div class="mood-analysis" id="moodAnalysis" hidden></div>
       </section>
+      <section class="mood-summary glass" id="moodSummary" aria-label="연도별 신호등 요약"></section>
     </div>
 
     <div class="diary-list-wrap" id="diaryListWrap">
@@ -225,15 +224,20 @@
     <div class="settings-group glass">
       <div style="padding:14px 16px 4px;font-size:12.5px;font-weight:700;color:var(--text-muted);">테마</div>
       <div class="theme-grid">
-        <button type="button" class="theme-card selected" data-theme-opt="liquid">
+        <button type="button" class="theme-card selected" data-theme-opt="mono">
+          <div class="theme-swatch theme-swatch-mono"></div>
+          <div class="theme-card-name">기본</div>
+          <div class="theme-card-sub">검정 · 회색</div>
+        </button>
+        <button type="button" class="theme-card" data-theme-opt="liquid">
           <div class="theme-swatch theme-swatch-sujo"></div>
           <div class="theme-card-name">수조</div>
           <div class="theme-card-sub">투톤 블루</div>
         </button>
-        <button type="button" class="theme-card" data-theme-opt="mono">
-          <div class="theme-swatch theme-swatch-mono"></div>
-          <div class="theme-card-name">기본</div>
-          <div class="theme-card-sub">검정 · 회색</div>
+        <button type="button" class="theme-card" data-theme-opt="berry">
+          <div class="theme-swatch theme-swatch-berry"></div>
+          <div class="theme-card-name">베리</div>
+          <div class="theme-card-sub">핑크 투톤</div>
         </button>
         <button type="button" class="theme-card" data-theme-opt="retro">
           <div class="theme-swatch" style="background:linear-gradient(180deg,#b8c6d8 0%,#6d84a0 45%,#cbd2da 46%,#e8ecef 100%);"></div>
@@ -254,7 +258,7 @@
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.2</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.3</span>
       </div>
     </div>
   </section>
@@ -739,7 +743,7 @@
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
-<script src="./app.js?v=24" defer></script>
+<script src="./app.js?v=25" defer></script>
 <script>
   // v2.0.11: 새 서비스 워커가 제어를 넘겨받으면(예: 예전 캐시 → network-first SW) 한 번 새로고침해
   // HTML·CSS·JS의 버전이 어긋난 채 화면에 남지 않게 한다.

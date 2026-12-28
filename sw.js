@@ -1,13 +1,13 @@
-// 일정 PWA service worker — schedule-pwa-v24
-// build: 2026-12-27 (v2.1.2 · 고정/해제 토스트 제거 · 탭 전환·D-Day 카드 진입 바운스 제거 · '클린 플랫' → '수조' 이름 변경 · 신규 '기본'(mono: #FFFFFF/#111827/#E5E7EB/#F3F4F6) 테마 · 테마 3종 그리드)
+// 일정 PWA service worker — schedule-pwa-v25
+// build: 2026-12-28 (v2.1.3 · 메모 자동저장 · 폴더 칩 햅틱 · 하단 블러 veil · 일기 한눈에 블록 순서 · D-Day 5개/고정 우선/좌우 스크롤 · 2주 뷰 월간형 칩 · 플랫 3색 새 아이콘 icon-v3 · 신규 '베리' 핑크 테마 · 테마 2×2 그리드: 기본→수조→베리→레트로)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
 // · Fonts / icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v24';
+const CACHE = 'schedule-pwa-v25';
 const STATIC_ASSETS = [
   './manifest.json',
-  './icon-v2-192.png',
-  './icon-v2-512.png',
+  './icon-v3-192.png',
+  './icon-v3-512.png',
   './fonts/SUIT-Variable.woff2',
   './styles.css',
   './app.js'
