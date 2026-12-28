@@ -804,7 +804,9 @@
     const last = localStorage.getItem("cfg:gdriveLastBackup") || "";
     // v2.1.4: 토큰(약 1시간)이 만료됐는데도 '연결됨'으로 보이면 자동 백업이 조용히 멈춘 걸 놓친다.
     // cfg:gdriveConnected 기록이 있어도 유효 토큰이 없으면 '만료됨'(중립/주의)으로 정직하게 표시.
-    const tokenValid = connected && !!getValidGdriveToken();
+    // v2.1.7: Cloudflare Worker 세션이 있으면 1시간 만료와 무관하게 자동 갱신되므로 '상시 연결됨'으로 표시.
+    const hasWorkerSession = connected && isWorkerConnected();
+    const tokenValid = connected && (!!getValidGdriveToken() || hasWorkerSession);
     const expired = connected && !tokenValid;
     const badge = document.getElementById("authBadge");
     const badgeText = document.getElementById("authBadgeText");
@@ -813,7 +815,7 @@
       badge.classList.toggle("warn", expired);
       badge.classList.toggle("off", !connected);
     }
-    if (badgeText) badgeText.textContent = !connected ? "미연결" : (tokenValid ? "연결됨" : "만료됨");
+    if (badgeText) badgeText.textContent = !connected ? "미연결" : (hasWorkerSession ? "상시 연결됨" : (tokenValid ? "연결됨" : "만료됨"));
     const expireHint = document.getElementById("gdriveExpireHint");
     if (expireHint) expireHint.style.display = expired ? "block" : "none";
     const lastEl = document.getElementById("gdriveLastBackup");
@@ -839,6 +841,7 @@
       localStorage.removeItem("cfg:gdriveConnected");
       localStorage.removeItem("cfg:gdriveLastBackup");
       localStorage.removeItem("cfg:googleScopeVer"); // v2.0.7: unlink also forgets the scope grant so next connect re-consents
+      localStorage.removeItem(GDRIVE_SESSION_KEY); // v2.1.7: unlink also forgets the Worker session
       clearGdriveTokenCache(); // v2.0.5: disconnect also drops the cached access token
     }
     updateGdriveUI();
@@ -4382,6 +4385,150 @@
   const GOOGLE_SCOPES = "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/tasks";
   const GOOGLE_SCOPE_VER = "cal-tasks-v1";
 
+  // ===== v2.1.7: Cloudflare Worker 상시 동기화 중계 =====
+  // 1시간짜리 access_token이 만료되면 Worker(/auth/refresh)가 refresh_token으로 조용히 새 토큰을 발급한다.
+  // refresh_token은 Worker KV에만 있고, 앱은 랜덤 session_id(cfg:gdriveSessionId)만 보관한다.
+  const SCHEDULE_WORKER_URL = "https://schedule-oauth-proxy.eunsaved-schedule.workers.dev";
+  const GDRIVE_SESSION_KEY = "cfg:gdriveSessionId";
+  const SESSION_ID_RE = /^[0-9a-f]{64}$/;
+  let gdriveWorkerRefreshPromise = null;
+
+  function getGdriveSessionId() {
+    try {
+      const sid = localStorage.getItem(GDRIVE_SESSION_KEY) || "";
+      return SESSION_ID_RE.test(sid) ? sid : "";
+    } catch (_) { return ""; }
+  }
+
+  function setGdriveSessionId(sid) {
+    try {
+      if (sid && SESSION_ID_RE.test(sid)) localStorage.setItem(GDRIVE_SESSION_KEY, sid);
+      else localStorage.removeItem(GDRIVE_SESSION_KEY);
+    } catch (_) {}
+  }
+
+  function isWorkerConnected() {
+    return !!SCHEDULE_WORKER_URL && !!getGdriveSessionId();
+  }
+
+  // 팝업 없이 Worker에 새 access_token을 요청한다. 401(세션 폐기)이면 세션을 지우고 null.
+  async function refreshViaWorker() {
+    if (!SCHEDULE_WORKER_URL) return null;
+    const sid = getGdriveSessionId();
+    if (!sid) return null;
+    if (gdriveWorkerRefreshPromise) return gdriveWorkerRefreshPromise;
+    gdriveWorkerRefreshPromise = (async () => {
+      try {
+        const res = await fetch(`${SCHEDULE_WORKER_URL}/auth/refresh`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sid })
+        });
+        if (res.status === 401) {
+          setGdriveSessionId("");
+          clearGdriveTokenCache();
+          updateGdriveUI();
+          return null;
+        }
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data || typeof data.access_token !== "string") return null;
+        cacheGdriveToken(data.access_token, data.expires_in);
+        localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER);
+        localStorage.setItem("cfg:gdriveConnected", "1");
+        updateGdriveUI();
+        return data.access_token;
+      } catch (_) {
+        return null; // 오프라인·네트워크 오류 — 캐시 토큰이 살아 있으면 그대로 쓴다
+      } finally {
+        gdriveWorkerRefreshPromise = null;
+      }
+    })();
+    return gdriveWorkerRefreshPromise;
+  }
+
+  // Worker /auth/start 팝업 → Google 동의 → Worker가 postMessage(session_id) → 자동 갱신 토큰 확보
+  function connectViaWorker() {
+    return new Promise((resolve, reject) => {
+      if (!SCHEDULE_WORKER_URL) { reject(new Error("worker_unavailable")); return; }
+      const st = document.getElementById("gdriveStatus");
+      if (st) st.textContent = "연결 창에서 Google 계정을 허용해 주세요…";
+      const popupUrl = `${SCHEDULE_WORKER_URL}/auth/start?ts=${Date.now()}`;
+      let popup = null;
+      try { popup = window.open(popupUrl, "schedule_google_connect", "width=500,height=680,popup=yes"); } catch (_) { popup = null; }
+      if (!popup) { reject(new Error("팝업이 차단됐어요. 다시 시도해 주세요")); return; }
+      let done = false;
+      let poll = null;
+      let timer = null;
+      const cleanup = () => {
+        window.removeEventListener("message", onMessage);
+        if (poll) clearInterval(poll);
+        if (timer) clearTimeout(timer);
+      };
+      const finish = async (sid) => {
+        if (done) return;
+        done = true;
+        cleanup();
+        try { popup.close(); } catch (_) {}
+        setGdriveSessionId(sid);
+        localStorage.setItem("cfg:gdriveConnected", "1");
+        localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER);
+        const token = await refreshViaWorker();
+        updateGdriveUI();
+        if (token) resolve(token);
+        else reject(new Error("Google 연결을 확인하지 못했어요. 다시 시도해 주세요"));
+      };
+      const onMessage = (e) => {
+        if (e.origin !== SCHEDULE_WORKER_URL) return;
+        const d = e.data;
+        if (!d || d.type !== "schedule-oauth-session" || typeof d.session_id !== "string") return;
+        finish(d.session_id);
+      };
+      window.addEventListener("message", onMessage);
+      poll = setInterval(() => {
+        if (popup && popup.closed && !done) {
+          done = true;
+          cleanup();
+          reject(new Error("__cancelled__"));
+        }
+      }, 500);
+      timer = setTimeout(() => {
+        if (!done) {
+          done = true;
+          cleanup();
+          try { popup.close(); } catch (_) {}
+          reject(new Error("__cancelled__"));
+        }
+      }, 180000);
+    });
+  }
+
+  // 다른 창(연결 팝업)이 같은 출처 저장소에 세션을 써 두면 storage 이벤트로 이어받는다.
+  window.addEventListener("storage", (e) => {
+    if (e.key === GDRIVE_SESSION_KEY && e.newValue && SESSION_ID_RE.test(e.newValue)) {
+      localStorage.setItem("cfg:gdriveConnected", "1");
+      localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER);
+      updateGdriveUI();
+      refreshViaWorker().then(() => updateGdriveUI());
+    }
+  });
+
+  // Worker 콜백이 postMessage를 못 보낸 경우(팝업에서 같은 출처 앱 페이지로 넘어온 경우) URL 해시의 세션을 주워 담는다.
+  function consumeGdriveSessionFromHash() {
+    try {
+      const hash = String(location.hash || "");
+      const m = hash.match(/[#&]gdrive_session=([0-9a-f]{64})/);
+      if (!m) return "";
+      const sid = m[1];
+      setGdriveSessionId(sid);
+      localStorage.setItem("cfg:gdriveConnected", "1");
+      localStorage.setItem("cfg:googleScopeVer", GOOGLE_SCOPE_VER);
+      const rest = hash.replace(/[#&]?gdrive_session=[0-9a-f]{64}/, "");
+      try { history.replaceState(null, "", location.pathname + location.search + (rest && rest !== "#" ? rest : "")); } catch (_) {}
+      return sid;
+    } catch (_) { return ""; }
+  }
+
   function gUnauthorizedError() {
     const e = new Error("Google 로그인이 만료됐어요. 다시 시도해 주세요.");
     e.unauthorized = true;
@@ -4462,7 +4609,31 @@
     // 1) A still-valid token (memory or localStorage cache) with the cal-tasks-v1 grant is reused without any popup.
     const cached = getValidGdriveToken();
     if (cached) return cached;
-    // 2) Otherwise ask Google Identity Services. 기본 Client ID는 코드에 내장(공개 값). 사용자가 따로 저장한 값이 있으면 우선.
+    // 2) v2.1.7: 상시 연결(Worker 세션)이 있으면 팝업 없이 자동 갱신.
+    if (isWorkerConnected()) {
+      const refreshed = await refreshViaWorker();
+      if (refreshed) return refreshed;
+      if (getGdriveSessionId()) throw new Error("Google과 연결하지 못했어요. 잠시 후 다시 시도해 주세요");
+      // 401로 세션이 폐기됐으면 아래 재연결 절차로 내려간다.
+    }
+    // 3) v2.1.7: Worker OAuth로 연결해 refresh token을 확보한다(가장 먼저 시도). 팝업 차단·실패 시 기존 GIS로 폴백.
+    if (SCHEDULE_WORKER_URL) {
+      try {
+        return await connectViaWorker();
+      } catch (err) {
+        if (err && err.message === "__cancelled__") {
+          // 팝업이 닫혔을 때 같은 출처 저장소(storage 이벤트)로 세션이 들어왔을 수 있다.
+          const sid = getGdriveSessionId();
+          if (sid) {
+            const token = await refreshViaWorker();
+            if (token) return token;
+          }
+          throw new Error("Google 연결이 취소됐어요");
+        }
+        console.warn("[worker] 연결 실패, Google Identity Services로 재시도:", err && err.message);
+      }
+    }
+    // 4) Otherwise ask Google Identity Services. 기본 Client ID는 코드에 내장(공개 값). 사용자가 따로 저장한 값이 있으면 우선.
     const cid = localStorage.getItem("cfg:googleClientId") || DEFAULT_GOOGLE_CLIENT_ID;
     if (!cid) {
       throw new Error("Google OAuth Client ID가 설정되지 않았어요.");
@@ -4564,7 +4735,7 @@
   async function runAutoGdriveBackup() {
     if (localStorage.getItem("cfg:gdriveConnected") !== "1") return;
     if (!isGdriveAutoOn()) return;
-    const token = getValidGdriveToken();
+    const token = await getGoogleBgTokenAsync(); // v2.1.7: 만료 시 Worker로 조용히 자동 갱신
     if (!token) return; // token expired / never signed in → stay silent
     if (gdriveAutoSaving) { gdriveAutoSaveAgain = true; return; }
     gdriveAutoSaving = true;
@@ -4607,9 +4778,19 @@
 
   const gdriveUnlinkBtn = document.getElementById("gdriveUnlinkBtn");
   if (gdriveUnlinkBtn) gdriveUnlinkBtn.addEventListener("click", () => {
+    // v2.1.7: Worker 세션도 함께 폐기(서버의 refresh token 삭제 요청)
+    const sid = getGdriveSessionId();
+    if (sid && SCHEDULE_WORKER_URL) {
+      fetch(`${SCHEDULE_WORKER_URL}/auth/logout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sid })
+      }).catch(() => {});
+    }
     try {
       if (gdriveToken && window.google?.accounts?.oauth2?.revoke) google.accounts.oauth2.revoke(gdriveToken, () => {});
     } catch (_) {}
+    setGdriveSessionId("");
     setGdriveConnected(false); // also clears cfg:gdriveTokenCache
     if (gdriveAutoTimer) { clearTimeout(gdriveAutoTimer); gdriveAutoTimer = null; }
     gStatus("연결을 해제했어요");
@@ -4683,6 +4864,16 @@
   function getGoogleBgToken() {
     if (!hasGoogleSyncScope()) return null;
     return getValidGdriveToken();
+  }
+
+  // v2.1.7: 백그라운드 푸시·자동 백업용 — 캐시 토큰이 만료됐으면 팝업 없이 Worker로 자동 갱신한다.
+  async function getGoogleBgTokenAsync() {
+    const cached = getGoogleBgToken();
+    if (cached) return cached;
+    if (isWorkerConnected() && (hasGoogleSyncScope() || localStorage.getItem("cfg:gdriveConnected") === "1")) {
+      return await refreshViaWorker();
+    }
+    return null;
   }
 
   function updateGoogleSyncUI() {
@@ -4796,7 +4987,7 @@
 
   async function syncEventToGoogle(evId) {
     if (!isGcalSyncOn()) return false;
-    const token = getGoogleBgToken();
+    const token = await getGoogleBgTokenAsync();
     if (!token) return false;
     try {
       let ev = null;
@@ -4811,7 +5002,7 @@
 
   async function deleteEventFromGoogle(gcalId) {
     if (!gcalId || !isGcalSyncOn()) return false;
-    const token = getGoogleBgToken();
+    const token = await getGoogleBgTokenAsync();
     if (!token) return false;
     try {
       const res = await googleApiFetch(token, `${GCAL_API}/${encodeURIComponent(gcalId)}`, { method: "DELETE" });
@@ -4854,7 +5045,7 @@
 
   async function syncTodoToGoogle(todoId) {
     if (!isGtasksSyncOn()) return false;
-    const token = getGoogleBgToken();
+    const token = await getGoogleBgTokenAsync();
     if (!token) return false;
     try {
       let todo = null;
@@ -4869,7 +5060,7 @@
 
   async function deleteTodoFromGoogle(gtaskId) {
     if (!gtaskId || !isGtasksSyncOn()) return false;
-    const token = getGoogleBgToken();
+    const token = await getGoogleBgTokenAsync();
     if (!token) return false;
     try {
       const res = await googleApiFetch(token, `${GTASKS_API}/${encodeURIComponent(gtaskId)}`, { method: "DELETE" });
@@ -5101,9 +5292,21 @@
   });
 
   // Restore a cached token on page load (so returning within ~1h keeps auto-saving seamlessly).
+  consumeGdriveSessionFromHash(); // v2.1.7: Worker 팝업 콜백 해시(#gdrive_session=…) 회수
   restoreGdriveTokenCache();
   updateGdriveAutoUI();
   updateGoogleSyncUI();
+  updateGdriveUI();
+  // v2.1.7: 상시 연결이면 토큰이 만료돼 있을 때 조용히 미리 갱신해 둔다(팝업 없음).
+  if (isWorkerConnected() && !getValidGdriveToken()) refreshViaWorker();
+  // 앱을 다시 열거나 오래 켜 둔 동안에도 1시간 만료에 걸리지 않게 주기적으로 확인한다.
+  setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    if (isWorkerConnected() && !getValidGdriveToken()) refreshViaWorker();
+  }, 5 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && isWorkerConnected() && !getValidGdriveToken()) refreshViaWorker();
+  });
 
   // v2.1.2: 상태바/theme-color 메타 동기화 — 수조(liquid)·기본(mono)·베리(berry)·민트 초코(mintchoco)는 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
   const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", mono: "#FFFFFF", berry: "#FFFFFF", mintchoco: "#FFFFFF", retro: "#f3f6fc" };

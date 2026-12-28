@@ -1,9 +1,9 @@
-// 일정 PWA service worker — schedule-pwa-v28
-// build: 2026-12-28 (v2.1.6 · 민트 초코 테마 + 메모 편집기 왼쪽 가장자리 슬라이드 뒤로가기)
+// 일정 PWA service worker — schedule-pwa-v29
+// build: 2026-12-28 (v2.1.7 · Cloudflare Worker 상시 연결·자동 토큰 갱신)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
 // · Fonts / icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v28';
+const CACHE = 'schedule-pwa-v29';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v3-192.png',
@@ -38,7 +38,7 @@ function isNavigation(request, url) {
     (request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(url.pathname));
 }
 
-// 버전 쿼리(?v=28)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
+// 버전 쿼리(?v=29)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
 function cacheKeyFor(url) {
   return new URL(url.pathname, self.location.origin).href;
 }
