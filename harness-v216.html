@@ -74,6 +74,7 @@
       pageClass: page.className.replace('note-page glass-strong', 'note-page').trim(),
       inlineTransform: page.style.transform || '', inlineTransition: page.style.transition || '',
       computedTransform: w.getComputedStyle(page).transform,
+      compTransProp: w.getComputedStyle(page).transitionProperty, compTransDur: w.getComputedStyle(page).transitionDuration, compTransFn: w.getComputedStyle(page).transitionTimingFunction,
       savedTitle: note ? note.title : null, savedBody: note && note.body ? note.body.slice(0, 40) : null,
       listHasNewTitle: grid ? grid.innerText.includes(note ? note.title : '@@') : false,
       listText: grid ? grid.innerText.replace(/\s+/g, ' ').slice(0, 120) : ''

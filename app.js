@@ -3736,18 +3736,22 @@
         settleTimer = 0;
         page.classList.add("swipe-dragging");
         page.style.transition = "none";
+        // 가로 판정에 쓴 첫 이동은 속도 계산에서 제외한다(터치시작→첫 move 간격이 짧으면 속도가 크게 튐)
+        st.lastX = t.clientX;
+        st.lastT = performance.now();
+        st.vx = 0;
         triggerHaptic(6);
       }
       if (e.cancelable) e.preventDefault(); // 세로 스크롤·브라우저 가장자리 뒤로가기 제스처 차단
       if (dx <= 0) { pushSwipeDx(0); return; }
       const now = performance.now();
       const dt = now - st.lastT;
-      if (dt > 0) {
-        const inst = (t.clientX - st.lastX) / dt;
+      if (dt >= 8) {
+        const inst = Math.max(-4, Math.min(4, (t.clientX - st.lastX) / dt));
         st.vx = st.vx * 0.55 + inst * 0.45;
+        st.lastX = t.clientX;
+        st.lastT = now;
       }
-      st.lastX = t.clientX;
-      st.lastT = now;
       pushSwipeDx(Math.min(dx, st.width));
     }, { passive: false });
 
@@ -3761,7 +3765,9 @@
       if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
       const dx = Math.max(0, st.dx);
       const width = st.width || window.innerWidth || 390;
-      const quickFlick = st.vx >= FLICK_VELOCITY && dx >= FLICK_MIN_DX;
+      // 손을 합치 전에 멈춰 있다가 떼면 플릭으로 치지 않는다
+      const vx = performance.now() - st.lastT > 120 ? 0 : st.vx;
+      const quickFlick = vx >= FLICK_VELOCITY && dx >= FLICK_MIN_DX;
       const passed = dx >= width * CLOSE_RATIO || quickFlick;
       page.classList.remove("swipe-dragging");
       st.dx = 0;
