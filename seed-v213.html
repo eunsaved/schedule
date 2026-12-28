@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>v2.1.3 seed (temp)</title></head>
+<body style="font-family:system-ui;padding:20px;">
+<pre id="out">seeding…</pre>
+<script>
+(function () {
+  var now = new Date();
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function dk(off){ var d=new Date(now.getFullYear(), now.getMonth(), now.getDate()+off); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  var ts = Date.now();
+  var keys = [];
+  for (var i = 0; i < localStorage.length; i++) {
+    var k = localStorage.key(i);
+    if (k && /^(ev|note|todo|diary|trash):|^cfg:/.test(k)) keys.push(k);
+  }
+  keys.forEach(function (k) { localStorage.removeItem(k); });
+  function ev(title, off, cal, opts) {
+    opts = opts || {};
+    var d = dk(off);
+    return JSON.stringify({ title: title, startDate: d, endDate: d, all_day: opts.all_day !== false, startTime: opts.startTime || "10:00", endTime: opts.endTime || "11:00", calendar: cal, location: opts.location || "", notes: "", repeat: "", repeatUntil: "", pinned: !!opts.pinned, syncToApple: "pending" });
+  }
+  // 오늘 (offset 0) — 2주 뷰/오늘 일정
+  localStorage.setItem('ev:seed0a', ev('겨울방학 시작', 0, '개인'));
+  localStorage.setItem('ev:seed0b', ev('친구랑 저녁 약속', 0, '여가', { all_day: false, startTime: '18:30', endTime: '20:30', location: '홍대' }));
+  // +1 — 3개 (월간/2주 칩 '+1' 확인)
+  localStorage.setItem('ev:seed1a', ev('수시 논술', 1, '공식', { all_day: false, startTime: '09:00', endTime: '11:00' }));
+  localStorage.setItem('ev:seed1b', ev('친구 생일', 1, '공식'));
+  localStorage.setItem('ev:seed1c', ev('병원 예약', 1, '개인', { all_day: false, startTime: '14:00', endTime: '15:00' }));
+  // +2 ~ +4
+  localStorage.setItem('ev:seed2', ev('가족 모임', 2, '공식', { all_day: false, startTime: '12:00', endTime: '13:30' }));
+  localStorage.setItem('ev:seed3', ev('겨울방학식', 3, '공식'));
+  localStorage.setItem('ev:seed4', ev('독서실 등록', 4, '개인', { all_day: false, startTime: '10:00', endTime: '11:00' }));
+  // D-Day: 고정 2개(날짜가 더 멀어도 우선) + 비고정 다수 → 최대 5개만
+  localStorage.setItem('ev:seed7p', ev('도로 주행 시험', 7, '개인', { pinned: true }));
+  localStorage.setItem('ev:seed10', ev('수능 성적표 배부', 10, '공식'));
+  localStorage.setItem('ev:seed20p', ev('자격증 시험', 20, '개인', { pinned: true }));
+  localStorage.setItem('ev:seed25', ev('운전면허 시험', 25, '개인'));
+  localStorage.setItem('ev:seed30', ev('봄 방학', 30, '여가'));
+  // 할 일
+  localStorage.setItem('todo:seed1', JSON.stringify({ title: '수시 논술 준비물 챙기기', notes: '', done: false, priority: 'high', list: '공식', repeat: 'none', flagged: true, subtasks: [{title:'신분증',done:true},{title:'검은 펜',done:false}], due: dk(1), dueTime: '09:00', createdAt: ts - 9000 }));
+  localStorage.setItem('todo:seed2', JSON.stringify({ title: '운전면허 학과시험 예약', notes: '', done: false, priority: 'mid', list: '개인', repeat: 'none', flagged: false, subtasks: [], due: dk(7), dueTime: '', createdAt: ts - 8000 }));
+  localStorage.setItem('todo:seed3', JSON.stringify({ title: '방 정리하기', notes: '', done: true, priority: 'low', list: '여가', repeat: 'none', flagged: false, subtasks: [], due: '', dueTime: '', createdAt: ts - 7000 }));
+  // 일기 — 신호등 색 카운트/월간 달력 확인용
+  function dy(off, mood, title, body) { var d = dk(off); localStorage.setItem('diary:' + d, JSON.stringify({ mood: mood, title: title, body: body, tags: [], updatedAt: ts + off * 1000 })); }
+  dy(0, 'green', '수능 끝나고 여유로운 하루', '오랜만에 늦잠 자고 친구를 만났다. 날씨는 추웠지만 기분은 좋았다.');
+  dy(-1, 'yellow', '조금 피곤했던 날', '일찍 일어나서 볼일 보고 왔다. 저녁에 좀 피곤했다.');
+  dy(-2, 'green', '크리스마스', '가족이랑 맛있는 걸 먹었다.');
+  dy(-3, 'red', '아팠던 날', '감기 기운이 있었다.');
+  dy(-5, 'yellow', '정리하는 날', '방 정리를 했다.');
+  dy(-7, 'green', '산책', '한강에 다녀왔다.');
+  // 메모 · 폴더
+  localStorage.setItem('cfg:noteFolders', JSON.stringify([
+    { id: 'fld_study', name: '공부', createdAt: ts - 3000, order: 1 },
+    { id: 'fld_travel', name: '여행', createdAt: ts - 2000, order: 2 }
+  ]));
+  localStorage.setItem('cfg:noteSort', 'updated');
+  localStorage.setItem('cfg:theme', 'liquid');
+  localStorage.setItem('note:seed1', JSON.stringify({
+    title: '겨울방학 계획', body: '수능 끝나고 준비할 것들\n1. 독서\n2. 자격증 공부', tint: 'blue', pinned: true, folderId: 'fld_study',
+    toggles: [
+      { id: 'tgl_a', title: '논술 준비물', body: '신분증, 수험표, 검은 펜 두 자루', open: true },
+      { id: 'tgl_b', title: '독서 목록', body: '데미안, 인간 실격', open: false }
+    ],
+    createdAt: ts - 5000, updatedAt: ts - 1000
+  }));
+  localStorage.setItem('note:seed2', JSON.stringify({
+    title: '보고 싶은 영화', body: '12월 말 개봉작 세 편', tint: 'violet', pinned: false, folderId: null,
+    toggles: [{ id: 'tgl_c', title: '개봉 예정작', body: '겨울 개봉작', open: true }],
+    createdAt: ts - 4000, updatedAt: ts - 2000
+  }));
+  localStorage.setItem('note:seed3', JSON.stringify({
+    title: '여행 체크리스트', body: '여권, 충전기, 보조배터리', tint: 'violet', pinned: false, folderId: 'fld_travel', toggles: [],
+    createdAt: ts - 3000, updatedAt: ts - 3000
+  }));
+  try { sessionStorage.setItem('activeTab', 'calendar'); sessionStorage.removeItem('activeTab'); } catch (e) {}
+  document.getElementById('out').textContent = 'SEEDED v2.1.3 ' + new Date().toISOString() + ' today=' + dk(0);
+})();
+</script>
+<p><a href="./?v=25&seeded=1">일정 앱으로 이동</a></p>
+</body></html>
