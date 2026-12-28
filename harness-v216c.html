@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>v2.1.6 harness (temp)</title>
+<style>
+  html,body{margin:0;padding:0;background:#8b93a1}
+  #wrap{display:flex;gap:0;align-items:flex-start}
+  iframe{width:390px;height:844px;border:0;display:block;background:#fff;flex:0 0 390px}
+  #panel{font:13px/1.5 system-ui;padding:12px;color:#fff;width:760px}
+  button{margin:2px;padding:5px 8px}
+  #out{white-space:pre-wrap;font:11px/1.35 monospace;margin-top:8px;background:rgba(0,0,0,.25);padding:8px;border-radius:6px;max-height:520px;overflow:auto}
+</style></head>
+<body>
+<div id="wrap">
+  <iframe id="phone" src="./?v=28"></iframe>
+  <div id="panel">
+    <div>v2.1.6 390×844 harness (temp)</div>
+    <div>theme: <button data-th="mono">기본</button><button data-th="liquid">수조</button><button data-th="berry">베리</button><button data-th="mintchoco">민트 초코</button><button data-th="retro">레트로</button></div>
+    <div>tab: <button data-tab="calendar">일정</button><button data-tab="todo">할 일</button><button data-tab="diary">일기</button><button data-tab="notes">메모</button><button data-tab="settings">설정</button></div>
+    <div>cal view: <button data-cv="month">월</button><button data-cv="twoweek">2주</button><button data-cv="week">주</button></div>
+    <div>sheet: <button id="openBackup">계정·백업</button><button id="closeSheet">닫기</button></div>
+    <div>notes: <button id="openEditor">메모 편집기 열기(FAB)</button><button id="backBtn">뒤로가기 버튼</button><button id="seedNote">테스트 메모 시드</button><button id="clearTest">테스트 데이터 정리</button></div>
+    <div>swipe: <button id="tA">A 임계 미만</button><button id="tB">B 30% 초과 닫힘+자동저장</button><button id="tC">C 빠른 플릭</button><button id="tD">D 세로 스크롤(가장자리)</button><button id="tE">E 화면 중앙 시작 무시</button><button id="tHold">F 슬라이드 중간 Hold(스크린샷)</button><button id="tEnd">F Hold 종료</button><button id="setDirty">편집기 값 변경(미저장)</button><button id="diag">진단(캐시/SW/fetch)</button></div>
+    <div id="out"></div>
+  </div>
+</div>
+<script>
+  const f = document.getElementById('phone');
+  const D = () => f.contentDocument;
+  const W = () => f.contentWindow;
+  const out = document.getElementById('out');
+  const print = (label, data) => { out.textContent = '[' + label + ']\n' + JSON.stringify(data, null, 1) + '\n\n' + out.textContent; };
+  const reload = () => { f.src = './?v=28&t=' + Date.now(); };
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { W().localStorage.setItem('cfg:theme', b.dataset.th); reload(); });
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { const el = D().querySelector('.dock-btn[data-tab="' + b.dataset.tab + '"]'); if (el) el.click(); });
+  document.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => { const el = D().querySelector('.cal-view-btn[data-calview="' + b.dataset.cv + '"]'); if (el) el.click(); });
+  document.getElementById('openBackup').onclick = () => { const el = D().getElementById('openSyncBtn'); if (el) el.click(); };
+  document.getElementById('closeSheet').onclick = () => { const el = D().querySelector('#syncSheet [data-close]'); if (el) el.click(); };
+  document.getElementById('openEditor').onclick = () => { const el = D().getElementById('fabBtn'); if (el) el.click(); };
+  document.getElementById('backBtn').onclick = () => { const el = D().getElementById('ntBackBtn'); if (el) el.click(); };
+  document.getElementById('seedNote').onclick = () => {
+    const now = Date.now();
+    W().localStorage.setItem('note:note_test_v216', JSON.stringify({
+      title: '테스트 메모 v2.1.6', body: '왼쪽 가장자리 슬라이드 뒤로가기와 자동 저장을 확인하는 메모입니다.',
+      tint: 'blue', pinned: false, folderId: null, toggles: [], createdAt: now, updatedAt: now
+    }));
+    reload();
+  };
+  document.getElementById('clearTest').onclick = () => {
+    const ls = W().localStorage;
+    Object.keys(ls).filter(k => k.startsWith('note:note_test')).forEach(k => ls.removeItem(k));
+    reload();
+  };
+
+  // ---- swipe test driver (synthetic touch on the live iframe, test-only) ----
+  const touch = (type, x, y) => {
+    const d = D(); const w = W();
+    const target = d.getElementById('notePageScroll');
+    const t = new w.Touch({ identifier: 42, target, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y });
+    const end = type === 'touchend' || type === 'touchcancel';
+    const ev = new w.TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: end ? [] : [t], targetTouches: end ? [] : [t], changedTouches: [t] });
+    target.dispatchEvent(ev);
+    return ev.defaultPrevented;
+  };
+  const state = (label) => {
+    const d = D(); const w = W();
+    const sheet = d.getElementById('noteSheet'); const page = sheet.querySelector('.note-page');
+    const saved = w.localStorage.getItem('note:note_test_v216');
+    let note = null; try { note = JSON.parse(saved); } catch (_) {}
+    const grid = d.getElementById('notesGrid');
+    return {
+      label,
+      open: sheet.classList.contains('open'), closing: sheet.classList.contains('closing'), swipeClosing: sheet.classList.contains('swipe-closing'),
+      pageClass: page.className.replace('note-page glass-strong', 'note-page').trim(),
+      inlineTransform: page.style.transform || '', inlineTransition: page.style.transition || '',
+      computedTransform: w.getComputedStyle(page).transform,
+      compTransProp: w.getComputedStyle(page).transitionProperty, compTransDur: w.getComputedStyle(page).transitionDuration, compTransFn: w.getComputedStyle(page).transitionTimingFunction,
+      savedTitle: note ? note.title : null, savedBody: note && note.body ? note.body.slice(0, 40) : null,
+      listHasNewTitle: grid ? grid.innerText.includes(note ? note.title : '@@') : false,
+      listText: grid ? grid.innerText.replace(/\s+/g, ' ').slice(0, 120) : ''
+    };
+  };
+
+  document.getElementById('tA').onclick = async () => {
+    const log = [];
+    log.push(state('start'));
+    log.push({ prevented: touch('touchstart', 20, 320) }); log.push(state('touchstart x=20'));
+    touch('touchmove', 32, 321); await sleep(50); log.push(state('move x=32 (dx 12)'));
+    touch('touchmove', 55, 322); await sleep(50); log.push(state('move x=55 (dx 35)'));
+    const pv = touch('touchmove', 80, 323); await sleep(50); log.push(state('move x=80 (dx 60, < 117)'));
+    log.push({ preventedOnDrag: pv });
+    touch('touchend', 80, 323); await sleep(30); log.push(state('touchend +30ms'));
+    await sleep(330); log.push(state('touchend +360ms (settled)'));
+    print('A 임계 미만(60px) → 원위치 복귀', log);
+  };
+
+  document.getElementById('tB').onclick = async () => {
+    const d = D();
+    d.getElementById('ntTitle').value = '슬라이드 자동 저장 테스트';
+    d.getElementById('ntBody').value = '민트 초코 메모 — 왼쪽에서 밀어 닫았다. input 이벤트 없이 DOM 값만 바꾼 미저장 상태.';
+    const log = [state('before (DOM 값만 변경 · input 이벤트 없음)')];
+    touch('touchstart', 20, 320);
+    const xs = [50, 80, 110, 140, 170];
+    for (const x of xs) { touch('touchmove', x, 322); await sleep(70); }
+    log.push(state('move x=170 (dx 150 >= 117) during drag'));
+    touch('touchend', 170, 322);
+    log.push(state('touchend +0ms'));
+    await sleep(80); log.push(state('touchend +80ms (closing)'));
+    await sleep(260); log.push(state('touchend +340ms (closed)'));
+    print('B 30% 초과 슬라이드 닫힘 + 자동 저장', log);
+  };
+
+  document.getElementById('tC').onclick = async () => {
+    const d = D(); const w = W();
+    const card = d.querySelector('.note-card');
+    if (card) card.click();
+    await sleep(550);
+    d.getElementById('ntTitle').value = '빠른 플릭 저장 테스트';
+    d.getElementById('ntBody').value = '30% 미만 거리라도 빠른 플릭이면 닫힌다.';
+    const log = [state('reopened editor')];
+    touch('touchstart', 20, 340); await sleep(12);
+    touch('touchmove', 50, 341); await sleep(16);
+    touch('touchmove', 85, 342); await sleep(16);
+    touch('touchend', 85, 342);
+    log.push(state('touchend after fast flick (dx 65)'));
+    await sleep(340); log.push(state('touchend +340ms'));
+    print('C 빠른 플릭(거리 65px < 117, 속도 > 0.5px/ms)', log);
+  };
+
+  document.getElementById('tD').onclick = async () => {
+    const d = D();
+    const card = d.querySelector('.note-card');
+    if (card) card.click();
+    await sleep(550);
+    const log = [state('reopened editor')];
+    touch('touchstart', 20, 320);
+    const pv = touch('touchmove', 22, 360); await sleep(40);
+    log.push({ preventedVertical: pv }); log.push(state('move y+40 from edge (세로 우세)'));
+    touch('touchend', 22, 360); await sleep(40);
+    log.push(state('end still open'));
+    print('D 가장자리 시작이지만 세로 스크롤 → 무시 & preventDefault 없음', log);
+  };
+
+  document.getElementById('tE').onclick = async () => {
+    const log = [];
+    log.push({ prevented: touch('touchstart', 120, 320) }); log.push(state('touchstart x=120 (가장자리 아님)'));
+    touch('touchmove', 220, 320); await sleep(40); log.push(state('move x=220 (dx 100)'));
+    touch('touchmove', 300, 320); await sleep(40); log.push(state('move x=300 (dx 180)'));
+    touch('touchend', 300, 320); await sleep(60); log.push(state('touchend — still open, no transform'));
+    print('E 중앙 시작(x=120) → 동작 안 함', log);
+  };
+
+  let holdTouch = false;
+  document.getElementById('tHold').onclick = async () => {
+    const d = D();
+    const card = d.querySelector('.note-card');
+    if (card) card.click();
+    await sleep(550);
+    touch('touchstart', 20, 300);
+    touch('touchmove', 60, 301); await sleep(30);
+    touch('touchmove', 110, 302); await sleep(30);
+    touch('touchmove', 150, 303); await sleep(30);
+    holdTouch = true;
+    print('F Hold(스크린샷용) — 편집기가 오른쪽으로 150px 이동해 뒤 메모 목록이 보임', state('hold dx 150'));
+  };
+  document.getElementById('tEnd').onclick = async () => {
+    if (!holdTouch) return;
+    holdTouch = false;
+    touch('touchend', 150, 303); await sleep(40);
+    const mid = state('touchend +40ms (closing)');
+    await sleep(300);
+    print('F Hold 종료 → 닫힘', [mid, state('touchend +340ms')]);
+  };
+  document.getElementById('setDirty').onclick = () => {
+    const d = D();
+    d.getElementById('ntTitle').value = '버튼 뒤로가기 저장 확인';
+    d.getElementById('ntBody').value = '뒤로가기 버튼(Escape·닫기) 경로에서도 자동 저장되는지 확인.';
+    print('편집기 값 DOM만 변경(input 이벤트 없음) — 뒤로가기 버튼 클릭으로 저장 확인', state('dirty set'));
+  };
+
+  document.getElementById('diag').onclick = async () => {
+    const w = W();
+    const res = { controller: w.navigator.serviceWorker && w.navigator.serviceWorker.controller ? w.navigator.serviceWorker.controller.scriptURL : null };
+    try { const r = await w.fetch('./sw.js', {cache:'no-store'}); const t = await r.text(); res.swText = { len: t.length, v28: t.includes('schedule-pwa-v28'), head: t.split('\n')[0] }; } catch(e) { res.swErr = String(e); }
+    try { const r = await w.fetch('./app.js?v=28', {cache:'no-store'}); const t = await r.text(); res.appFetch = { len: t.length, fixed: t.includes('if (dt >= 8)'), lastMod: r.headers.get('last-modified') }; } catch(e) { res.appErr = String(e); }
+    try {
+      res.caches = {};
+      for (const k of await w.caches.keys()) {
+        const c = await w.caches.open(k);
+        res.caches[k] = (await c.keys()).map(r => r.url.replace('https://eunsaved.github.io',''));
+        const m = await c.match('./app.js');
+        if (m) { const t = await m.text(); res['cachedApp_' + k] = { len: t.length, fixed: t.includes('if (dt >= 8)') }; }
+      }
+    } catch(e) { res.cachesErr = String(e); }
+    print('진단(SW/캐시/fetch)', res);
+  };
+</script>
+</body></html>
