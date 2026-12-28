@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>v2.1.6 harness (temp)</title>
+<style>
+  html,body{margin:0;padding:0;background:#8b93a1}
+  #wrap{display:flex;gap:0;align-items:flex-start}
+  iframe{width:390px;height:844px;border:0;display:block;background:#fff;flex:0 0 390px}
+  #panel{font:13px/1.5 system-ui;padding:12px;color:#fff;width:560px}
+  button{margin:2px;padding:5px 8px}
+</style></head>
+<body>
+<div id="wrap">
+  <iframe id="phone" src="./?v=28"></iframe>
+  <div id="panel">
+    <div>v2.1.6 390×844 harness (temp)</div>
+    <div>theme: <button data-th="mono">기본</button><button data-th="liquid">수조</button><button data-th="berry">베리</button><button data-th="mintchoco">민트 초코</button><button data-th="retro">레트로</button></div>
+    <div>tab: <button data-tab="calendar">일정</button><button data-tab="todo">할 일</button><button data-tab="diary">일기</button><button data-tab="notes">메모</button><button data-tab="settings">설정</button></div>
+    <div>cal view: <button data-cv="month">월</button><button data-cv="twoweek">2주</button><button data-cv="week">주</button></div>
+    <div>sheet: <button id="openBackup">계정·백업</button><button id="closeSheet">닫기</button></div>
+    <div>notes: <button id="openEditor">메모 편집기 열기(FAB)</button><button id="backBtn">뒤로가기 버튼</button><button id="seedNote">테스트 메모 시드</button><button id="clearTest">테스트 데이터 정리</button></div>
+    <div id="out" style="white-space:pre-wrap;font:12px/1.4 monospace;margin-top:8px"></div>
+  </div>
+</div>
+<script>
+  const f = document.getElementById('phone');
+  const D = () => f.contentDocument;
+  const W = () => f.contentWindow;
+  const reload = () => { f.src = './?v=28&t=' + Date.now(); };
+  document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => {
+    W().localStorage.setItem('cfg:theme', b.dataset.th);
+    reload();
+  });
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    const el = D().querySelector('.dock-btn[data-tab="' + b.dataset.tab + '"]'); if (el) el.click();
+  });
+  document.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => {
+    const el = D().querySelector('.cal-view-btn[data-calview="' + b.dataset.cv + '"]'); if (el) el.click();
+  });
+  document.getElementById('openBackup').onclick = () => { const el = D().getElementById('openSyncBtn'); if (el) el.click(); };
+  document.getElementById('closeSheet').onclick = () => { const el = D().querySelector('#syncSheet [data-close]'); if (el) el.click(); };
+  document.getElementById('openEditor').onclick = () => { const el = D().getElementById('fabBtn'); if (el) el.click(); };
+  document.getElementById('backBtn').onclick = () => { const el = D().getElementById('ntBackBtn'); if (el) el.click(); };
+  document.getElementById('seedNote').onclick = () => {
+    const now = Date.now();
+    W().localStorage.setItem('note:note_test_v216', JSON.stringify({
+      title: '테스트 메모 v2.1.6', body: '왼쪽 가장자리 슬라이드 뒤로가기와 자동 저장을 확인하는 메모입니다.',
+      tint: 'blue', pinned: false, folderId: null, toggles: [], createdAt: now, updatedAt: now
+    }));
+    reload();
+  };
+  document.getElementById('clearTest').onclick = () => {
+    const ls = W().localStorage;
+    Object.keys(ls).filter(k => k.startsWith('note:note_test')).forEach(k => ls.removeItem(k));
+    reload();
+  };
+  f.addEventListener('load', () => {
+    const d = f.contentDocument;
+    if (!d) return;
+    d.defaultView.addEventListener('error', (e) => { console.error('iframe error', e.message); });
+  });
+  window.__h = { D, W, frame: f, reload };
+</script>
+</body></html>
