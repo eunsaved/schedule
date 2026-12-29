@@ -5401,8 +5401,12 @@ html[data-theme="retro"] .folder-name-input {
 .note-done-btn-bottom svg { width: 18px; height: 18px; }
 
 /* ---------- 스크롤 본문: 날짜 · 제목 · 내용 · 토글 ---------- */
+/* v2.1.16: 스크롤 영역을 flex 열로 두어 .note-paper·#ntBlocks 가 화면 아래까지 늘어나게 한다 —
+   내용 아래 빈 여백을 눌러도 note-page-scroll 클릭 핸들러가 마지막 텍스트 블록으로 커서를 옮긴다 */
 #noteSheet .note-page-scroll {
   flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
@@ -5412,12 +5416,15 @@ html[data-theme="retro"] .folder-name-input {
   padding: 0 20px 24px;
 }
 #noteSheet .note-page-inner {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 640px;
   margin: 0 auto;
   padding-top: 4px;
 }
-.note-paper { display: block; padding: 0; }
+.note-paper { display: flex; flex-direction: column; flex: 1 0 auto; padding: 0; }
 .note-date-line {
   margin: 2px 0 16px;
   text-align: center;
@@ -5444,11 +5451,14 @@ html[data-theme="retro"] .folder-name-input {
   -webkit-appearance: none;
   appearance: none;
 }
+/* v2.1.16: 가짜 빈 공간(min-height:220px) 제거 — 내용 높이에 정확히 딱 맞게(autoGrowTextarea) 줄어든다.
+   텍스트 블록 사이의 빈 줄은 전부 진짜 개행(\n)이라 자유롭게 지울 수 있다. */
 .note-body-input {
   display: block;
   width: 100%;
-  min-height: 220px;
-  padding: 4px 0 2px;
+  min-height: 0;
+  height: auto;
+  padding: 2px 0;
   border: 0;
   background: transparent;
   color: #0F172A;
@@ -5473,9 +5483,11 @@ html[data-theme="retro"] .folder-name-input {
   font-weight: 600;
 }
 
-/* ---------- 토글 블록 (v2.1.14: 노션 스타일 플랫 인라인) ---------- */
-.note-toggles { margin-top: 10px; }
-.note-toggle-list { display: flex; flex-direction: column; gap: 4px; }
+/* ---------- 토글 블록 (v2.1.14: 노션 스타일 플랫 인라인 · v2.1.16: 인라인 블록 흐름) ---------- */
+/* v2.1.16: 텍스트 블록과 토글 블록이 한 열에 촘촘히 쌓인다 — 블록 사이 margin/gap/min-height 없음 */
+.note-blocks { display: flex; flex-direction: column; flex: 1 0 auto; gap: 0; align-items: stretch; min-width: 0; }
+.note-block { display: block; margin: 0; padding: 0; min-width: 0; }
+.note-block-text { position: relative; }
 .note-toggle-card {
   border-radius: 0;
   padding: 0;
@@ -5495,13 +5507,13 @@ html[data-theme="retro"] .folder-name-input {
   display: flex;
   align-items: center;
   gap: 2px;
-  min-height: 38px;
+  min-height: 34px;
 }
 .note-toggle-chev {
   position: relative;
   flex: 0 0 auto;
   width: 28px;
-  height: 36px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5529,7 +5541,7 @@ html[data-theme="retro"] .folder-name-input {
 .note-toggle-title {
   flex: 1 1 auto;
   min-width: 0;
-  height: 36px;
+  height: 34px;
   padding: 0 4px;
   border: 0;
   background: transparent;
@@ -6035,13 +6047,14 @@ html[data-theme="retro"] .note-tool-pop-item:active { background: linear-gradien
 html[data-theme="retro"] .note-meta-label { color: #1c2430; font-size: 14px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85); }
 html[data-theme="retro"] .note-meta-row + .note-meta-row::before { background: #c8ced6; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9); }
 
-/* ---------- 메모 카드 안 토글 미리보기 ---------- */
-.note-card-toggles {
+/* ---------- 메모 카드 미리보기 (v2.1.16: 편집기와 같은 블록 순서 — 텍스트 · 토글 · 텍스트) ---------- */
+.note-card-blocks {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-top: 10px;
+  gap: 2px;
+  min-width: 0;
 }
+.note-card-blocks .note-preview + .note-preview { margin-top: 6px; }
 .note-mini-toggle {
   border-radius: 0;
   background: transparent;

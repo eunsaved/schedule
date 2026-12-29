@@ -1,9 +1,9 @@
-// 일정 PWA service worker — schedule-pwa-v37
-// build: 2026-12-29 (v2.1.15 · 키보드 슬림 포맷 바 + 로즈 그린 테마)
+// 일정 PWA service worker — schedule-pwa-v38
+// build: 2026-12-29 (v2.1.16 · 노션 스타일 인라인 블록 토글 + 토글 햅틱)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
 // · Fonts / icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v37';
+const CACHE = 'schedule-pwa-v38';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v5-192.png',
@@ -38,7 +38,7 @@ function isNavigation(request, url) {
     (request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(url.pathname));
 }
 
-// 버전 쿼리(?v=37)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
+// 버전 쿼리(?v=38)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
 function cacheKeyFor(url) {
   return new URL(url.pathname, self.location.origin).href;
 }
