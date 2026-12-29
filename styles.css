@@ -8432,20 +8432,47 @@ html[data-theme="rosegreen"] .note-kbd-hide:active { background: var(--tw-sky); 
    + 설정 폰트 8종(SUIT 기본 + 손글씨 7종)
    ===================================================================== */
 
-/* ---------- 통합 설정 시트 셸: 헤더(설정 · 닫기) 고정 ---------- */
-#syncSheet .sheet.settings-sheet {
-  padding: 14px 18px calc(env(safe-area-inset-bottom, 0px) + 18px);
+/* ---------- 통합 설정 시트 셸: 헤더(설정 · 닫기)는 스크롤 영역 '밖' 고정, 본문(.settings-body)만 스크롤 ----------
+   v2.1.21: 헤더를 스크롤 컨테이너 안에 sticky 로 두면, 스크롤된 목록 항목(햅틱 오버레이 z-index 5 포함)이
+   헤더(z-index 4) 위로 올라와 × 버튼 탭을 가로챌 수 있었다(보이지 않는 '그리운 몽토리체'가 눌림).
+   헤더와 본문을 형제 flex 자식으로 분리해 본문 내용이 헤더 아래로 물리적으로 올라올 수 없게 한다. */
+#syncSheet .sheet.settings-sheet,
+html:not([data-theme="retro"]) #syncSheet .sheet.settings-sheet {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* 본문(.settings-body)만 세로 스크롤한다 */
+  padding: 14px 18px 0;
 }
+#syncSheet .settings-sheet > .sheet-handle,
+#syncSheet .settings-sheet > .sheet-head { flex: 0 0 auto; }
 #syncSheet .settings-sheet .sheet-handle { margin-bottom: 10px; }
 #syncSheet .settings-sheet .sheet-head {
-  position: sticky;
-  top: -14px; /* 스크롤 컨테이너(#syncSheet .sheet)의 padding-top 14px 보정 — 시트 맨 위에 붙는다 */
-  z-index: 4;
+  position: relative;
+  z-index: 40; /* 본문의 어떤 오버레이(z-index 5)보다도 위 */
   margin: 0 -18px 12px;
   padding: 4px 18px 10px;
   background: var(--glass-bg-strong);
   border-radius: 30px 30px 0 0;
 }
+/* v2.1.21: 스크롤 본문 — 시트의 좌우 패딩(18px)을 상쇄해 내용 폭은 그대로 두고, 스크롤 영역만 가장자리까지 */
+#syncSheet .settings-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  margin: 0 -18px;
+  padding: 0 18px calc(env(safe-area-inset-bottom, 0px) + 18px);
+}
+html:not([data-theme="retro"]) #syncSheet .settings-body {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+}
+/* v2.1.21: 설정 본문 안의 목록형 컨트롤은 햅틱 오버레이 없이 세로 스크롤을 그대로 통과시킨다 */
+#syncSheet .settings-body .theme-grid,
+#syncSheet .settings-body .theme-card,
+#syncSheet .settings-body button.settings-row { touch-action: pan-y; }
 html:not([data-theme="retro"]) #syncSheet .settings-sheet .sheet-head {
   background: var(--tw-paper);
   border-radius: 30px 30px 0 0;
@@ -8492,8 +8519,10 @@ html[data-theme="retro"] .settings-section-title {
   flex-direction: column;
   gap: 6px;
   margin-top: 2px;
+  touch-action: pan-y;
 }
 .font-option {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -8502,6 +8531,7 @@ html[data-theme="retro"] .settings-section-title {
   min-height: 46px;
   padding: 8px 12px;
   border: 0;
+  touch-action: pan-y; /* v2.1.21: 행 위에서 시작한 세로 드래그도 목록을 스크롤 */
   border-radius: 14px;
   background: var(--tw-paper, var(--glass-bg-strong));
   color: var(--text-primary);

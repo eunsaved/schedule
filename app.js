@@ -508,8 +508,8 @@
     ".sheet-nav-btn", ".sheet-delete-btn", ".subtask-add-btn", ".subtask-del", ".link-btn",
     ".cal-view-btn", ".today-pill", ".seg-btn", ".add-circle-btn", ".diary-write-toggle",
     ".diary-more-btn", ".diary-menu-item", ".confirm-danger-btn", ".trash-restore-btn",
-    ".trash-purge-btn", ".trash-empty-btn", ".check-ring", ".mini-del-btn", ".theme-card",
-    ".mood-btn", "button.settings-row", ".sec-add-btn", ".cat-chip", ".tint-opt", ".toggle",
+    ".trash-purge-btn", ".trash-empty-btn", ".check-ring", ".mini-del-btn",
+    ".mood-btn", ".sec-add-btn", ".cat-chip", ".tint-opt", ".toggle",
     ".ios-switch", ".prio-cycle-btn",
     // v2.0.10: date tiles (.day-cell, .week-day-tile, .mood-day) are deliberately NOT covered anymore —
     // the native switch input swallowed vertical scroll gestures on iOS. Scrolling wins; tiles use tap-only guard.
@@ -529,12 +529,14 @@
     // v2.1.14: 하단 도구 바 플로팅 팝오버 항목
     ".note-tool-pop-item",
     // v2.1.15: 키보드 포맷 바 버튼
-    ".note-kbd-btn", ".note-kbd-hide",
-    // v2.1.17: 설정 폰트 목록
-    ".font-option"
+    ".note-kbd-btn", ".note-kbd-hide"
+    // v2.1.21: .font-option 은 햅틱 오버레이에서 제외(NO_HAPTIC_OVERLAY_SELECTOR) — 행 위 세로 드래그가 스크롤을 막던 문제
   ].join(",");
-  // Never lay a native-switch overlay over scrollable grid cells.
-  const NO_HAPTIC_OVERLAY_SELECTOR = ".day-cell, .week-day-tile, .mood-day";
+  // Never lay a native-switch overlay over scrollable grid cells or full-row list items.
+  // v2.1.21: 설정 시트 본문(#syncSheet .settings-body)의 전체 폭 목록 행(.font-option · .theme-card · button.settings-row)도 제외.
+  //   그 위에 네이티브 switch 오버레이(input)를 깔면 iOS WebKit 이 행에서 시작한 세로 드래그를 가로채 스크롤이 안 된다(v2.0.10 날짜 타일과 같은 원인).
+  //   대신 목록 탭 가드 + 클릭 핸들러의 iosHapticPulse() 로 탭 햅틱을 처리한다.
+  const NO_HAPTIC_OVERLAY_SELECTOR = ".day-cell, .week-day-tile, .mood-day, .font-option, .theme-card, button.settings-row";
 
   let lastHapticAt = 0;
   function triggerHaptic(pattern = 10) {
@@ -695,6 +697,8 @@
   bindTapOnlyGuard(document.querySelector(".mood-cal-card"));
   // v2.1.3: D-Day 가로 스트립 · 메모 폴더 칩 바 — 가로 드래그(스크롤)가 탭으로 오선택되지 않게 탭 가드
   ["ddayStrip", "noteFolderBar"].forEach((id) => bindTapOnlyGuard(document.getElementById(id)));
+  // v2.1.21: 설정 시트 스크롤 본문 — 폰트·테마·휴지통 행 위 세로 드래그 끝의 클릭을 탭으로 오인하지 않게
+  bindTapOnlyGuard(document.getElementById("settingsBody"));
 
   // ===== v2.0.6: Global touch-scroll guard for every haptic overlay =====
   // Any finger movement beyond 8px marks the page as scrolling (html.is-scrolling), and the CSS rule
@@ -7714,6 +7718,8 @@
 
   document.querySelectorAll("[data-theme-opt]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (isTapGuardBlocking()) return; // v2.1.21: 설정 목록 스크롤 드래그 끝의 클릭 무시
+      iosHapticPulse(); // v2.1.21: .theme-card 햅틱 오버레이 제거(스크롤 우선) → 탭 햅틱 대체 경로
       const th = applyTheme(btn.dataset.themeOpt);
       triggerHaptic(10);
       showToast(THEME_TOAST_TEXT[th] || THEME_TOAST_TEXT.liquid);
@@ -7752,9 +7758,11 @@
   try { applyFont(localStorage.getItem(FONT_STORAGE_KEY) || "suit"); } catch (_) { applyFont("suit"); }
   document.querySelectorAll("[data-font-opt]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (isTapGuardBlocking()) return; // v2.1.21: 폰트 목록 스크롤 드래그 끝의 클릭 무시
+      iosHapticPulse(); // v2.1.21: .font-option 햅틱 오버레이 제거(스크롤 우선) → 탭 햅틱 대체 경로
       const f = applyFont(btn.dataset.fontOpt);
       if (document.fonts && document.fonts.ready) { try { document.fonts.ready.catch(() => {}); } catch (_) {} }
-      triggerHaptic(10);
+      triggerHaptic(8);
       showToast(`${f.name} 폰트를 적용했어요`);
     });
   });
@@ -7762,6 +7770,8 @@
   // v2.0.4: Settings → 휴지통 sheet
   const sTrashBtn = document.getElementById("settingsOpenTrashBtn");
   if (sTrashBtn) sTrashBtn.addEventListener("click", () => {
+    if (isTapGuardBlocking()) return; // v2.1.21: 설정 목록 스크롤 드래그 끝의 클릭 무시
+    iosHapticPulse(); // v2.1.21: button.settings-row 햅틱 오버레이 제거 → 탭 햅틱 대체 경로
     purgeExpiredTrash();
     renderTrash();
     updateTrashBadge();
