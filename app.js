@@ -4386,10 +4386,57 @@
     el.addEventListener("keydown", (e) => { noteHandleBlockBackspace(el, e); });
   }
 
+  // v2.1.19: 토글 제목·본문 맨 앞 Backspace 공통 처리 — 빈 토글은 삭제, 내용이 있으면 일반 텍스트 블록으로 풀기
+  //   unwrapCaret: 풀었을 때 커서 위치(제목 Backspace=0, 본문 Backspace=제목 길이 → 제목 자리로 이동)
+  function noteToggleUnwrapOrDelete(idx, tb, unwrapCaret) {
+    noteUndoPushCurrent();
+    const title = String(tb.title || "");
+    const body = String(tb.body || "");
+    const text = title && body ? `${title}\n${body}` : (title || body);
+    if (!text.trim()) {
+      // 빈 토글: 블록 자체를 삭제하고 위 블록 끝으로 커서(위·아래가 텍스트면 \n으로 합침)
+      editingBlocks.splice(idx, 1);
+      const prev = editingBlocks[idx - 1];
+      const next = editingBlocks[idx];
+      let focus = null;
+      if (prev && next && prev.type === "text" && next.type === "text") {
+        const at = prev.text.length;
+        prev.text = prev.text + "\n" + next.text;
+        editingBlocks.splice(idx, 1);
+        focus = { blockId: prev.id, field: "text", caret: at };
+      } else if (prev) {
+        if (prev.type === "text") focus = { blockId: prev.id, field: "text", caret: prev.text.length };
+        else if (prev.open !== false) focus = { blockId: prev.id, field: "toggle-body", caret: String(prev.body || "").length };
+        else focus = { blockId: prev.id, field: "toggle-title", caret: String(prev.title || "").length };
+      } else if (next) {
+        if (next.type === "text") focus = { blockId: next.id, field: "text", caret: 0 };
+        else focus = { blockId: next.id, field: "toggle-title", caret: 0 };
+      } else {
+        const nb = noteNewTextBlock("");
+        editingBlocks.push(nb);
+        focus = { blockId: nb.id, field: "text", caret: 0 };
+      }
+      renderNoteBlocks({ focus });
+    } else {
+      // 내용이 있는 토글: 내용을 잃지 않고 일반 텍스트 블록으로 풀어 그 자리에 남김
+      const caret = Math.max(0, Math.min(Number(unwrapCaret) || 0, text.length));
+      editingBlocks.splice(idx, 1, { id: tb.id, type: "text", text });
+      renderNoteBlocks({ focus: { blockId: tb.id, field: "text", caret } });
+    }
+    noteUndoCommit();
+    scheduleNoteAutosave();
+    noteToggleHaptic(10);
+  }
+
   // ----- 토글 본문 textarea -----
   function noteBindToggleBody(el) {
     const blockId = el.dataset.blockId;
     const remember = () => { updateNoteCaretMemo(el); };
+    el.addEventListener("compositionstart", () => { el._noteComposing = true; });
+    el.addEventListener("compositionend", () => {
+      el._noteComposing = false;
+      el._noteCompositionEndAt = Date.now();
+    });
     el.addEventListener("focus", remember);
     el.addEventListener("pointerdown", remember, { passive: true });
     el.addEventListener("click", remember);
@@ -4406,6 +4453,20 @@
       autoGrowTextarea(el);
       updateNoteCaretMemo(el);
       scheduleNoteAutosave(); // v2.1.3: 토글 내용도 자동저장
+    });
+    el.addEventListener("keydown", (e) => {
+      // v2.1.19: 토글 본문 맨 앞에서 Backspace → 빈 토글은 삭제, 내용이 있으면 일반 텍스트 블록으로 풀고 제목 끝에 커서
+      if (e.key !== "Backspace" || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.isComposing || e.keyCode === 229 || el._noteComposing) return;
+      const s = el.selectionStart;
+      const en = el.selectionEnd;
+      if (s == null || s !== 0 || en !== 0) return;
+      const idx = noteBlockIndexById(blockId);
+      if (idx < 0) return;
+      const tb = editingBlocks[idx];
+      if (!tb || tb.type !== "toggle") return;
+      e.preventDefault();
+      noteToggleUnwrapOrDelete(idx, tb, String(tb.title || "").length);
     });
   }
 
@@ -4444,42 +4505,7 @@
         const tb = editingBlocks[idx];
         if (!tb || tb.type !== "toggle") return;
         e.preventDefault();
-        noteUndoPushCurrent();
-        const title = String(tb.title || "");
-        const body = String(tb.body || "");
-        const text = title && body ? `${title}\n${body}` : (title || body);
-        if (!text.trim()) {
-          // 빈 토글: 블록 자체를 삭제하고 위 블록 끝으로 커서(위·아래가 텍스트면 \n으로 합침)
-          editingBlocks.splice(idx, 1);
-          const prev = editingBlocks[idx - 1];
-          const next = editingBlocks[idx];
-          let focus = null;
-          if (prev && next && prev.type === "text" && next.type === "text") {
-            const at = prev.text.length;
-            prev.text = prev.text + "\n" + next.text;
-            editingBlocks.splice(idx, 1);
-            focus = { blockId: prev.id, field: "text", caret: at };
-          } else if (prev) {
-            if (prev.type === "text") focus = { blockId: prev.id, field: "text", caret: prev.text.length };
-            else if (prev.open !== false) focus = { blockId: prev.id, field: "toggle-body", caret: String(prev.body || "").length };
-            else focus = { blockId: prev.id, field: "toggle-title", caret: String(prev.title || "").length };
-          } else if (next) {
-            if (next.type === "text") focus = { blockId: next.id, field: "text", caret: 0 };
-            else focus = { blockId: next.id, field: "toggle-title", caret: 0 };
-          } else {
-            const nb = noteNewTextBlock("");
-            editingBlocks.push(nb);
-            focus = { blockId: nb.id, field: "text", caret: 0 };
-          }
-          renderNoteBlocks({ focus });
-        } else {
-          // 내용이 있는 토글: 내용을 잃지 않고 일반 텍스트 블록으로 풀어 그 자리에 남김 (커서는 맨 앞)
-          editingBlocks.splice(idx, 1, { id: tb.id, type: "text", text });
-          renderNoteBlocks({ focus: { blockId: tb.id, field: "text", caret: 0 } });
-        }
-        noteUndoCommit();
-        scheduleNoteAutosave();
-        noteToggleHaptic(10);
+        noteToggleUnwrapOrDelete(idx, tb, 0);
         return;
       }
       if (e.key !== "Enter" || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -4563,7 +4589,7 @@
           </div>
           <div class="note-toggle-body-wrap">
             <div class="note-toggle-body-inner">
-              <textarea class="note-toggle-body" data-block-id="${esc(b.id)}" data-note-field="toggle-body" data-tglfield="body" placeholder="토글 안 내용을 입력하세요" rows="1" aria-label="토글 내용">${esc(b.body || "")}</textarea>
+              <textarea class="note-toggle-body" data-block-id="${esc(b.id)}" data-note-field="toggle-body" data-tglfield="body" placeholder="내용 입력" rows="1" aria-label="토글 내용">${esc(b.body || "")}</textarea>
             </div>
           </div>
         </div>`;
