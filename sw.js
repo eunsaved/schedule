@@ -1,13 +1,13 @@
-// 일정 PWA service worker — schedule-pwa-v32
-// build: 2026-12-29 (v2.1.10 · 앱 아이콘 v4 — 수조 테마 3색 심플·뚱쭝 플랫 달력)
+// 일정 PWA service worker — schedule-pwa-v33
+// build: 2026-12-29 (v2.1.11 · 앱 아이콘 v5(연속 곡률·슬림) · 월/2주 이어지는 막대·가운데 정렬·넘칠 때만 페이드)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
 // · Fonts / icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v32';
+const CACHE = 'schedule-pwa-v33';
 const STATIC_ASSETS = [
   './manifest.json',
-  './icon-v4-192.png',
-  './icon-v4-512.png',
+  './icon-v5-192.png',
+  './icon-v5-512.png',
   './fonts/SUIT-Variable.woff2',
   './styles.css',
   './app.js'
@@ -38,7 +38,7 @@ function isNavigation(request, url) {
     (request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(url.pathname));
 }
 
-// 버전 쿼리(?v=32)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
+// 버전 쿼리(?v=33)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
 function cacheKeyFor(url) {
   return new URL(url.pathname, self.location.origin).href;
 }

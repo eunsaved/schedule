@@ -1100,19 +1100,13 @@
     return localDateKey(dt);
   }
 
-  function buildDayCell(c, all, mode) {
-    const evs = eventsOnDate(all, c.key);
-    let chips = "";
-    // v2.1.3: 2주 view 도 월 view 와 똑같이 — 모든 일정 칩 1줄 · 오른쪽 페이드(블러) 마스크 · 최대 2개 + '+N'
-    if (mode === "month" || mode === "twoweek") {
-      chips = evs.slice(0, 2).map((e) => {
-        const catCls = EV_CAT_CLASS[e.calendar] || "ev-cat-default";
-        if (e.all_day) {
-          return `<span class="day-ev-pill is-allday ${catCls}">${esc(e.title)}</span>`;
-        }
-        return `<span class="day-ev-pill is-timed ${catCls}">${esc(e.title)}</span>`;
-      }).join("") + (evs.length > 2 ? `<span class="day-ev-more">+${evs.length - 2}</span>` : "");
-    }
+  // ===== v2.1.11: 월 · 2주 — 주(일~토) 단위 이어지는 막대(spanning bar) + 가운데 정렬 =====
+  // 같은 일정이 연속된 날짜에 걸쳐 있으면 한 주 안에서 하나의 막대로 잇고, 주 경계(토→일)에서 끊는다.
+  // 칸은 날짜 숫자·선택 배경만 담당하고, 일정 막대는 주 컨테이너 위의 오버레이 그리드(.cal-bars)에 그린다.
+  const CAL_BAR_LANES = 2;
+  const CAL_SKY_CATS = { "공식": 1, "여가": 1, "대한민국 공휴일": 1 };
+
+  function buildDayCell(c, mode) {
     const cls = [
       "day-cell",
       mode === "twoweek" ? "twoweek-cell" : "",
@@ -1124,11 +1118,113 @@
     ].filter(Boolean).join(" ");
     return `<button type="button" class="${cls}" data-date="${c.key}">
         <span class="day-num">${c.num}</span>
-        <span class="day-pills">${chips}</span>
       </button>`;
   }
 
-  function bindDayCellClicks(grid) {
+  function buildWeekHtml(cells, viewAll, mode, evMap) {
+    const weekStart = cells[0].key;
+    const weekEnd = cells[6].key;
+    const items = viewAll
+      .map((ev, order) => ({ ev, order }))
+      .filter(({ ev }) => ev.startKey <= weekEnd && ev.endKey >= weekStart)
+      .map(({ ev, order }) => ({
+        ev, order,
+        cs: Math.max(0, daysBetweenKeys(weekStart, ev.startKey)),
+        ce: Math.min(6, daysBetweenKeys(weekStart, ev.endKey))
+      }))
+      .filter((it) => it.cs <= it.ce)
+      .sort((a, b) =>
+        (a.cs - b.cs) ||
+        ((b.ev.all_day ? 1 : 0) - (a.ev.all_day ? 1 : 0)) ||
+        (a.ev.startTime || "").localeCompare(b.ev.startTime || "") ||
+        (a.ev.title || "").localeCompare(b.ev.title || "") ||
+        (a.order - b.order));
+
+    const laneEnd = [-1, -1];
+    const hidden = [0, 0, 0, 0, 0, 0, 0];
+    const barsHtml = [];
+
+    items.forEach((it) => {
+      const ev = it.ev;
+      let lane = -1;
+      for (let l = 0; l < CAL_BAR_LANES; l++) {
+        if (laneEnd[l] < it.cs) { lane = l; break; }
+      }
+      if (lane < 0) {
+        // 최대 2줄을 넘으면 그 날들의 '+N'에 합산 (기존 규칙)
+        for (let c = it.cs; c <= it.ce; c++) hidden[c] += 1;
+        return;
+      }
+      laneEnd[lane] = it.ce;
+
+      // 이번 달이 아닌(other-month) 칸은 옅게 — 달 경계에서 조각을 나눠 밝기와 모서리를 맞춘다
+      const pieces = [];
+      let ps = it.cs;
+      for (let c = it.cs + 1; c <= it.ce + 1; c++) {
+        if (c > it.ce || (!!cells[c].other !== !!cells[ps].other)) {
+          pieces.push([ps, c - 1]);
+          ps = c;
+        }
+      }
+      const key = `${ev.source}:${ev.occurrenceKey || ev.event_id}`;
+      evMap.set(key, ev);
+      const catCls = EV_CAT_CLASS[ev.calendar] || "ev-cat-default";
+      const skyCat = !!CAL_SKY_CATS[ev.calendar];
+      pieces.forEach(([a, b]) => {
+        const single = a === b;
+        const cls = [
+          "cal-bar",
+          ev.all_day ? "is-allday" : "is-timed",
+          catCls,
+          cells[a].key === ev.startKey ? "round-l" : "flat-l",
+          cells[b].key === ev.endKey ? "round-r" : "flat-r",
+          single ? "is-single" : "is-span",
+          cells[a].other ? "is-other" : "",
+          (skyCat && selectedDateKey >= cells[a].key && selectedDateKey <= cells[b].key) ? "is-on-sel" : ""
+        ].filter(Boolean).join(" ");
+        barsHtml.push(
+          `<button type="button" class="${cls}" style="grid-column:${a + 1} / span ${b - a + 1};grid-row:${lane + 1};" data-barkey="${esc(key)}" aria-label="${esc(ev.title)}"><span class="cal-bar-text">${esc(ev.title)}</span></button>`
+        );
+      });
+    });
+
+    for (let c = 0; c < 7; c++) {
+      if (hidden[c] > 0) {
+        barsHtml.push(
+          `<button type="button" class="cal-bar-more${cells[c].key === selectedDateKey ? " is-sel" : ""}" style="grid-column:${c + 1};grid-row:${CAL_BAR_LANES + 1};" data-moreday="${cells[c].key}" aria-label="${hidden[c]}개 더 보기">+${hidden[c]}</button>`
+        );
+      }
+    }
+
+    return `<div class="cal-week">
+        ${cells.map((c) => buildDayCell(c, mode)).join("")}
+        <div class="cal-bars">${barsHtml.join("")}</div>
+      </div>`;
+  }
+
+  // v2.1.11: 제목이 막대 너비를 실제로 넘칠 때만 .is-truncated 로 오른쪽 페이드를 붙인다
+  function markCalBarTruncation(root) {
+    if (!root) return;
+    root.querySelectorAll(".cal-bar").forEach((bar) => {
+      const text = bar.querySelector(".cal-bar-text");
+      if (!text) return;
+      const over = bar.clientWidth > 0 && text.scrollWidth > text.clientWidth + 1;
+      bar.classList.toggle("is-truncated", over);
+    });
+  }
+
+  function scheduleCalBarTruncation() {
+    requestAnimationFrame(() => {
+      markCalBarTruncation(document.getElementById("calGrid"));
+      markCalBarTruncation(document.getElementById("twoWeekGrid"));
+    });
+  }
+  window.addEventListener("resize", scheduleCalBarTruncation, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleCalBarTruncation).catch(() => {});
+  }
+
+  function bindDayCellClicks(grid, evMap) {
     bindTapOnlyGuard(grid);
     grid.querySelectorAll("[data-date]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1138,6 +1234,31 @@
         renderCalendarAll();
       });
     });
+    grid.querySelectorAll("[data-barkey]").forEach((bar) => {
+      bar.addEventListener("click", () => {
+        if (isTapGuardBlocking()) return;
+        iosHapticPulse();
+        const ev = evMap.get(bar.dataset.barkey);
+        if (ev) openEventSheet(ev);
+      });
+    });
+    grid.querySelectorAll("[data-moreday]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isTapGuardBlocking()) return;
+        selectedDateKey = btn.dataset.moreday;
+        syncViewToSelected();
+        renderCalendarAll();
+      });
+    });
+    scheduleCalBarTruncation();
+  }
+
+  function renderCalendarGrid(grid, cells, viewAll, mode) {
+    const evMap = new Map();
+    const weeks = [];
+    for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+    grid.innerHTML = weeks.map((w) => buildWeekHtml(w, viewAll, mode, evMap)).join("");
+    bindDayCellClicks(grid, evMap);
   }
 
   function renderTwoWeekGrid(baseAll) {
@@ -1155,8 +1276,7 @@
       cells.push({ key, num: d, dow: dt.getDay(), other: false });
     }
     const viewAll = expandEventsInRange(baseAll, cells[0].key, cells[cells.length - 1].key);
-    grid.innerHTML = cells.map((c) => buildDayCell(c, viewAll, "twoweek")).join("");
-    bindDayCellClicks(grid);
+    renderCalendarGrid(grid, cells, viewAll, "twoweek");
   }
 
   function renderCalendarAll() {
@@ -1188,8 +1308,7 @@
 
     // v2.0.8: expand repeating events only across the visible grid range
     const viewAll = cells.length ? expandEventsInRange(baseAll, cells[0].key, cells[cells.length - 1].key) : [];
-    grid.innerHTML = cells.map((c) => buildDayCell(c, viewAll, "month")).join("");
-    bindDayCellClicks(grid);
+    renderCalendarGrid(grid, cells, viewAll, "month");
 
     // Selected day event list
     const list = document.getElementById("dayEventsList");

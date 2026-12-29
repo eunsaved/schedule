@@ -2346,6 +2346,143 @@ html[data-theme="retro"] .twoweek-cell.selected {
   border-color: #16508f !important;
 }
 
+/* ===== v2.1.11: 월 · 2주 — 주(일~토) 단위 이어지는 막대(spanning bar) · 가운데 정렬 · 넘칠 때만 페이드 =====
+   · 각 주(.cal-week)가 7칸 격자이고, 그 위에 오버레이 격자(.cal-bars)로 일정 막대를 그린다.
+   · 오버레이는 pointer-events:none, 막대만 pointer-events:auto → 날짜 칸 탭·스크롤 탭 가드는 그대로. */
+#monthViewWrap .cal-grid,
+#twoWeekWrap .cal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.cal-week {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: 4px;
+}
+.cal-bars {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: 12px;
+  row-gap: 1.5px;
+  column-gap: 4px;
+  padding-top: 23px;
+  align-content: start;
+  pointer-events: none;
+}
+.cal-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 12px;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--font);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 12px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(90deg, var(--ev-a, #58a4ff), var(--ev-b, #0a6fe8));
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: opacity 0.15s ease;
+}
+.cal-bar.round-l { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+.cal-bar.round-r { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
+.cal-bar.is-single { margin: 0 2px; width: auto; }
+.cal-bar.is-other { opacity: 0.38; }
+.cal-bar:active { opacity: 0.82; }
+.cal-bar-text {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  text-align: center;
+}
+/* 제목이 막대 폭을 실제로 넘칠 때만 JS가 .is-truncated 를 붙인다 → 왼쪽 정렬 + 오른쪽 페이드 */
+.cal-bar.is-truncated {
+  justify-content: flex-start;
+  -webkit-mask-image: linear-gradient(to right, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 72%, transparent 100%);
+}
+.cal-bar.is-truncated .cal-bar-text { text-align: left; }
+.cal-bar-more {
+  justify-self: start;
+  align-self: start;
+  height: 8px;
+  line-height: 8px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 8px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+/* retro: iOS 6 글로시 베벨 */
+html[data-theme="retro"] .cal-bar {
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 1px 1px rgba(0, 0, 0, 0.10);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
+  line-height: 10px;
+}
+html[data-theme="retro"] .cal-bar.is-on-sel {
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.75);
+}
+html[data-theme="retro"] #monthViewWrap .cal-grid,
+html[data-theme="retro"] #twoWeekWrap .cal-grid {
+  gap: 1px !important;
+}
+html[data-theme="retro"] .cal-week { column-gap: 1px; }
+html[data-theme="retro"] .cal-bars { column-gap: 1px; }
+/* 깔끔 플랫 테마(수조·기본·베리·민트 초코) — 풀 컬러 단색 채움, 넘칠 때만 페이드 */
+html:not([data-theme="retro"]) .cal-bar {
+  background: var(--ev-b, var(--tw-deep));
+  color: var(--ev-fg, #fff);
+  text-shadow: none;
+  border: 0;
+  font-weight: 800;
+}
+html:not([data-theme="retro"]) .cal-bar.is-timed {
+  background: var(--ev-a, var(--tw-deep));
+  color: var(--ev-fg, #fff);
+}
+/* 선택된(스카이) 날짜 위에서 하늘색 분류 막대가 묻히지 않도록 딥 컬러로 반전 */
+html:not([data-theme="retro"]) .cal-bar.is-on-sel {
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
+}
+html:not([data-theme="retro"]) .cal-bar-more { color: var(--tw-muted); font-weight: 800; }
+html:not([data-theme="retro"]) .cal-bar-more.is-sel { color: var(--tw-on-sky); }
+
 /* v2.0.4: Diary tab — collapsed editor + top toggle + ⋯ menu */
 .diary-topbar {
   display: flex;
