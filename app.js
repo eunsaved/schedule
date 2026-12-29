@@ -33,7 +33,9 @@
     checklist: `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="7.5" r="2"/><circle cx="5" cy="16.5" r="2"/><path d="M10.5 7.5h9M10.5 16.5h9"/></svg>`,
     // v2.1.14: 애플 메모 스타일 목록 아이콘 (구분점 · 숫자)
     bulletList: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.6" cy="6.5" r="1.55" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.55" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1.55" fill="currentColor" stroke="none"/><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/></svg>`,
-    numberList: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><text x="1.2" y="7.6" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">1</text><text x="1.2" y="13.7" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">2</text><text x="1.2" y="19.8" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">3</text><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/></svg>`
+    numberList: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><text x="1.2" y="7.6" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">1</text><text x="1.2" y="13.7" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">2</text><text x="1.2" y="19.8" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">3</text><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/></svg>`,
+    // v2.1.15: 키보드 포맷 바 — 키보드 숨기기 아이콘
+    keyboardDown: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12" rx="3"/><path d="M6.4 8h.01M9.5 8h.01M12.6 8h.01M15.7 8h.01M6.4 11.8h.01M17.6 11.8h.01M9.5 11.8h5"/><path d="M9 19.2l3 2.6 3-2.6"/></svg>`
   };
 
   const MOODS = [
@@ -522,7 +524,9 @@
     // v2.1.0: 애플 메모 스타일 편집기 버튼
     ".note-round-btn", ".note-tool-btn",
     // v2.1.14: 하단 도구 바 플로팅 팝오버 항목
-    ".note-tool-pop-item"
+    ".note-tool-pop-item",
+    // v2.1.15: 키보드 포맷 바 버튼
+    ".note-kbd-btn", ".note-kbd-hide"
   ].join(",");
   // Never lay a native-switch overlay over scrollable grid cells.
   const NO_HAPTIC_OVERLAY_SELECTOR = ".day-cell, .week-day-tile, .mood-day";
@@ -4314,6 +4318,7 @@
     renderNoteToggles();
     setNoteOptionsOpen(false);
     closeNoteToolPopNow();
+    noteKbReset();
     noteListLastField = document.getElementById("ntBody");
     noteResetUndo();
     const sheet = document.getElementById("noteSheet");
@@ -4388,6 +4393,8 @@
     setIc("ntToolListIcon", ICONS.bulletList);
     setIc("ntPopBulletIc", ICONS.bulletList);
     setIc("ntPopNumberIc", ICONS.numberList);
+    // v2.1.15: 키보드 포맷 바 아이콘 (구분점 • / 숫자 1. 은 글자 마크로 그린다)
+    setIc("ntKbdHideIc", ICONS.keyboardDown);
     setIc("ntToolFolderIcon", ICONS.folder);
     // v2.1.14: + 추가 팝오버 / 목록 팝오버 버튼
     const addMenuBtn = document.getElementById("ntAddMenuBtn");
@@ -4460,6 +4467,150 @@
       if (t && t.closest && t.closest(".note-tool-btn")) return;
       setNoteOptionsOpen(false);
     });
+  })();
+
+  // ===== v2.1.15: 키보드가 올라와도 토글 · 구분점 · 숫자를 원탭으로 — 상단(.note-page-nav 바로 아래) 슬림 포맷 바 =====
+  // · 하단 fixed 바는 iOS 키보드·액세서리 바(^ v ✓) 뒤로 밀리므로, 포맷 바를 .note-page-nav 바로 아래 flex 자식으로 둔다(스크롤 추적 없음 → 지터 0).
+  // · 키보드가 올라오면 #noteSheet 에 .note-kb-open 을 켜고, .note-page 를 visualViewport 영역(top/height)에 맞춘다.
+  //   → iOS가 페이지를 위로 패닝해 상단 바가 화면 밖으로 밀려나는 현상 없이, 포맷 바가 항상 보이는 영역 안에 남는다.
+  // · 버튼은 pointerdown/mousedown 에서 preventDefault → 입력창 포커스·커서 위치 유지(키보드가 내려갔다 다시 올라오지 않음).
+  let noteKbReset = () => {};
+  (function bindNoteKeyboardBar() {
+    const sheet = document.getElementById("noteSheet");
+    const bar = document.getElementById("ntKbdBar");
+    if (!sheet || !bar) return;
+    const vv = window.visualViewport || null;
+    const toggleBtn = document.getElementById("ntKbdToggleBtn");
+    const bulletBtn = document.getElementById("ntKbdBulletBtn");
+    const numberBtn = document.getElementById("ntKbdNumberBtn");
+    const hideBtn = document.getElementById("ntKbdHideBtn");
+    let kbFocus = false;
+    let lastNoteEditorEl = null; // 마지막으로 포커스한 목록 적용 대상 편집 필드(#ntBody 또는 .note-toggle-body)
+    let rafId = 0;
+    let blurTimer = 0;
+
+    function isEditorField(el) {
+      if (!el || !sheet.contains(el)) return false;
+      if (el.id === "ntTitle" || el.id === "ntBody") return true;
+      return !!(el.classList && (el.classList.contains("note-toggle-title") || el.classList.contains("note-toggle-body")));
+    }
+    function isListField(el) {
+      return !!el && (el.id === "ntBody" || (!!el.classList && el.classList.contains("note-toggle-body")));
+    }
+    function vvKeyboardOpen() {
+      if (!vv) return false;
+      return ((window.innerHeight || 0) - vv.height) > 120;
+    }
+    function syncKbState() {
+      rafId = 0;
+      const sheetOpen = sheet.classList.contains("open") && !sheet.classList.contains("closing");
+      const kb = sheetOpen && (kbFocus || vvKeyboardOpen());
+      if (!kb) {
+        sheet.classList.remove("note-kb-open");
+        ["--note-vv-top", "--note-vv-left", "--note-vv-width", "--note-vv-height"].forEach((p) => sheet.style.removeProperty(p));
+        return;
+      }
+      if (!sheet.classList.contains("note-kb-open")) {
+        sheet.classList.add("note-kb-open");
+        closeNoteToolPopNow();
+        if (noteOptionsOpen) setNoteOptionsOpen(false);
+      }
+      if (vv) {
+        sheet.style.setProperty("--note-vv-top", `${Math.max(0, Math.round(vv.offsetTop || 0))}px`);
+        sheet.style.setProperty("--note-vv-left", `${Math.max(0, Math.round(vv.offsetLeft || 0))}px`);
+        sheet.style.setProperty("--note-vv-width", `${Math.round(vv.width || window.innerWidth || 390)}px`);
+        sheet.style.setProperty("--note-vv-height", `${Math.round(vv.height || window.innerHeight || 844)}px`);
+      }
+    }
+    function scheduleKbSync() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(syncKbState);
+    }
+
+    sheet.addEventListener("focusin", (e) => {
+      const t = e.target;
+      if (!isEditorField(t)) return;
+      kbFocus = true;
+      if (isListField(t)) lastNoteEditorEl = t;
+      clearTimeout(blurTimer);
+      scheduleKbSync();
+    });
+    sheet.addEventListener("focusout", (e) => {
+      if (!isEditorField(e.target)) return;
+      clearTimeout(blurTimer);
+      blurTimer = setTimeout(() => {
+        kbFocus = isEditorField(document.activeElement);
+        scheduleKbSync();
+      }, 60);
+    });
+    // 편집 필드를 직접 누른 경우에도 마지막 목록 대상 필드를 기억
+    sheet.addEventListener("pointerdown", (e) => {
+      const t = e.target && e.target.closest ? e.target.closest("#ntBody, .note-toggle-body") : null;
+      if (t && isListField(t)) lastNoteEditorEl = t;
+    }, { passive: true, capture: true });
+
+    if (vv) {
+      vv.addEventListener("resize", () => { scheduleKbSync(); }, { passive: true });
+      vv.addEventListener("scroll", () => { if (sheet.classList.contains("note-kb-open")) scheduleKbSync(); }, { passive: true });
+    }
+    window.addEventListener("orientationchange", () => { setTimeout(scheduleKbSync, 120); });
+    // iOS PWA 복귀 시 visualViewport 값이 늦게 안정되는 경우를 한 번 더 맞춘다
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleKbSync(); });
+
+    function noteKbListTarget() {
+      const ae = document.activeElement;
+      if (isListField(ae)) return ae;
+      if (lastNoteEditorEl && document.contains(lastNoteEditorEl) && isListField(lastNoteEditorEl)) return lastNoteEditorEl;
+      const f = noteListTargetField();
+      return isListField(f) ? f : document.getElementById("ntBody");
+    }
+    function noteKbApplyList(type) {
+      const el = noteKbListTarget();
+      if (!el) return;
+      const before = el.value;
+      const caret = typeof el.selectionStart === "number" ? el.selectionStart : before.length;
+      const res = noteApplyListType(before, caret, type);
+      if (res.text !== before) noteListApplyResult(el, res);
+      if (document.activeElement !== el) {
+        try { el.focus({ preventScroll: true }); } catch (_) { try { el.focus(); } catch (_) {} }
+      }
+      try { el.setSelectionRange(res.caret, res.caret); } catch (_) {}
+      triggerHaptic(8);
+    }
+    // 포맷 버튼: pointerdown 에서 기본 동작(포커스 이동 → 키보드 내려감)을 막고 그 자리에서 실행.
+    // click 은 기기·브라우저별 차이를 대비한 폴백(같은 탭이면 500ms 안에 pointerdown 이 이미 실행).
+    function bindKbdFormatBtn(btn, fn) {
+      if (!btn) return;
+      let lastRun = 0;
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        lastRun = Date.now();
+        fn();
+      }, { passive: false });
+      btn.addEventListener("mousedown", (e) => { e.preventDefault(); }, { passive: false });
+      btn.addEventListener("click", (e) => {
+        if (Date.now() - lastRun < 500) return;
+        fn();
+      });
+    }
+    bindKbdFormatBtn(toggleBtn, () => { addNoteToggleFromMenu(); });
+    bindKbdFormatBtn(bulletBtn, () => { noteKbApplyList("bullet"); });
+    bindKbdFormatBtn(numberBtn, () => { noteKbApplyList("number"); });
+    if (hideBtn) hideBtn.addEventListener("click", () => {
+      const ae = document.activeElement;
+      if (ae && typeof ae.blur === "function") { try { ae.blur(); } catch (_) {} }
+      kbFocus = false;
+      triggerHaptic(6);
+      scheduleKbSync();
+    });
+
+    noteKbReset = function noteKbResetImpl() {
+      kbFocus = false;
+      clearTimeout(blurTimer);
+      sheet.classList.remove("note-kb-open");
+      ["--note-vv-top", "--note-vv-left", "--note-vv-width", "--note-vv-height"].forEach((p) => sheet.style.removeProperty(p));
+    };
+    refreshHapticOverlays();
   })();
 
   // ===== v2.1.6: 메모 전체 화면 편집기 — 왼쪽 가장자리 슬라이드 뒤로가기 (iOS 네이티브 스와이프) =====
@@ -4964,6 +5115,7 @@
         if (np) { np.classList.remove("swipe-dragging"); np.style.transition = ""; np.style.transform = ""; }
       }
       // v2.1.3: 뒤로가기·닫기 버튼·Escape 직전 — 미저장 변경사항 즉시 저장 (빈 새 메모는 생성하지 않음)
+      noteKbReset();
       clearTimeout(noteSaveTimer);
       noteSaveTimer = 0;
       if (noteDirty || noteDraftKey(noteEditorDraft()) !== noteDraftBaseline) noteAutoSaveNow();
@@ -6821,14 +6973,15 @@
     autoSyncGoogle("resume"); // v2.1.9: 앱 복귀 시(직전 자동 동기화 60초 경과 후) push→pull
   });
 
-  // v2.1.2: 상태바/theme-color 메타 동기화 — 수조(liquid)·기본(mono)·베리(berry)·민트 초코(mintchoco)는 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
-  const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", mono: "#FFFFFF", berry: "#FFFFFF", mintchoco: "#FFFFFF", retro: "#f3f6fc" };
-  // v2.1.6: 테마 5종 — 기본(mono) · 수조(liquid) · 베리(berry, 핑크 #F4569B/#FECBEA) · 민트 초코(mintchoco, 민트 #6CCCB1 · 초코 #473007 · 크림 #F6F8ED) · 레트로(retro)
+  // v2.1.2: 상태바/theme-color 메타 동기화 — 수조(liquid)·기본(mono)·베리(berry)·민트 초코(mintchoco)·로즈 그린(rosegreen)은 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
+  const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", mono: "#FFFFFF", berry: "#FFFFFF", mintchoco: "#FFFFFF", rosegreen: "#FFFFFF", retro: "#f3f6fc" };
+  // v2.1.15: 테마 6종 — 기본(mono) · 수조(liquid) · 베리(berry, 핑크 #F4569B/#FECBEA) · 민트 초코(mintchoco, 민트 #6CCCB1 · 초코 #473007 · 크림 #F6F8ED) · 로즈 그린(rosegreen, 로즈 블러시 #FE8991 · 헌터 그린 #00471F) · 레트로(retro)
   function normalizeTheme(theme) {
     if (theme === "retro") return "retro";
     if (theme === "mono") return "mono";
     if (theme === "berry") return "berry";
     if (theme === "mintchoco") return "mintchoco";
+    if (theme === "rosegreen") return "rosegreen";
     return "liquid";
   }
   function syncThemeColorMeta(theme) {
@@ -6846,7 +6999,7 @@
     syncThemeColorMeta(th);
     return th;
   }
-  const THEME_TOAST_TEXT = { liquid: "수조 테마를 적용했어요", mono: "기본 테마를 적용했어요", berry: "베리 테마를 적용했어요", mintchoco: "민트 초코 테마를 적용했어요", retro: "레트로 테마를 적용했어요" };
+  const THEME_TOAST_TEXT = { liquid: "수조 테마를 적용했어요", mono: "기본 테마를 적용했어요", berry: "베리 테마를 적용했어요", mintchoco: "민트 초코 테마를 적용했어요", rosegreen: "로즈 그린 테마를 적용했어요", retro: "레트로 테마를 적용했어요" };
 
   // Initial render
   normalizeDiaryStorage(); // v2.0.10: 옛 다중 신호등 데이터를 하루 1개로 정리

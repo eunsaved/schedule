@@ -5701,6 +5701,159 @@ html[data-theme="retro"] .folder-name-input {
 }
 .note-pop-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* ---------- v2.1.15: 키보드 전용 슬림 포맷 바 (#ntKbdBar) — .note-page-nav 바로 아래 flex-shrink:0 ----------
+   · iOS 키보드·액세서리 바(^ v ✓)는 화면 하단을 덮으므로, 포맷 바는 하단 fixed 대신 상단 내비 바로 아래 둔다(스크롤 추적 없음 → 지터 0).
+   · 키보드가 올라오면 JS가 #noteSheet 에 .note-kb-open 을 켜고 .note-page 를 visualViewport 영역(top/height)에 맞춰
+     iOS가 페이지를 위로 패닝해 상단 바가 화면 밖으로 밀려나는 일도 막는다.
+   · 키보드·입력 포커스가 없을 때는 max-height:0 · opacity:0 으로 완전히 접혀 있다. */
+#noteSheet .note-kbd-bar {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 16px;
+  background: #FFFFFF;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  pointer-events: none;
+  visibility: hidden;
+  transition: max-height var(--dur-base) var(--ease-out-quint), opacity var(--dur-fast) ease,
+    transform var(--dur-base) var(--ease-out-quint), padding-bottom var(--dur-base) var(--ease-out-quint),
+    visibility 0s linear 260ms;
+}
+#noteSheet.note-kb-open .note-kbd-bar {
+  max-height: 54px;
+  padding-bottom: 8px;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+  visibility: visible;
+  transition: max-height var(--dur-base) var(--ease-out-quint), opacity var(--dur-base) ease,
+    transform var(--dur-base) var(--ease-out-quint), padding-bottom var(--dur-base) var(--ease-out-quint),
+    visibility 0s linear 0s;
+}
+.note-kbd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: #F2F4F8;
+}
+.note-kbd-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #4124B2;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-out-quint), background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.note-kbd-btn:active { transform: scale(0.95); background: #94D5E9; color: #4124B2; }
+.note-kbd-ic { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex-shrink: 0; }
+.note-kbd-ic svg { width: 16px; height: 16px; }
+.note-kbd-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+  flex-shrink: 0;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.note-kbd-mark-bullet { font-size: 19px; line-height: 0.9; }
+.note-kbd-tri {
+  display: block;
+  flex-shrink: 0;
+  width: 0;
+  height: 0;
+  border-left: 6px solid currentColor;
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+  margin-left: 1px;
+}
+.note-kbd-hide {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #F2F4F8;
+  color: #111827;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-out-quint), background-color var(--dur-fast) ease;
+}
+.note-kbd-hide:active { transform: scale(0.92); background: #E5EAF1; }
+.note-kbd-hide svg { width: 18px; height: 18px; }
+
+/* 키보드가 올라온 동안: 편집 페이지를 visualViewport 안에 딱 맞추고, 하단 도구 바는 숨긴다 */
+#noteSheet.note-kb-open.note-page-backdrop { background: var(--tw-paper, #FFFFFF); }
+#noteSheet.note-kb-open .note-page {
+  position: fixed;
+  top: var(--note-vv-top, 0px);
+  left: var(--note-vv-left, 0px);
+  width: var(--note-vv-width, 100vw);
+  height: var(--note-vv-height, 100dvh);
+  max-height: none;
+}
+#noteSheet.note-kb-open .note-toolbar { display: none; }
+#noteSheet.note-kb-open .note-page-scroll { padding-bottom: 14px; }
+
+/* 레트로(iOS 6): 포맷 바도 하단 도구 바와 같은 iOS 6 글램 툴바 톤 */
+html[data-theme="retro"] #noteSheet .note-kbd-bar {
+  background: linear-gradient(180deg, #b0bccd 0%, #889bb3 50%, #788ca7 51%, #6d84a2 100%);
+  border-bottom: 1px solid #2d3642;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  padding-top: 6px;
+}
+html[data-theme="retro"] #noteSheet.note-kb-open .note-kbd-bar { padding-bottom: 6px; }
+html[data-theme="retro"] .note-kbd-pill {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid #2d3642;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+html[data-theme="retro"] .note-kbd-btn { color: #fff; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45); }
+html[data-theme="retro"] .note-kbd-btn:active { background: rgba(255, 255, 255, 0.18); color: #fff; }
+html[data-theme="retro"] .note-kbd-hide {
+  border-radius: 6px;
+  border: 1px solid #5b6c81;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe4ea 100%);
+  color: #1c2430;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+html[data-theme="retro"] #noteSheet.note-kb-open.note-page-backdrop { background: #cfd5dd; }
+
 /* ---------- ⋯ 설정 옵션 팝오버 (색상 · 상단 고정 · 폴더 · 삭제) ---------- */
 .note-opt-backdrop { position: absolute; inset: 0; z-index: 7; background: transparent; }
 .note-opt-backdrop[hidden] { display: none; }
@@ -8121,3 +8274,110 @@ html[data-theme="mintchoco"] .note-meta-row + .note-meta-row::before { backgroun
     scroll-behavior: auto !important;
   }
 }
+
+/* =====================================================================
+   v2.1.15 — 새 테마 ‘로즈 그린’(rosegreen) : 로즈 블러시 #FE8991 · 헌터 그린 #00471F + 흰 배경
+   + 테마 6장 3×2 균형 그리드
+   ===================================================================== */
+
+/* ---------- 신규 ‘로즈 그린’(rosegreen) 테마 — 핑크 #FE8991(로즈 블러시) · 초록 #00471F(헌터 그린) + 흰 배경 ----------
+   ‘베리’(berry) · ‘민트 초코’(mintchoco)와 같은 클린 플랫 구조: html:not([data-theme="retro"]) 공통 규칙 위에 변수만 교체.
+   · 헌터 그린(#00471F)은 아주 깊고 선명한 초록 → 주 강조 풀 컬러 채움(흰 글씨 대비 10.9:1) · 본문 잉크로도 사용
+   · 로즈 블러시(#FE8991)는 흰 글씨가 흐려지므로(2.3:1) 반드시 헌터 그린 글씨(#00471F, 4.8:1)를 올린다 */
+html[data-theme="rosegreen"] {
+  --tw-deep: #00471F;        /* 헌터 그린 — 주 강조 풀 컬러 채움 (흰 글자, 대비 10.9:1) */
+  --tw-deep-press: #003416;
+  --tw-on-deep: #FFFFFF;
+  --tw-on-deep-soft: #FFD9DC; /* 헌터 그린 위 보조 글자 — 아주 옅은 로즈 */
+  --tw-sky: #FE8991;         /* 로즈 블러시 — 보조 강조 풀 컬러 채움 (헌터 그린 글자, 대비 4.8:1) */
+  --tw-sky-press: #F2727D;
+  --tw-on-sky: #00471F;
+  --tw-paper: #FFFFFF;
+  --tw-mist: #FEF0F1;        /* 보조 중립 면 — 아주 옅은 로즈 틴트 */
+  --tw-mist-2: #FBD9DD;
+  --tw-ink: #0A2B1A;
+  --tw-ink-2: #3C5947;
+  --tw-muted: #566B60;
+  --tw-danger: #C81E3A;
+  --tw-danger-bg: #FCE4E8;
+  --top-veil: #FFFFFF;
+  --top-veil-mid: rgba(255, 255, 255, 0);
+  --sheet-overlay: rgba(0, 40, 18, 0.32);
+  /* 일정 분류 · 우선순위 — 헌터 그린 · 로즈 계열 톤 */
+  --cat-personal: #00471F;
+  --cat-official: #C93444;
+  --cat-leisure: #FE8991;
+  --cat-holiday: #D96B78;
+  --cat-local: #1F6B3D;
+  --prio-high: #00471F;
+  --prio-mid: #C93444;
+  --prio-low: #F7AEB3;
+  --prio-dot-none: #E0C6C8;
+  --prio-dot-low: #F7AEB3;
+  --prio-dot-mid: #FE8991;
+  --prio-dot-high: #00471F;
+  --note-tint-blue: #00471F;
+  --note-tint-violet: #FE8991;
+}
+/* 로즈 그린 — 일요일은 짙은 로즈(#C93444, 흰 배경 대비 5.2:1), 토요일은 헌터 그린(--tw-deep) */
+html[data-theme="rosegreen"] .day-cell.sun:not(.today):not(.selected) .day-num,
+html[data-theme="rosegreen"] .week-day-tile.sun:not(.selected) .wd-num,
+html[data-theme="rosegreen"] .week-day-tile.sun:not(.selected) .wd-label { color: #C93444; }
+html[data-theme="rosegreen"] .note-drag-ghost {
+  box-shadow: 0 18px 40px rgba(0, 71, 31, 0.24), 0 4px 10px rgba(0, 71, 31, 0.12);
+}
+html[data-theme="rosegreen"] .toast {
+  box-shadow: 0 10px 26px rgba(0, 71, 31, 0.30);
+}
+html[data-theme="rosegreen"] .sheet { box-shadow: 0 18px 48px rgba(0, 40, 18, 0.22); }
+
+/* 로즈 그린 — 전체 화면 메모 편집기 · 키보드 포맷 바 · ⋯ 옵션 팝오버도 로즈/헌터 그린 토큰으로 (레트로 스큐어모픽은 그대로) */
+html[data-theme="rosegreen"] #noteSheet .note-page,
+html[data-theme="rosegreen"] #noteSheet .note-topbar,
+html[data-theme="rosegreen"] .note-toolbar,
+html[data-theme="rosegreen"] .note-kbd-bar { background: var(--tw-paper); color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-round-btn { background: var(--tw-mist); color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-round-btn:active { background: var(--tw-mist-2); }
+html[data-theme="rosegreen"] .note-done-btn { background: var(--tw-deep); color: var(--tw-on-deep); }
+html[data-theme="rosegreen"] .note-done-btn:active { background: var(--tw-deep-press); }
+html[data-theme="rosegreen"] .note-date-line { color: var(--tw-muted); }
+html[data-theme="rosegreen"] .note-title-input,
+html[data-theme="rosegreen"] .note-body-input,
+html[data-theme="rosegreen"] .note-toggle-title { color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-toggle-body { color: var(--tw-ink-2); }
+html[data-theme="rosegreen"] .note-title-input::placeholder,
+html[data-theme="rosegreen"] .note-body-input::placeholder,
+html[data-theme="rosegreen"] .note-toggle-title::placeholder,
+html[data-theme="rosegreen"] .note-toggle-body::placeholder { color: var(--tw-muted); opacity: 0.72; }
+html[data-theme="rosegreen"] .note-toggle-chev { background: transparent; color: var(--tw-deep); }
+html[data-theme="rosegreen"] .note-toggle-del { color: var(--tw-muted); }
+html[data-theme="rosegreen"] .note-mini-tri { color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-tool-pill { background: var(--tw-mist); }
+html[data-theme="rosegreen"] .note-tool-btn { color: var(--tw-deep); }
+html[data-theme="rosegreen"] .note-tool-btn:active { background: var(--tw-sky); color: var(--tw-on-sky); }
+html[data-theme="rosegreen"] .note-tool-color-dot { background: var(--tw-deep); }
+html[data-theme="rosegreen"] .note-tool-pop { background: var(--tw-paper); }
+html[data-theme="rosegreen"] .note-tool-pop-item { color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-tool-pop-item:active { background: var(--tw-mist); }
+html[data-theme="rosegreen"] .note-options { background: var(--tw-paper); }
+html[data-theme="rosegreen"] .note-meta-label { color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-meta-row + .note-meta-row::before { background: var(--tw-mist-2); }
+/* 로즈 그린 — 키보드 슬림 포맷 바: 옅은 로즈 알약 + 헌터 그린 글씨, 누름은 로즈 블러시 채움 + 헌터 그린 글씨 */
+html[data-theme="rosegreen"] .note-kbd-pill { background: var(--tw-mist); }
+html[data-theme="rosegreen"] .note-kbd-btn { color: var(--tw-deep); }
+html[data-theme="rosegreen"] .note-kbd-btn:active { background: var(--tw-sky); color: var(--tw-on-sky); }
+html[data-theme="rosegreen"] .note-kbd-hide { background: var(--tw-mist); color: var(--tw-deep); }
+html[data-theme="rosegreen"] .note-kbd-hide:active { background: var(--tw-sky); color: var(--tw-on-sky); }
+
+/* ---------- 테마 스와치: 로즈 그린 ---------- */
+.theme-swatch-rosegreen {
+  background:
+    radial-gradient(circle at 21px 31px, #FE8991 0 6.5px, transparent 7px),
+    radial-gradient(circle at 37px 31px, #00471F 0 6.5px, transparent 7px),
+    linear-gradient(#00471F, #00471F) 12px 10px / 25px 7px no-repeat,
+    #FFFFFF;
+}
+
+/* ---------- 테마 선택 그리드: 카드 6장 — 3열 × 2행(기본·수조·베리 / 민트 초코·로즈 그린·레트로) ---------- */
+.theme-grid > .theme-card:nth-child(4),
+.theme-grid > .theme-card:nth-child(5) { grid-column: span 2; }
