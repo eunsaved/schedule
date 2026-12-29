@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="일정">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="./styles.css?v=38">
+<link rel="stylesheet" href="./styles.css?v=39">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
@@ -25,7 +25,7 @@
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.1.16</span>
+        <span class="version-pill" id="versionPill">v2.1.17</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -33,9 +33,10 @@
       <button type="button" class="search-open-btn" id="openSearchBtn" aria-label="통합 검색" aria-haspopup="dialog">
         <span class="sr-only">통합 검색</span>
       </button>
-      <button type="button" class="sync-btn" id="openSyncBtn" aria-label="백업 및 설정">
-        <span class="sync-dot" id="syncDot"></span>
-        <span id="syncBtnLabel">백업 · 설정</span>
+      <!-- v2.1.17: 백업·설정 글자 버튼 → 설정 톱니바퀴 아이콘 버튼 (배경·높이는 그대로, 아이콘은 글자 색과 동일) -->
+      <button type="button" class="sync-btn" id="openSyncBtn" aria-label="설정" aria-haspopup="dialog" aria-controls="syncSheet">
+        <span class="sync-btn-ic" id="syncBtnIcon" aria-hidden="true"></span>
+        <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
       </button>
     </div>
   </header>
@@ -215,59 +216,6 @@
     <div class="notes-grid" id="notesGrid"></div>
   </section>
 
-  <!-- Tab 5: 설정 -->
-  <section class="view-panel" id="panel-settings">
-    <div class="settings-group glass">
-      <div style="padding:14px 16px 4px;font-size:12.5px;font-weight:700;color:var(--text-muted);">테마</div>
-      <div class="theme-grid">
-        <button type="button" class="theme-card selected" data-theme-opt="mono">
-          <div class="theme-swatch theme-swatch-mono"></div>
-          <div class="theme-card-name">기본</div>
-          <div class="theme-card-sub">검정 · 회색</div>
-        </button>
-        <button type="button" class="theme-card" data-theme-opt="liquid">
-          <div class="theme-swatch theme-swatch-sujo"></div>
-          <div class="theme-card-name">수조</div>
-          <div class="theme-card-sub">투톤 블루</div>
-        </button>
-        <button type="button" class="theme-card" data-theme-opt="berry">
-          <div class="theme-swatch theme-swatch-berry"></div>
-          <div class="theme-card-name">베리</div>
-          <div class="theme-card-sub">핑크 투톤</div>
-        </button>
-        <button type="button" class="theme-card" data-theme-opt="mintchoco">
-          <div class="theme-swatch theme-swatch-mintchoco"></div>
-          <div class="theme-card-name">민트 초코</div>
-          <div class="theme-card-sub">민트 · 초코</div>
-        </button>
-        <button type="button" class="theme-card" data-theme-opt="rosegreen">
-          <div class="theme-swatch theme-swatch-rosegreen"></div>
-          <div class="theme-card-name">로즈 그린</div>
-          <div class="theme-card-sub">로즈 · 그린</div>
-        </button>
-        <button type="button" class="theme-card" data-theme-opt="retro">
-          <div class="theme-swatch" style="background:linear-gradient(180deg,#b8c6d8 0%,#6d84a0 45%,#cbd2da 46%,#e8ecef 100%);"></div>
-          <div class="theme-card-name">레트로</div>
-          <div class="theme-card-sub">iOS 6 감성</div>
-        </button>
-      </div>
-    </div>
-
-    <div class="settings-group glass">
-      <button type="button" class="settings-row" id="settingsOpenTrashBtn">
-        <span style="display:inline-flex;align-items:center;gap:8px;"><span id="trashRowIcon" style="display:inline-flex;color:var(--text-secondary);"></span>휴지통</span>
-        <span style="display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);"><span id="trashCountBadge">0건</span><span style="font-size:16px;">›</span></span>
-      </button>
-      <button type="button" class="settings-row" id="settingsOpenBackupBtn">
-        <span>계정 로그인 · Google Drive 백업</span>
-        <span style="color:var(--text-muted);">›</span>
-      </button>
-      <div class="settings-row" style="cursor:default;">
-        <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.16</span>
-      </div>
-    </div>
-  </section>
 </div>
 
 <!-- Floating Action Button -->
@@ -281,7 +229,6 @@
     <button type="button" class="dock-btn" data-tab="todo" id="dockTodo"></button>
     <button type="button" class="dock-btn" data-tab="diary" id="dockDiary"></button>
     <button type="button" class="dock-btn" data-tab="notes" id="dockNotes"></button>
-    <button type="button" class="dock-btn" data-tab="settings" id="dockSettings"></button>
   </div>
 </nav>
 
@@ -589,87 +536,172 @@
   </div>
 </div>
 
-<!-- Backup & Settings Sheet -->
+<!-- v2.1.17: 통합 설정 시트 — 외관(테마·폰트) · 계정 · 백업 · 동기화 · 데이터 · 앱 정보 -->
 <div class="sheet-backdrop" id="syncSheet">
-  <div class="sheet glass-strong" role="dialog" aria-modal="true" aria-labelledby="syncSheetTitle">
+  <div class="sheet glass-strong settings-sheet" role="dialog" aria-modal="true" aria-labelledby="syncSheetTitle">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
-      <h2 class="sheet-title" id="syncSheetTitle">계정 · 백업</h2>
-      <button type="button" class="icon-btn" data-close="syncSheet" aria-label="닫기"></button>
+      <h2 class="sheet-title" id="syncSheetTitle">설정</h2>
+      <button type="button" class="icon-btn" data-close="syncSheet" aria-label="설정 닫기"></button>
     </div>
 
-    <!-- v2.1.4: 계정 · 백업 시트 — 간결·심플 개편 (내 데이터 4칸 그리드 · Google 카드 · 파일 백업 2열) -->
-    <section class="backup-box data-sum-card" aria-labelledby="dataSumTitle">
-      <strong class="backup-card-title" id="dataSumTitle">내 데이터</strong>
-      <div class="data-sum-grid">
-        <div class="data-sum-tile"><span class="data-sum-label">일정</span><span class="data-sum-num" id="dataCountEv">0</span></div>
-        <div class="data-sum-tile"><span class="data-sum-label">할 일</span><span class="data-sum-num" id="dataCountTodo">0</span></div>
-        <div class="data-sum-tile"><span class="data-sum-label">일기</span><span class="data-sum-num" id="dataCountDiary">0</span></div>
-        <div class="data-sum-tile"><span class="data-sum-label">메모</span><span class="data-sum-num" id="dataCountNote">0</span></div>
+    <!-- 1. 외관: 테마 6종(3×2) + 폰트 4종 -->
+    <section class="settings-section" aria-labelledby="settingsSecLook">
+      <h3 class="settings-section-title" id="settingsSecLook">외관</h3>
+      <div class="backup-box settings-card">
+        <strong class="backup-card-title" id="themeBoxTitle">테마</strong>
+        <div class="theme-grid" role="radiogroup" aria-labelledby="themeBoxTitle">
+          <button type="button" class="theme-card selected" data-theme-opt="mono" role="radio" aria-checked="true">
+            <div class="theme-swatch theme-swatch-mono"></div>
+            <div class="theme-card-name">기본</div>
+            <div class="theme-card-sub">검정 · 회색</div>
+          </button>
+          <button type="button" class="theme-card" data-theme-opt="liquid" role="radio" aria-checked="false">
+            <div class="theme-swatch theme-swatch-sujo"></div>
+            <div class="theme-card-name">수조</div>
+            <div class="theme-card-sub">투톤 블루</div>
+          </button>
+          <button type="button" class="theme-card" data-theme-opt="berry" role="radio" aria-checked="false">
+            <div class="theme-swatch theme-swatch-berry"></div>
+            <div class="theme-card-name">베리</div>
+            <div class="theme-card-sub">핑크 투톤</div>
+          </button>
+          <button type="button" class="theme-card" data-theme-opt="mintchoco" role="radio" aria-checked="false">
+            <div class="theme-swatch theme-swatch-mintchoco"></div>
+            <div class="theme-card-name">민트 초코</div>
+            <div class="theme-card-sub">민트 · 초코</div>
+          </button>
+          <button type="button" class="theme-card" data-theme-opt="rosegreen" role="radio" aria-checked="false">
+            <div class="theme-swatch theme-swatch-rosegreen"></div>
+            <div class="theme-card-name">로즈 그린</div>
+            <div class="theme-card-sub">로즈 · 그린</div>
+          </button>
+          <button type="button" class="theme-card" data-theme-opt="retro" role="radio" aria-checked="false">
+            <div class="theme-swatch" style="background:linear-gradient(180deg,#b8c6d8 0%,#6d84a0 45%,#cbd2da 46%,#e8ecef 100%);"></div>
+            <div class="theme-card-name">레트로</div>
+            <div class="theme-card-sub">iOS 6 감성</div>
+          </button>
+        </div>
       </div>
-      <span id="backupSummaryText" class="sr-only">일정 0건 · 할 일 0건 · 일기 0건 · 메모 0건</span>
+      <div class="backup-box settings-card font-card-box">
+        <strong class="backup-card-title" id="fontBoxTitle">폰트</strong>
+        <div class="font-list" role="radiogroup" aria-labelledby="fontBoxTitle">
+          <button type="button" class="font-option selected" data-font-opt="suit" role="radio" aria-checked="true">
+            <span class="font-option-name font-face-suit">SUIT</span>
+            <span class="font-option-check" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="font-option" data-font-opt="omyu" role="radio" aria-checked="false">
+            <span class="font-option-name font-face-omyu">오뮤 다예쁨체</span>
+            <span class="font-option-check" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="font-option" data-font-opt="ryuryu" role="radio" aria-checked="false">
+            <span class="font-option-name font-face-ryuryu">온글잎 류류체</span>
+            <span class="font-option-check" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="font-option" data-font-opt="parkdahyun" role="radio" aria-checked="false">
+            <span class="font-option-name font-face-parkdahyun">온글잎 박다현체</span>
+            <span class="font-option-check" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
     </section>
 
-    <section class="backup-box gdrive-card" aria-labelledby="googleCardTitle">
-      <div class="box-head">
-        <strong class="backup-card-title" id="googleCardTitle">Google</strong>
-        <span id="authBadge" class="conn-pill off"><span class="conn-dot"></span><span id="authBadgeText">미연결</span></span>
-      </div>
-      <div id="googleConnNote" class="google-conn-note" role="status" hidden></div>
-
-      <div class="gdrive-action-row">
-        <button type="button" class="primary-btn" id="gdriveSaveBtn" aria-label="Google Drive에 백업">백업</button>
-        <button type="button" class="secondary-btn" id="gdriveLoadBtn" aria-label="Google Drive에서 복원">복원</button>
-      </div>
-
-      <!-- v2.1.12: 이전 버전(revision)·안전 복사본 찾아 복원 -->
-      <button type="button" class="gdrive-history-btn" id="gdriveHistoryBtn" aria-expanded="false" aria-controls="gdriveHistoryPanel">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.49-6.01"/><path d="M3.5 4.5V10H9"/><path d="M12 7.8V12l2.9 1.8"/></svg><span>이전 버전 찾기</span>
-      </button>
-      <div id="gdriveHistoryPanel" class="gdrive-history" hidden>
-        <div class="gdrive-history-head">
-          <span class="gdrive-history-title">이전 버전</span>
-          <button type="button" class="gdrive-history-close" id="gdriveHistoryCloseBtn">닫기</button>
+    <!-- 2. 계정 · 백업 · 동기화 -->
+    <section class="settings-section" aria-labelledby="settingsSecSync">
+      <h3 class="settings-section-title" id="settingsSecSync">계정 · 백업 · 동기화</h3>
+      <div class="backup-box gdrive-card" aria-labelledby="googleCardTitle">
+        <div class="box-head">
+          <strong class="backup-card-title" id="googleCardTitle">Google</strong>
+          <span id="authBadge" class="conn-pill off"><span class="conn-dot"></span><span id="authBadgeText">미연결</span></span>
         </div>
-        <div id="gdriveHistoryList" class="gdrive-history-list" role="listbox" aria-label="Google Drive 이전 버전"></div>
-        <button type="button" class="primary-btn gdrive-history-restore" id="gdriveHistoryRestoreBtn" hidden disabled>이 버전으로 복원</button>
+        <div id="googleConnNote" class="google-conn-note" role="status" hidden></div>
+
+        <div class="gdrive-action-row">
+          <button type="button" class="primary-btn" id="gdriveSaveBtn" aria-label="Google Drive에 백업">백업</button>
+          <button type="button" class="secondary-btn" id="gdriveLoadBtn" aria-label="Google Drive에서 복원">복원</button>
+        </div>
+
+        <!-- v2.1.12: 이전 버전(revision)·안전 복사본 찾아 복원 -->
+        <button type="button" class="gdrive-history-btn" id="gdriveHistoryBtn" aria-expanded="false" aria-controls="gdriveHistoryPanel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.49-6.01"/><path d="M3.5 4.5V10H9"/><path d="M12 7.8V12l2.9 1.8"/></svg><span>이전 버전 찾기</span>
+        </button>
+        <div id="gdriveHistoryPanel" class="gdrive-history" hidden>
+          <div class="gdrive-history-head">
+            <span class="gdrive-history-title">이전 버전</span>
+            <button type="button" class="gdrive-history-close" id="gdriveHistoryCloseBtn">닫기</button>
+          </div>
+          <div id="gdriveHistoryList" class="gdrive-history-list" role="listbox" aria-label="Google Drive 이전 버전"></div>
+          <button type="button" class="primary-btn gdrive-history-restore" id="gdriveHistoryRestoreBtn" hidden disabled>이 버전으로 복원</button>
+        </div>
+
+        <div class="gdrive-toggle-list">
+          <div class="gdrive-auto-row">
+            <strong class="gdrive-auto-title">자동 백업</strong>
+            <button type="button" class="toggle on" id="gdriveAutoToggle" aria-pressed="true" aria-label="자동 백업"></button>
+          </div>
+          <div class="gdrive-auto-row">
+            <strong class="gdrive-auto-title">캘린더 연동</strong>
+            <button type="button" class="toggle on" id="gcalSyncToggle" aria-pressed="true" aria-label="캘린더 연동"></button>
+          </div>
+          <div class="gdrive-auto-row">
+            <strong class="gdrive-auto-title">할 일 연동</strong>
+            <button type="button" class="toggle on" id="gtasksSyncToggle" aria-pressed="true" aria-label="할 일 연동"></button>
+          </div>
+        </div>
+
+        <button type="button" class="sync-now-btn" id="googlePullSyncBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01"/><path d="M20.5 4.5V10h-5.5"/></svg><span>지금 동기화</span>
+        </button>
+
+        <div class="gdrive-status-area">
+          <div id="googleScopeHint" class="gdrive-status" style="display:none;">‘지금 동기화’를 누르면 캘린더·할 일 권한을 허용해요</div>
+          <div id="gdriveLastBackup" class="gdrive-last" style="display:none;"></div>
+          <div id="gdriveExpireHint" class="gdrive-expire" style="display:none;">만료됨 — 백업·동기화를 누르면 다시 연결돼요</div>
+          <div id="gdriveStatus" class="gdrive-status"></div>
+        </div>
+        <button type="button" id="gdriveUnlinkBtn" class="link-btn" style="display:none;">연결 해제</button>
       </div>
 
-      <div class="gdrive-toggle-list">
-        <div class="gdrive-auto-row">
-          <strong class="gdrive-auto-title">자동 백업</strong>
-          <button type="button" class="toggle on" id="gdriveAutoToggle" aria-pressed="true" aria-label="자동 백업"></button>
+      <div class="backup-box file-backup-card" aria-labelledby="fileBackupTitle">
+        <strong class="backup-card-title" id="fileBackupTitle">파일 백업</strong>
+        <div class="file-backup-row">
+          <button type="button" class="secondary-btn" id="exportBackupBtn" aria-label="JSON 파일로 내보내기">내보내기</button>
+          <button type="button" class="secondary-btn" id="importBackupBtn" aria-label="JSON 파일에서 가져오기">가져오기</button>
         </div>
-        <div class="gdrive-auto-row">
-          <strong class="gdrive-auto-title">캘린더 연동</strong>
-          <button type="button" class="toggle on" id="gcalSyncToggle" aria-pressed="true" aria-label="캘린더 연동"></button>
-        </div>
-        <div class="gdrive-auto-row">
-          <strong class="gdrive-auto-title">할 일 연동</strong>
-          <button type="button" class="toggle on" id="gtasksSyncToggle" aria-pressed="true" aria-label="할 일 연동"></button>
-        </div>
+        <input type="file" id="importBackupFile" accept="application/json,.json" style="display:none;">
       </div>
-
-      <button type="button" class="sync-now-btn" id="googlePullSyncBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01"/><path d="M20.5 4.5V10h-5.5"/></svg><span>지금 동기화</span>
-      </button>
-
-      <div class="gdrive-status-area">
-        <div id="googleScopeHint" class="gdrive-status" style="display:none;">‘지금 동기화’를 누르면 캘린더·할 일 권한을 허용해요</div>
-        <div id="gdriveLastBackup" class="gdrive-last" style="display:none;"></div>
-        <div id="gdriveExpireHint" class="gdrive-expire" style="display:none;">만료됨 — 백업·동기화를 누르면 다시 연결돼요</div>
-        <div id="gdriveStatus" class="gdrive-status"></div>
-      </div>
-      <button type="button" id="gdriveUnlinkBtn" class="link-btn" style="display:none;">연결 해제</button>
     </section>
 
-    <section class="backup-box file-backup-card" aria-labelledby="fileBackupTitle">
-      <strong class="backup-card-title" id="fileBackupTitle">파일 백업</strong>
-      <div class="file-backup-row">
-        <button type="button" class="secondary-btn" id="exportBackupBtn" aria-label="JSON 파일로 내보내기">내보내기</button>
-        <button type="button" class="secondary-btn" id="importBackupBtn" aria-label="JSON 파일에서 가져오기">가져오기</button>
+    <!-- 3. 데이터: 내 데이터 요약 + 휴지통 -->
+    <section class="settings-section" aria-labelledby="settingsSecData">
+      <h3 class="settings-section-title" id="settingsSecData">데이터</h3>
+      <div class="backup-box data-sum-card" aria-labelledby="dataSumTitle">
+        <strong class="backup-card-title" id="dataSumTitle">내 데이터</strong>
+        <div class="data-sum-grid">
+          <div class="data-sum-tile"><span class="data-sum-label">일정</span><span class="data-sum-num" id="dataCountEv">0</span></div>
+          <div class="data-sum-tile"><span class="data-sum-label">할 일</span><span class="data-sum-num" id="dataCountTodo">0</span></div>
+          <div class="data-sum-tile"><span class="data-sum-label">일기</span><span class="data-sum-num" id="dataCountDiary">0</span></div>
+          <div class="data-sum-tile"><span class="data-sum-label">메모</span><span class="data-sum-num" id="dataCountNote">0</span></div>
+        </div>
+        <span id="backupSummaryText" class="sr-only">일정 0건 · 할 일 0건 · 일기 0건 · 메모 0건</span>
       </div>
-      <input type="file" id="importBackupFile" accept="application/json,.json" style="display:none;">
+      <div class="settings-group glass">
+        <button type="button" class="settings-row" id="settingsOpenTrashBtn">
+          <span style="display:inline-flex;align-items:center;gap:8px;"><span id="trashRowIcon" style="display:inline-flex;color:var(--text-secondary);"></span>휴지통</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;color:var(--text-muted);"><span id="trashCountBadge">0건</span><span style="font-size:16px;">›</span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. 앱 정보 -->
+    <section class="settings-section" aria-labelledby="settingsSecInfo">
+      <h3 class="settings-section-title" id="settingsSecInfo">앱 정보</h3>
+      <div class="settings-group glass">
+        <div class="settings-row" style="cursor:default;">
+          <span>버전</span>
+          <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.17</span>
+        </div>
+      </div>
     </section>
   </div>
 </div>
@@ -804,7 +836,7 @@
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
-<script src="./app.js?v=38" defer></script>
+<script src="./app.js?v=39" defer></script>
 <script>
   // v2.0.11: 새 서비스 워커가 제어를 넘겨받으면(예: 예전 캐시 → network-first SW) 한 번 새로고침해
   // HTML·CSS·JS의 버전이 어긋난 채 화면에 남지 않게 한다.

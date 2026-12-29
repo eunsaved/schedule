@@ -1,9 +1,10 @@
-// 일정 PWA service worker — schedule-pwa-v38
-// build: 2026-12-29 (v2.1.16 · 노션 스타일 인라인 블록 토글 + 토글 햅틱)
+// 일정 PWA service worker — schedule-pwa-v39
+// build: 2026-12-29 (v2.1.17 · 통합 설정 시트 + 상단 톱니바퀴 + 4탭 독 + 폰트 3종 + 자동 동기화 토큰 갱신)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
-// · Fonts / icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v38';
+// · Fonts: cache-first — SUIT(기본)는 install precache, 손글씨 3종은 runtime cache(처음 쓸 때 한 번만 다운로드)
+// · Icons: cache-first (instant, offline-safe)
+const CACHE = 'schedule-pwa-v39';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v5-192.png',
@@ -23,7 +24,7 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
 
-// 활성화: 현재 캐시를 제외한 모든 구형 캐시(schedule-pwa-v27 이하·기타)를 지운 뒤 페이지를 제어한다.
+// 활성화: 현재 캐시를 제외한 모든 구형 캐시(schedule-pwa-v38 이하·기타)를 지운 뒤 페이지를 제어한다.
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
@@ -38,7 +39,7 @@ function isNavigation(request, url) {
     (request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(url.pathname));
 }
 
-// 버전 쿼리(?v=38)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
+// 버전 쿼리(?v=39)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
 function cacheKeyFor(url) {
   return new URL(url.pathname, self.location.origin).href;
 }
@@ -96,7 +97,23 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Fonts / icons → cache-first
+  // v2.1.17: /fonts/ → runtime cache-first.
+  // 손글씨 폰트 3종(합계 약 8.6MB)은 install precache(STATIC_ASSETS)에 넣지 않는다 — 첫 로딩이 느려지므로
+  // 설정 폰트 목록을 열어 실제로 요청될 때 한 번만 받아 캐시에 넣고, 이후엔 오프라인/재실행에서도 즉시 쓴다.
+  if (/\/fonts\//.test(url.pathname)) {
+    e.respondWith(
+      caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true }).then((cached) => {
+        if (cached) return cached;
+        return fetch(e.request).then((res) => {
+          if (res && res.ok) c.put(e.request, res.clone()).catch(() => {});
+          return res;
+        }).catch(() => Response.error());
+      }))
+    );
+    return;
+  }
+
+  // Icons → cache-first
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;

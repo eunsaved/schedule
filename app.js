@@ -426,6 +426,9 @@
   // v2.0.8 icons
   const openSearchBtnEl = document.getElementById("openSearchBtn");
   if (openSearchBtnEl) openSearchBtnEl.insertAdjacentHTML("afterbegin", ICONS.search);
+  // v2.1.17: 상단 백업·설정 글자 버튼 → 톱니바퀴 아이콘 (ICONS.settings 재사용)
+  const syncBtnIconEl = document.getElementById("syncBtnIcon");
+  if (syncBtnIconEl) syncBtnIconEl.innerHTML = ICONS.settings;
   const moodPrevEl = document.getElementById("moodPrevBtn");
   if (moodPrevEl) moodPrevEl.innerHTML = ICONS.chevL;
   const moodNextEl = document.getElementById("moodNextBtn");
@@ -442,13 +445,13 @@
   document.getElementById("dockTodo").innerHTML = `${ICONS.todo}<span>할 일</span>`;
   document.getElementById("dockDiary").innerHTML = `${ICONS.diary}<span>일기</span>`;
   document.getElementById("dockNotes").innerHTML = `${ICONS.notes}<span>메모</span>`;
-  document.getElementById("dockSettings").innerHTML = `${ICONS.settings}<span>설정</span>`;
+  // v2.1.17: 설정은 상단 톱니바퀴로 — 하단 독은 4탭(일정 · 할 일 · 일기 · 메모)
 
   document.getElementById("todaySubtitle").textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${["일", "월", "화", "수", "목", "금", "토"][now.getDay()]}요일`;
 
   // Tab switching
-  const TAB_ORDER = ["calendar", "todo", "diary", "notes", "settings"];
-  const TAB_TITLES = { calendar: "일정", todo: "할 일", diary: "일기", notes: "메모", settings: "설정" };
+  const TAB_ORDER = ["calendar", "todo", "diary", "notes"];
+  const TAB_TITLES = { calendar: "일정", todo: "할 일", diary: "일기", notes: "메모" };
 
   let tabRenderRaf = 0;
   function renderTabContent(tab) {
@@ -472,7 +475,7 @@
     document.getElementById("headerTitle").textContent = TAB_TITLES[tab];
 
     const fab = document.getElementById("fabBtn");
-    fab.classList.toggle("hidden", tab === "diary" || tab === "settings");
+    fab.classList.toggle("hidden", tab === "diary");
 
     try { sessionStorage.setItem("activeTab", tab); } catch (_) {}
 
@@ -526,7 +529,9 @@
     // v2.1.14: 하단 도구 바 플로팅 팝오버 항목
     ".note-tool-pop-item",
     // v2.1.15: 키보드 포맷 바 버튼
-    ".note-kbd-btn", ".note-kbd-hide"
+    ".note-kbd-btn", ".note-kbd-hide",
+    // v2.1.17: 설정 폰트 목록
+    ".font-option"
   ].join(",");
   // Never lay a native-switch overlay over scrollable grid cells.
   const NO_HAPTIC_OVERLAY_SELECTOR = ".day-cell, .week-day-tile, .mood-day";
@@ -1138,9 +1143,7 @@
 
   function updateSyncUI() {
     const dot = document.getElementById("syncDot");
-    const lbl = document.getElementById("syncBtnLabel");
     if (dot) dot.classList.remove("busy", "warn");
-    if (lbl) lbl.textContent = "백업 · 설정";
     const evs = readPrefix("ev:").length;
     const todos = readPrefix("todo:").length;
     const diaries = readPrefix("diary:").length;
@@ -5707,6 +5710,8 @@
         const stats = applyBackupPayload(JSON.parse(String(reader.result || "{}")), { mergeOnly: true });
         triggerHaptic(stats.added > 0 ? 18 : 12);
         showToast(formatRestoreFeedback(stats));
+        // v2.1.17: 복원된 일정·할 일 중 Google 링크가 없는 항목을 바로 올린다(스로틀이면 다음 주기·복귀에 실행)
+        if (stats.added > 0) autoSyncGoogle("restore");
       } catch (_) {
         showToast("백업 파일을 읽을 수 없어요");
       }
@@ -6460,6 +6465,8 @@
       gStatus(`Google Drive에서 ${msg}`);
       triggerHaptic(stats.added > 0 ? 18 : 12);
       showToast(msg);
+      // v2.1.17: 복원된 일정·할 일 중 Google 링크가 없는 항목을 바로 올린다
+      if (stats.added > 0) autoSyncGoogle("restore");
     } catch (err) {
       if (err && err.unauthorized) {
         clearGdriveTokenCache();
@@ -6615,6 +6622,8 @@
       gStatus(`이전 버전에서 ${msg}`);
       triggerHaptic(stats.added > 0 ? 18 : 12);
       showToast(msg);
+      // v2.1.17: 복원된 일정·할 일 중 Google 링크가 없는 항목을 바로 올린다
+      if (stats.added > 0) autoSyncGoogle("restore");
       if (gdriveHistoryPanel) gdriveHistoryPanel.hidden = true;
       if (gdriveHistoryBtn) gdriveHistoryBtn.setAttribute("aria-expanded", "false");
     } catch (err) {
@@ -7181,10 +7190,13 @@
   }
 
   // ===== v2.1.9: 자동 양방향 동기화(push → pull) =====
-  // 팝업 없이 조용히: 유효한 캐시 토큰이 있을 때만 기존 항목을 올리고(push) 바로 이어서 Google의
-  // 변경(완료 표시·되돌림·제목·메모·날짜 등)을 가져온다(pull). 실패해도 다음 복귀·주기 실행·"지금 동기화"에서 다시 시도한다.
+  // 팝업 없이 조용히: 기존 항목을 올리고(push) 바로 이어서 Google의 변경(완료 표시·되돌림·제목·메모·날짜 등)을
+  // 가져온다(pull). 실패해도 다음 복귀·주기 실행·"지금 동기화"에서 다시 시도한다.
   // 자동 실행은 직전 자동 동기화에서 60초가 지나야 다시 돈다(단, OAuth 연결 직후 "login"은 즉시 1회 허용).
-  // googleSyncInFlight: 자동 동기화 전체(push+일) 겹침 방지, googlePullInFlight: pull 자체 겹침 방지.
+  // v2.1.17: 캐시 토큰(약 1시간)이 만료돼도 '상시 연결됨'(Cloudflare Worker 세션)이면 getGoogleBgTokenAsync()로
+  //   팝업 없이 새 access token을 받아 push→pull까지 끝까지 진행한다. (전에는 getValidGdriveToken()이 없으면 바로
+  //   null을 반환해 1시간 뒤부터 자동 동기화가 멈췄다 — Google 캘린더에 일정이 안 보이던 원인)
+  // googleSyncInFlight: 자동 동기화 전체(push+pull+토큰 갱신) 겹침 방지, googlePullInFlight: pull 자체 겹침 방지.
   const GOOGLE_AUTO_SYNC_INTERVAL_MS = 60 * 1000;
   let googleSyncInFlight = false;
   let googleSyncPromise = null;
@@ -7196,16 +7208,34 @@
     if (typeof navigator !== "undefined" && navigator.onLine === false) return Promise.resolve(null);
     if (!isGcalSyncOn() && !isGtasksSyncOn()) return Promise.resolve(null);
     if (localStorage.getItem("cfg:gdriveConnected") !== "1") return Promise.resolve(null);
-    const token = getValidGdriveToken();
-    if (!token) return Promise.resolve(null); // 팝업 없는 자동 실행은 유효 토큰이 있을 때만
     const nowMs = Date.now();
     if (reason !== "login" && nowMs - googleAutoSyncLastAt < GOOGLE_AUTO_SYNC_INTERVAL_MS) return Promise.resolve(null);
     googleAutoSyncLastAt = nowMs;
     googleSyncInFlight = true;
     googleSyncPromise = (async () => {
       try {
-        const push = await pushMissingGoogleItems(token);
-        const res = await pullGoogleSync(token, { auto: true });
+        // 1) 유효한 캐시 토큰이 있으면 그대로, 없으면 Worker로 조용히 갱신(팝업 없음).
+        let token = getValidGdriveToken() || await getGoogleBgTokenAsync();
+        if (!token) {
+          // 상시 연결이 아니거나 Worker 갱신마저 실패(세션 폐기·오프라인) — 팝업 없이 상태 표시만 갱신
+          try { updateGdriveUI(); } catch (_) {}
+          if (reason !== "login") console.info(`[google] 자동 동기화(${reason}) — 사용할 수 있는 토큰 없음`);
+          return null;
+        }
+        let push, res;
+        try {
+          push = await pushMissingGoogleItems(token);
+          res = await pullGoogleSync(token, { auto: true });
+        } catch (err) {
+          if (!(err && err.unauthorized)) throw err;
+          // 2) 만료 시각은 남았는데 Google이 401을 준 경우: 캐시 토큰을 비우고 상시 연결이면 한 번만 새로 받아 재시도.
+          clearGdriveTokenCache();
+          const fresh = await getGoogleBgTokenAsync();
+          if (!fresh) throw err;
+          token = fresh;
+          push = await pushMissingGoogleItems(token);
+          res = await pullGoogleSync(token, { auto: true });
+        }
         lastGoogleAutoSyncStats = { reason, at: Date.now(), push, pull: res };
         const parts = [];
         if (push && push.calCreated) parts.push(`캘린더 +${push.calCreated}건 업로드`);
@@ -7363,20 +7393,16 @@
   updateGdriveAutoUI();
   updateGoogleSyncUI();
   updateGdriveUI();
-  // v2.1.7: 상시 연결이면 토큰이 만료돼 있을 때 조용히 미리 갱신해 둔다(팝업 없음).
-  // v2.1.9: 앱 실행 시 유효한 토큰이 이미 있으면 양방향 자동 동기화(push→pull), 없으면 갱신 성공 직후 자동 실행된다.
-  if (getValidGdriveToken()) autoSyncGoogle("app-load");
-  else if (isWorkerConnected()) refreshViaWorker();
-  // 앱을 다시 열거나 오래 켜 둔 동안에도 1시간 만료에 걸리지 않게 주기적으로 확인하고,
+  // v2.1.17: 상시 연결(Worker 세션)이면 캐시 토큰이 만료돼 있어도 autoSyncGoogle이 조용히 갱신해
+  // push→pull까지 진행한다(팝업 없음). 연결 전이거나 토큰이 없으면 autoSyncGoogle이 바로 빠져나온다.
+  autoSyncGoogle("app-load");
   // 5분마다 조용히 양방향 동기화(push→pull)한다(화면이 보일 때·연결돼 있을 때만).
   setInterval(() => {
     if (document.visibilityState !== "visible") return;
-    if (isWorkerConnected() && !getValidGdriveToken()) refreshViaWorker();
-    else autoSyncGoogle("interval");
+    autoSyncGoogle("interval");
   }, 5 * 60 * 1000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
-    if (isWorkerConnected() && !getValidGdriveToken()) refreshViaWorker();
     autoSyncGoogle("resume"); // v2.1.9: 앱 복귀 시(직전 자동 동기화 60초 경과 후) push→pull
   });
 
@@ -7402,7 +7428,11 @@
     const th = normalizeTheme(theme);
     document.documentElement.setAttribute("data-theme", th);
     try { localStorage.setItem("cfg:theme", th); } catch (_) {}
-    document.querySelectorAll("[data-theme-opt]").forEach((b) => b.classList.toggle("selected", b.dataset.themeOpt === th));
+    document.querySelectorAll("[data-theme-opt]").forEach((b) => {
+      const on = b.dataset.themeOpt === th;
+      b.classList.toggle("selected", on);
+      b.setAttribute("aria-checked", String(on));
+    });
     syncThemeColorMeta(th);
     return th;
   }
@@ -7436,7 +7466,9 @@
     const savedTheme = normalizeTheme(localStorage.getItem("cfg:theme") || "liquid");
     document.documentElement.setAttribute("data-theme", savedTheme);
     document.querySelectorAll("[data-theme-opt]").forEach((b) => {
-      b.classList.toggle("selected", b.dataset.themeOpt === savedTheme);
+      const on = b.dataset.themeOpt === savedTheme;
+      b.classList.toggle("selected", on);
+      b.setAttribute("aria-checked", String(on));
     });
     syncThemeColorMeta(savedTheme);
   } catch (_) {}
@@ -7449,9 +7481,37 @@
     });
   });
 
-  const sBackupBtn = document.getElementById("settingsOpenBackupBtn");
-  if (sBackupBtn) sBackupBtn.addEventListener("click", () => {
-    document.getElementById("openSyncBtn").click();
+  // ===== v2.1.17: 폰트 선택 (기본 SUIT + 손글씨 3종) =====
+  // html[data-font] + CSS 변수 --font 로 앱 전체(버튼·입력칸·시트 포함)에 적용되고 cfg:font 에 저장된다.
+  // SUIT는 속성 없음(= suit) — 기존 좁은 자간 그대로, 손글씨 3종은 CSS에서 자간을 풀어 준다.
+  const FONT_OPTIONS = [
+    { id: "suit", name: "SUIT" },
+    { id: "omyu", name: "오뮤 다예쁨체" },
+    { id: "ryuryu", name: "온글잎 류류체" },
+    { id: "parkdahyun", name: "온글잎 박다현체" }
+  ];
+  const FONT_STORAGE_KEY = "cfg:font";
+  function applyFont(fontId) {
+    const id = FONT_OPTIONS.some((f) => f.id === fontId) ? fontId : "suit";
+    if (id === "suit") document.documentElement.removeAttribute("data-font");
+    else document.documentElement.setAttribute("data-font", id);
+    try { localStorage.setItem(FONT_STORAGE_KEY, id); } catch (_) {}
+    document.querySelectorAll("[data-font-opt]").forEach((b) => {
+      const on = b.dataset.fontOpt === id;
+      b.classList.toggle("selected", on);
+      b.setAttribute("aria-checked", String(on));
+    });
+    return FONT_OPTIONS.find((f) => f.id === id) || FONT_OPTIONS[0];
+  }
+  document.querySelectorAll(".font-option-check").forEach((el) => { el.innerHTML = ICONS.check; });
+  try { applyFont(localStorage.getItem(FONT_STORAGE_KEY) || "suit"); } catch (_) { applyFont("suit"); }
+  document.querySelectorAll("[data-font-opt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const f = applyFont(btn.dataset.fontOpt);
+      if (document.fonts && document.fonts.ready) { try { document.fonts.ready.catch(() => {}); } catch (_) {} }
+      triggerHaptic(10);
+      showToast(`${f.name} 폰트를 적용했어요`);
+    });
   });
 
   // v2.0.4: Settings → 휴지통 sheet
@@ -7618,20 +7678,24 @@
       dx: 0, raf: 0, pointerId: null, suppressClickUntil: 0
     };
     const lensX = (idx) => `translate3d(${idx * 100}%, 0, 0)`;
+    // v2.1.17: 4탭 독(일정 · 할 일 · 일기 · 메모) — 탭 수는 TAB_ORDER.length(4)를 그대로 따른다
+    const dockTabCount = () => Math.max(1, TAB_ORDER.length);
     const applyDockFrame = () => {
       dock.raf = 0;
       if (!dock.active) return;
       const dx = dock.dx;
-      const tabW = dock.dockWidth / 5;
+      const count = dockTabCount();
+      const lastIdx = count - 1;
+      const tabW = dock.dockWidth / count;
       const rawIdx = dock.startIdx + dx / tabW;
       if (rawIdx < 0) {
         const pull = Math.max(-18, rawIdx * tabW * 0.24);
         dockEl.style.transform = `translate3d(${pull * 0.55}px, 0, 0) scaleX(${1 + Math.abs(pull) / 320})`;
         lens.style.transform = lensX(0);
-      } else if (rawIdx > 4) {
-        const pull = Math.min(18, (rawIdx - 4) * tabW * 0.24);
+      } else if (rawIdx > lastIdx) {
+        const pull = Math.min(18, (rawIdx - lastIdx) * tabW * 0.24);
         dockEl.style.transform = `translate3d(${pull * 0.55}px, 0, 0) scaleX(${1 + Math.abs(pull) / 320})`;
-        lens.style.transform = lensX(4);
+        lens.style.transform = lensX(lastIdx);
       } else {
         dockEl.style.transform = "";
         lens.style.transform = lensX(rawIdx);
@@ -7678,9 +7742,10 @@
       dock.suppressClickUntil = performance.now() + 380;
       dockEl.classList.remove("dragging");
       const dx = e && typeof e.clientX === "number" ? e.clientX - dock.startX : dock.dx;
-      const tabW = dock.dockWidth / 5;
+      const count = dockTabCount();
+      const tabW = dock.dockWidth / count;
       const curIdx = Math.max(0, TAB_ORDER.indexOf(activeTab));
-      const targetIdx = Math.max(0, Math.min(4, Math.round(dock.startIdx + dx / tabW)));
+      const targetIdx = Math.max(0, Math.min(count - 1, Math.round(dock.startIdx + dx / tabW)));
       lens.style.transition = ""; // restore the CSS var(--dur-sheet) glide before moving again
       if (Math.abs(dx) > 18 && targetIdx !== curIdx) {
         triggerHaptic(10);

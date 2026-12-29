@@ -5,6 +5,28 @@
   font-style: normal;
   font-display: swap;
 }
+/* v2.1.17: 설정 폰트 3종 (사용자 제공 TTF → fontTools 로 WOFF2 변환, 8.6MB → 4.0MB+3.6MB+1.0MB) */
+@font-face {
+  font-family: "Omyu Pretty";
+  src: url("./fonts/omyu-pretty.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ownglyph Ryurue";
+  src: url("./fonts/ongleaf-ryuryu.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ownglyph PDH";
+  src: url("./fonts/ongleaf-parkdahyun.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 /*
   Design System — 일정 (Liquid Glass UI v4.0 · liquidglass.onemorethink.dev)
   - Light glass: 82% milky frosted white, no heavy hairline border — shadow alone sets card off the page, vivid behind-content saturation (165%).
@@ -324,12 +346,15 @@ html:not([data-theme="retro"]) .top-blur {
 }
 
 .sync-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   min-height: 40px;
-  padding: 0 13px;
-  border-radius: 999px;
+  padding: 0;
+  border-radius: 50%;
   border: 1px solid var(--glass-border);
   background: var(--glass-bg);
   box-shadow: var(--glass-rim), var(--glass-shadow);
@@ -349,11 +374,30 @@ html:not([data-theme="retro"]) .top-blur {
   transform: scale(0.94);
 }
 
+/* v2.1.17: 톱니바퀴 아이콘 — 글자 색(currentColor)과 같은 색 */
+.sync-btn-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.sync-btn-ic svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+
+/* v2.1.17: 연결 상태 점 → 버튼 모서리의 아주 작고 은은한 배지 */
 .sync-dot {
-  width: 7px;
-  height: 7px;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--ok);
+  box-shadow: 0 0 0 1.5px var(--glass-bg-strong);
+  pointer-events: none;
 }
 
 .sync-dot.busy {
@@ -1249,7 +1293,7 @@ input[type="time"].field-input {
   position: relative;
   pointer-events: auto;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   width: 100%;
   max-width: 420px;
   padding: 5px;
@@ -1267,7 +1311,7 @@ input[type="time"].field-input {
   top: 5px;
   bottom: 5px;
   left: 5px;
-  width: calc((100% - 10px) / 5);
+  width: calc((100% - 10px) / 4);
   border-radius: 999px;
   background: var(--dock-lens);
   border: 1px solid var(--glass-border);
@@ -2016,6 +2060,10 @@ html[data-theme="retro"] .version-pill {
   border-color: rgba(255,255,255,0.28);
 }
 html[data-theme="retro"] .sync-btn {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
   background: linear-gradient(180deg, #6d89ab 0%, #4d6b91 50%, #3d5c82 51%, #355479 100%);
   color: #fff;
   border: 1px solid #2b4360;
@@ -2024,6 +2072,14 @@ html[data-theme="retro"] .sync-btn {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   text-shadow: 0 -1px 0 rgba(0,0,0,0.4);
+}
+html[data-theme="retro"] .sync-btn-ic svg {
+  filter: drop-shadow(0 -1px 0 rgba(0,0,0,0.4));
+}
+html[data-theme="retro"] .sync-dot {
+  top: 1px;
+  right: 1px;
+  box-shadow: 0 0 0 1.5px #4d6b91;
 }
 html[data-theme="retro"] .glass,
 html[data-theme="retro"] .glass-strong {
@@ -3026,7 +3082,7 @@ html[data-theme="retro"] .dock-lens {
   top: 4px !important;
   bottom: 4px !important;
   left: 4px !important;
-  width: calc((100% - 8px) / 5) !important;
+  width: calc((100% - 8px) / 4) !important;
   border-radius: 5px !important;
   background: linear-gradient(180deg, rgba(16, 30, 48, 0.55) 0%, rgba(24, 42, 64, 0.35) 49%, rgba(58, 86, 118, 0.25) 51%, rgba(104, 138, 178, 0.45) 100%) !important;
   border: 1px solid #23384f !important;
@@ -4079,7 +4135,7 @@ html[data-theme="retro"] .toast {
 .search-open-btn:active { transform: scale(0.9); }
 @media (max-width: 359px) {
   .search-open-btn { width: 38px; height: 38px; }
-  .sync-btn { padding: 0 10px; font-size: 11.5px; }
+  .sync-btn { width: 38px; height: 38px; min-height: 38px; padding: 0; }
 }
 html[data-theme="retro"] .search-open-btn {
   border-radius: 6px;
@@ -6489,8 +6545,10 @@ html:not([data-theme="retro"]) .search-open-btn {
   backdrop-filter: none;
 }
 html:not([data-theme="retro"]) .sync-btn {
+  width: 44px;
+  height: 44px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0;
   background: var(--tw-deep);
   border: 0;
   box-shadow: none;
@@ -6500,7 +6558,13 @@ html:not([data-theme="retro"]) .sync-btn {
   backdrop-filter: none;
 }
 html:not([data-theme="retro"]) .sync-btn:active { background: var(--tw-deep-press); }
-html:not([data-theme="retro"]) .sync-dot { background: var(--tw-on-deep); }
+html:not([data-theme="retro"]) .sync-btn .sync-btn-ic svg { width: 22px; height: 22px; }
+html:not([data-theme="retro"]) .sync-dot {
+  top: 3px;
+  right: 3px;
+  background: var(--tw-on-deep);
+  box-shadow: 0 0 0 1.5px var(--tw-deep);
+}
 html:not([data-theme="retro"]) .sync-dot.busy { background: var(--tw-on-deep); }
 
 /* ---------- D-Day (두 카드 = 두 포인트 컬러 그대로: 일반=스카이 / 고정=딥 인디고) ---------- */
@@ -8394,3 +8458,173 @@ html[data-theme="rosegreen"] .note-kbd-hide:active { background: var(--tw-sky); 
 /* ---------- 테마 선택 그리드: 카드 6장 — 3열 × 2행(기본·수조·베리 / 민트 초코·로즈 그린·레트로) ---------- */
 .theme-grid > .theme-card:nth-child(4),
 .theme-grid > .theme-card:nth-child(5) { grid-column: span 2; }
+
+/* =====================================================================
+   v2.1.17 — 통합 설정 시트(외관·계정/백업/동기화·데이터·앱 정보)
+   + 설정 폰트 4종(SUIT 기본 + 손글씨 3종)
+   ===================================================================== */
+
+/* ---------- 통합 설정 시트 셸: 헤더(설정 · 닫기) 고정 ---------- */
+#syncSheet .sheet.settings-sheet {
+  padding: 14px 18px calc(env(safe-area-inset-bottom, 0px) + 18px);
+}
+#syncSheet .settings-sheet .sheet-handle { margin-bottom: 10px; }
+#syncSheet .settings-sheet .sheet-head {
+  position: sticky;
+  top: -14px; /* 스크롤 컨테이너(#syncSheet .sheet)의 padding-top 14px 보정 — 시트 맨 위에 붙는다 */
+  z-index: 4;
+  margin: 0 -18px 12px;
+  padding: 4px 18px 10px;
+  background: var(--glass-bg-strong);
+  border-radius: 30px 30px 0 0;
+}
+html:not([data-theme="retro"]) #syncSheet .settings-sheet .sheet-head {
+  background: var(--tw-paper);
+  border-radius: 30px 30px 0 0;
+}
+html[data-theme="retro"] #syncSheet .settings-sheet .sheet-head {
+  margin: -14px -18px 12px;
+  padding: 8px 10px;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(180deg, #b0bccd 0%, #889bb3 50%, #788ca7 51%, #6d84a2 100%);
+  border-bottom: 1px solid #2d3642;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+html[data-theme="retro"] #syncSheet .settings-sheet .sheet-head .sheet-title {
+  font-size: 17px;
+}
+#syncSheet .settings-sheet .sheet-title { font-size: 19px; }
+
+/* ---------- 섹션 ---------- */
+.settings-section { margin-bottom: 16px; }
+.settings-section:last-child { margin-bottom: 0; }
+.settings-section-title {
+  margin: 0 4px 7px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+html[data-theme="retro"] .settings-section-title {
+  color: #4c5b7a;
+  text-shadow: 0 1px 0 #fff;
+}
+.settings-section > .backup-box:last-child,
+.settings-section > .settings-group:last-child { margin-bottom: 0; }
+
+/* 설정 카드(테마·폰트)는 기존 backup-box 표면을 그대로 쓴다 */
+#syncSheet .settings-card { padding-bottom: 12px; }
+#syncSheet .settings-card > .backup-card-title { margin: 0 2px 8px; }
+#syncSheet .settings-card .theme-grid { padding: 2px 0 2px; }
+
+/* ---------- 폰트 목록 ---------- */
+.font-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+.font-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--tw-paper, var(--glass-bg-strong));
+  color: var(--text-primary);
+  font-family: var(--font);
+  cursor: pointer;
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease-out-quint), background var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.font-option:active { transform: scale(0.985); }
+.font-option.selected {
+  background: var(--tw-sky, var(--accent-soft));
+  color: var(--tw-on-sky, var(--text-primary));
+  box-shadow: inset 0 0 0 1.5px var(--tw-deep, var(--accent));
+}
+.font-option-name {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 각 항목 이름은 그 폰트 자체로 미리 보여 준다 */
+.font-face-suit { font-family: "SUIT Variable", "SUIT", sans-serif; font-weight: 600; }
+.font-face-omyu { font-family: "Omyu Pretty", "SUIT Variable", sans-serif; }
+.font-face-ryuryu { font-family: "Ownglyph Ryurue", "SUIT Variable", sans-serif; }
+.font-face-parkdahyun { font-family: "Ownglyph PDH", "SUIT Variable", sans-serif; }
+.font-option-check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tw-mist-2, rgba(120, 128, 140, 0.16));
+  color: transparent;
+}
+.font-option-check .ic { width: 13px; height: 13px; display: block; }
+.font-option.selected .font-option-check {
+  background: var(--tw-deep, var(--accent));
+  color: var(--tw-on-deep, #fff);
+}
+html[data-theme="retro"] .font-option {
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f4f7 49%, #e2e6eb 51%, #d5dbe2 100%);
+  border: 1px solid #a1a9b3;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.10);
+  color: #1c2430;
+}
+html[data-theme="retro"] .font-option.selected {
+  border: 2px solid #1c6ad0;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 2px rgba(28, 106, 208, 0.22), 0 2px 5px rgba(28, 106, 208, 0.28);
+  color: #1c2430;
+}
+html[data-theme="retro"] .font-option-check {
+  background: linear-gradient(180deg, #eef2f6 0%, #e2e8ef 100%);
+  border: 1px solid #b3bcc7;
+  color: transparent;
+}
+html[data-theme="retro"] .font-option.selected .font-option-check {
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 52%, #1a64bc 100%);
+  border-color: #164f96;
+  color: #fff;
+}
+
+/* ---------- 폰트 적용: html[data-font] → 앱 전체 --font ----------
+   SUIT(기본)는 data-font 속성이 없다 — 기존 좁은 자간(-0.04em~-0.055em)을 그대로 유지한다.
+   손글씨 3종은 SUIT용 좁은 자간을 그대로 쓰면 글자가 붙어 답답하므로 자간을 자연 폭으로 풀어 준다. */
+html[data-font="omyu"] {
+  --font: "Omyu Pretty", "SUIT Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-track: 0em;
+}
+html[data-font="ryuryu"] {
+  --font: "Ownglyph Ryurue", "SUIT Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-track: 0em;
+}
+html[data-font="parkdahyun"] {
+  --font: "Ownglyph PDH", "SUIT Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-track: 0em;
+}
+html[data-font="omyu"] body, html[data-font="omyu"] body *,
+html[data-font="ryuryu"] body, html[data-font="ryuryu"] body *,
+html[data-font="parkdahyun"] body, html[data-font="parkdahyun"] body * {
+  letter-spacing: var(--font-track) !important;
+}
+/* x-height 가 SUIT(0.461)보다 작은 두 손글씨 폰트는 실제 글자 크기를 가볍게 보정한다(과한 확대는 고정 크기 배지·칩을 조이므로 +10% 내외만).
+   (류류체 0.382→0.43 · 박다현체 0.400→0.44 — font-size-adjust 미지원 브라우저에서는 그대로 표시) */
+html[data-font="ryuryu"] body { font-size-adjust: ex-height 0.43; }
+html[data-font="parkdahyun"] body { font-size-adjust: ex-height 0.44; }
+/* 폰트 목록의 각 견본 이름은 선택된 폰트와 무관하게 자기 폰트로 보여야 하므로 자간만 자연 폭으로 */
+html[data-font] .font-option-name { letter-spacing: 0 !important; }
