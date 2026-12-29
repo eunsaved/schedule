@@ -752,22 +752,366 @@
     return { app: "schedule", version: "1.1.0", exportedAt: new Date().toISOString(), items };
   }
 
-  function applyBackupPayload(payload) {
-    if (!payload || typeof payload.items !== "object") throw new Error("잘못된 백업 파일이에요");
-    let count = 0;
+  // ===== v2.1.13: 내용 기반 중복 제거 복원(merge only missing) =====
+  // 새로 설치한 기기가 Google Calendar/Tasks에서 먼저 pull 하면 일정·할 일이 ev:gc_<id> /
+  // todo:gt_<id> 키로 저장되는데, 이전 버전 백업에는 원래 로컬 키(ev:<oldId>)로 들어 있어
+  // 같은 항목이 두 개로 복제됐다. 그래서 키뿐 아니라 gcalId/gtaskId 와 정규화한 내용
+  // (제목·날짜·시간 등)으로 중복을 판별해 없는 항목만 안전하게 추가한다.
+  function restoreNormTitle(v) {
+    return String(v == null ? "" : v).trim().toLowerCase();
+  }
+
+  function restoreStoredRawIsBlank(raw) {
+    if (raw == null) return true;
+    const text = String(raw).trim();
+    if (!text) return true;
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed == null) return true;
+      if (typeof parsed === "object" && !Array.isArray(parsed)) {
+        const keys = Object.keys(parsed);
+        if (!keys.length) return true;
+        // 껍데기 객체(값이 모두 빈 문자열·null·빈 배열)도 빈 값으로 본다.
+        return keys.every((k) => {
+          const x = parsed[k];
+          return x == null || x === "" || x === false || (Array.isArray(x) && !x.length);
+        });
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function restoreParseObject(raw) {
+    if (raw == null) return null;
+    try {
+      const v = JSON.parse(raw);
+      return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+    } catch (_) { return null; }
+  }
+
+  function restoreEventHasContent(ev) {
+    if (!ev || typeof ev !== "object") return false;
+    return !!(restoreNormTitle(ev.title) || String(ev.startDate == null ? "" : ev.startDate).trim() || ev.gcalId);
+  }
+
+  function restoreEventSignature(ev) {
+    if (!ev || typeof ev !== "object") return "";
+    const allDay = !!ev.all_day;
+    const startDate = String(ev.startDate == null ? "" : ev.startDate);
+    const endDate = String(ev.endDate == null ? startDate : ev.endDate);
+    return JSON.stringify([
+      restoreNormTitle(ev.title),
+      startDate,
+      endDate,
+      allDay,
+      allDay ? "" : String(ev.startTime == null ? "" : ev.startTime),
+      allDay ? "" : String(ev.endTime == null ? "" : ev.endTime)
+    ]);
+  }
+
+  function restoreTodoHasContent(td) {
+    if (!td || typeof td !== "object") return false;
+    return !!(restoreNormTitle(td.title) || String(td.due == null ? "" : td.due).trim() || td.gtaskId);
+  }
+
+  function restoreTodoSignature(td) {
+    if (!td || typeof td !== "object") return "";
+    return JSON.stringify([
+      restoreNormTitle(td.title),
+      String(td.due == null ? "" : td.due),
+      String(td.dueTime == null ? "" : td.dueTime)
+    ]);
+  }
+
+  function restoreNoteHasContent(note) {
+    if (!note || typeof note !== "object") return false;
+    return !!(restoreNormTitle(note.title) || String(note.body == null ? "" : note.body).trim());
+  }
+
+  function restoreNoteSignature(note) {
+    if (!note || typeof note !== "object") return "";
+    return JSON.stringify([
+      restoreNormTitle(note.title),
+      String(note.body == null ? "" : note.body)
+    ]);
+  }
+
+  function restoreDiaryHasContent(d) {
+    if (!d || typeof d !== "object") return false;
+    return !!(String(d.title == null ? "" : d.title).trim()
+      || String(d.body == null ? "" : d.body).trim()
+      || d.mood);
+  }
+
+  // 기존 항목이 중복이라 건너뛸 때도 gcalId/gtaskId 연결은 잃지 않게 한다.
+  // · 기존에 id가 있으면 그대로 보존
+  // · 기존엔 없고 백업에만 있으면 기존 항목에 붙여 둔다(다음 동기화에서 또 올라가 중복 생성되는 것 방지)
+  function restoreKeepLinkOnExisting(existingKey, existingObj, field, incomingObj) {
+    if (!existingObj || typeof existingObj !== "object" || !incomingObj || typeof incomingObj !== "object") return;
+    const incomingId = incomingObj[field];
+    if (incomingId && !existingObj[field]) {
+      existingObj[field] = incomingId;
+      try { localStorage.setItem(existingKey, JSON.stringify(existingObj)); } catch (_) {}
+    }
+  }
+
+  function formatRestoreFeedback(stats) {
+    const s = stats || {};
+    const added = Number(s.added) || 0;
+    const skipped = Number(s.skipped) || 0;
+    if (added > 0) return `새 항목 ${added}개만 추가했어요 (중복 ${skipped}개 건너뜀)`;
+    if (skipped > 0) return `추가할 새 항목이 없어요 (중복 ${skipped}개 건너뜀)`;
+    return "추가할 새 항목이 없어요";
+  }
+
+  // payload: { items: { "ev:...": "{...}", ... } }
+  // opts.mergeOnly === true → 이미 있는 항목(같은 키·같은 링크 ID·같은 내용)은 건너뛰고 없는 것만 추가
+  // opts.mergeOnly !== true → 같은 키는 백업 내용으로 덮어쓰되, 다른 키의 내용 중복은 만들지 않는다
+  // 반환: { added, skipped, overwritten, foldersAdded }
+  function applyBackupPayload(payload, opts = {}) {
+    if (!payload || typeof payload.items !== "object" || payload.items === null) throw new Error("잘못된 백업 파일이에요");
+    const o = opts || {};
+    const mergeOnly = o.mergeOnly === true;
+    const stats = { added: 0, skipped: 0, overwritten: 0, foldersAdded: 0 };
+
+    // 기존(localStorage) 항목 인덱스 — 링크 ID·내용 시그니처 → 키
+    const evByGcalId = new Map();
+    const evBySig = new Map();
+    const todoByGtaskId = new Map();
+    const todoBySig = new Map();
+    const noteBySig = new Map();
+
+    function indexEvent(key, data) {
+      if (!restoreEventHasContent(data)) return;
+      if (data.gcalId && !evByGcalId.has(String(data.gcalId))) evByGcalId.set(String(data.gcalId), key);
+      const sig = restoreEventSignature(data);
+      if (sig && !evBySig.has(sig)) evBySig.set(sig, key);
+    }
+    function indexTodo(key, data) {
+      if (!restoreTodoHasContent(data)) return;
+      if (data.gtaskId && !todoByGtaskId.has(String(data.gtaskId))) todoByGtaskId.set(String(data.gtaskId), key);
+      const sig = restoreTodoSignature(data);
+      if (sig && !todoBySig.has(sig)) todoBySig.set(sig, key);
+    }
+    function indexNote(key, data) {
+      if (!restoreNoteHasContent(data)) return;
+      const sig = restoreNoteSignature(data);
+      if (sig && !noteBySig.has(sig)) noteBySig.set(sig, key);
+    }
+
+    readPrefix("ev:").forEach(({ key, data }) => indexEvent(key, data));
+    readPrefix("todo:").forEach(({ key, data }) => indexTodo(key, data));
+    readPrefix("note:").forEach(({ key, data }) => indexNote(key, data));
+
     Object.entries(payload.items).forEach(([k, v]) => {
-      if ((/^(ev|todo|diary|note):/.test(k) || k === "cfg:noteFolders" || k === "cfg:noteSort") && typeof v === "string") {
+      if (typeof v !== "string") return;
+
+      // ----- cfg:noteFolders — 기존 폴더 보존 + 백업에만 있는 폴더를 id/name 기준 중복 없이 병합 -----
+      if (k === "cfg:noteFolders") {
+        let incoming = [];
+        try { incoming = JSON.parse(v); } catch (_) { incoming = []; }
+        if (!Array.isArray(incoming)) return;
+        let existing = [];
+        try { existing = JSON.parse(localStorage.getItem(k) || "[]"); } catch (_) { existing = []; }
+        if (!Array.isArray(existing)) existing = [];
+        const cur = existing
+          .filter((f) => f && typeof f.id === "string" && typeof f.name === "string")
+          .map((f) => ({ ...f }));
+        const ids = new Set(cur.map((f) => f.id));
+        const names = new Set(cur.map((f) => restoreNormTitle(f.name)));
+        let maxOrder = cur.reduce((m, f) => Math.max(m, Number(f.order) || 0), 0);
+        let addedFolders = 0;
+        incoming.forEach((f) => {
+          if (!f || typeof f.id !== "string" || typeof f.name !== "string") return;
+          const nm = restoreNormTitle(f.name);
+          if (ids.has(f.id) || names.has(nm)) return; // 같은 id 또는 같은 이름이면 중복
+          const next = { ...f };
+          if (next.order == null) next.order = ++maxOrder;
+          cur.push(next);
+          ids.add(f.id);
+          names.add(nm);
+          addedFolders += 1;
+        });
+        if (addedFolders > 0) {
+          localStorage.setItem(k, JSON.stringify(cur));
+          stats.foldersAdded += addedFolders;
+        }
+        return;
+      }
+
+      // ----- cfg:noteSort — mergeOnly 면 기존 설정을 보존하고 비어 있을 때만 채운다 -----
+      if (k === "cfg:noteSort") {
+        const curSort = localStorage.getItem(k);
+        if (mergeOnly) {
+          if (!curSort) localStorage.setItem(k, v);
+        } else {
+          localStorage.setItem(k, v);
+        }
+        return;
+      }
+
+      // ----- ev: 일정 -----
+      if (k.startsWith("ev:")) {
+        const existingRaw = localStorage.getItem(k);
+        const existingBlank = restoreStoredRawIsBlank(existingRaw);
+        const incoming = restoreParseObject(v);
+
+        // 1) 같은 키에 이미 내용이 있음
+        if (existingRaw != null && !existingBlank) {
+          if (mergeOnly) {
+            restoreKeepLinkOnExisting(k, restoreParseObject(existingRaw), "gcalId", incoming);
+            stats.skipped += 1;
+            return;
+          }
+          // 기본 복원: 같은 키는 백업 내용으로 덮어쓰되 기존 gcalId 연결은 보존한다.
+          const prevObj = restoreParseObject(existingRaw);
+          if (incoming) {
+            const nextObj = { ...incoming };
+            if (prevObj && prevObj.gcalId && !nextObj.gcalId) nextObj.gcalId = prevObj.gcalId;
+            localStorage.setItem(k, JSON.stringify(nextObj));
+            indexEvent(k, nextObj);
+          } else {
+            localStorage.setItem(k, v);
+          }
+          stats.overwritten += 1;
+          stats.added += 1;
+          return;
+        }
+
+        // 2) 키가 없거나 빈 값 → 다른 키에 같은 일정이 있는지 확인 (gcalId 또는 내용 시그니처)
+        if (incoming) {
+          const gcalId = incoming.gcalId ? String(incoming.gcalId) : "";
+          const sig = restoreEventHasContent(incoming) ? restoreEventSignature(incoming) : "";
+          const dupKey = (gcalId && evByGcalId.get(gcalId)) || (sig && evBySig.get(sig)) || null;
+          if (dupKey && dupKey !== k) {
+            restoreKeepLinkOnExisting(dupKey, restoreParseObject(localStorage.getItem(dupKey)), "gcalId", incoming);
+            stats.skipped += 1;
+            return;
+          }
+          localStorage.setItem(k, JSON.stringify(incoming));
+          indexEvent(k, incoming);
+          stats.added += 1;
+          return;
+        }
+
+        // 해석할 수 없는 값이면 예전처럼 그대로 저장
         localStorage.setItem(k, v);
-        count++;
+        stats.added += 1;
+        return;
+      }
+
+      // ----- todo: 할 일 -----
+      if (k.startsWith("todo:")) {
+        const existingRaw = localStorage.getItem(k);
+        const existingBlank = restoreStoredRawIsBlank(existingRaw);
+        const incoming = restoreParseObject(v);
+
+        if (existingRaw != null && !existingBlank) {
+          if (mergeOnly) {
+            restoreKeepLinkOnExisting(k, restoreParseObject(existingRaw), "gtaskId", incoming);
+            stats.skipped += 1;
+            return;
+          }
+          const prevObj = restoreParseObject(existingRaw);
+          if (incoming) {
+            const nextObj = { ...incoming };
+            if (prevObj && prevObj.gtaskId && !nextObj.gtaskId) nextObj.gtaskId = prevObj.gtaskId;
+            localStorage.setItem(k, JSON.stringify(nextObj));
+            indexTodo(k, nextObj);
+          } else {
+            localStorage.setItem(k, v);
+          }
+          stats.overwritten += 1;
+          stats.added += 1;
+          return;
+        }
+
+        if (incoming) {
+          const gtaskId = incoming.gtaskId ? String(incoming.gtaskId) : "";
+          const sig = restoreTodoHasContent(incoming) ? restoreTodoSignature(incoming) : "";
+          const dupKey = (gtaskId && todoByGtaskId.get(gtaskId)) || (sig && todoBySig.get(sig)) || null;
+          if (dupKey && dupKey !== k) {
+            restoreKeepLinkOnExisting(dupKey, restoreParseObject(localStorage.getItem(dupKey)), "gtaskId", incoming);
+            stats.skipped += 1;
+            return;
+          }
+          localStorage.setItem(k, JSON.stringify(incoming));
+          indexTodo(k, incoming);
+          stats.added += 1;
+          return;
+        }
+
+        localStorage.setItem(k, v);
+        stats.added += 1;
+        return;
+      }
+
+      // ----- diary: 일기 — 같은 날짜(diary:YYYY-MM-DD)에 이미 내용(title/body/mood)이 있으면 건너뜀 -----
+      if (k.startsWith("diary:")) {
+        const existingRaw = localStorage.getItem(k);
+        const existing = restoreParseObject(existingRaw);
+        const hasExisting = existingRaw != null && !restoreStoredRawIsBlank(existingRaw) && restoreDiaryHasContent(existing);
+        if (hasExisting && mergeOnly) {
+          stats.skipped += 1;
+          return;
+        }
+        if (hasExisting && !mergeOnly) stats.overwritten += 1;
+        localStorage.setItem(k, v);
+        stats.added += 1;
+        return;
+      }
+
+      // ----- note: 메모 — 같은 키 또는 정규화 title + body 완전 일치면 건너뜀 -----
+      if (k.startsWith("note:")) {
+        const existingRaw = localStorage.getItem(k);
+        const existingBlank = restoreStoredRawIsBlank(existingRaw);
+        const incoming = restoreParseObject(v);
+
+        if (existingRaw != null && !existingBlank) {
+          if (mergeOnly) {
+            stats.skipped += 1;
+            return;
+          }
+          if (incoming) {
+            localStorage.setItem(k, JSON.stringify(incoming));
+            indexNote(k, incoming);
+          } else {
+            localStorage.setItem(k, v);
+          }
+          stats.overwritten += 1;
+          stats.added += 1;
+          return;
+        }
+
+        if (incoming) {
+          // 제목·본문이 모두 비어 있는 체크리스트 메모는 서로 다른 메모일 수 있으므로 내용 중복 판정에서 뺀다.
+          const sig = restoreNoteHasContent(incoming) ? restoreNoteSignature(incoming) : "";
+          const dupKey = sig ? noteBySig.get(sig) : null;
+          if (dupKey && dupKey !== k) {
+            stats.skipped += 1;
+            return;
+          }
+          localStorage.setItem(k, JSON.stringify(incoming));
+          indexNote(k, incoming);
+          stats.added += 1;
+          return;
+        }
+
+        localStorage.setItem(k, v);
+        stats.added += 1;
+        return;
       }
     });
+
     renderCalendarAll();
     renderTodos();
     loadDiaryDate(document.getElementById("diaryDateInput").value || todayKey);
     renderDiary();
     renderNotes();
     updateSyncUI();
-    return count;
+    return stats;
   }
 
   function updateSyncUI() {
@@ -4472,9 +4816,10 @@
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const count = applyBackupPayload(JSON.parse(String(reader.result || "{}")));
-        triggerHaptic(18);
-        showToast(`${count}개 항목을 복원했어요!`);
+        // v2.1.13: 일반 파일 복원도 같은 항목은 중복으로 만들지 않고 없는 것만 추가한다.
+        const stats = applyBackupPayload(JSON.parse(String(reader.result || "{}")), { mergeOnly: true });
+        triggerHaptic(stats.added > 0 ? 18 : 12);
+        showToast(formatRestoreFeedback(stats));
       } catch (_) {
         showToast("백업 파일을 읽을 수 없어요");
       }
@@ -5222,10 +5567,12 @@
         gStatus("Google Drive 백업이 비어 있어요 — '이전 버전 찾기'로 되돌릴 수 있어요");
         return;
       }
-      const count = applyBackupPayload(parsed);
-      gStatus(`복원 완료 (${count}개 항목)`);
-      triggerHaptic(18);
-      showToast(`Google Drive에서 ${count}개 항목을 복원했어요!`);
+      // v2.1.13: Google Drive 복원도 같은 항목은 중복으로 만들지 않고 없는 것만 추가한다.
+      const stats = applyBackupPayload(parsed, { mergeOnly: true });
+      const msg = formatRestoreFeedback(stats);
+      gStatus(`Google Drive에서 ${msg}`);
+      triggerHaptic(stats.added > 0 ? 18 : 12);
+      showToast(msg);
     } catch (err) {
       if (err && err.unauthorized) {
         clearGdriveTokenCache();
@@ -5374,11 +5721,13 @@
       return;
     }
     try {
-      // applyBackupPayload 는 항목 키만 덮어쓰고 기기의 다른 항목을 지우지 않는다.
-      const count = applyBackupPayload(v.payload);
-      gStatus(`이전 버전에서 복원 완료 (${count}개 항목)`);
-      triggerHaptic(18);
-      showToast(`이전 버전에서 ${count}개 항목을 복원했어요!`);
+      // v2.1.13: 이전 버전 복원은 항상 mergeOnly — 키가 달라도 같은 내용이면 추가하지 않는다.
+      // 기존 일정·할 일·일기·메모는 지우지 않고 없는 항목만 안전하게 추가한다.
+      const stats = applyBackupPayload(v.payload, { mergeOnly: true });
+      const msg = formatRestoreFeedback(stats);
+      gStatus(`이전 버전에서 ${msg}`);
+      triggerHaptic(stats.added > 0 ? 18 : 12);
+      showToast(msg);
       if (gdriveHistoryPanel) gdriveHistoryPanel.hidden = true;
       if (gdriveHistoryBtn) gdriveHistoryBtn.setAttribute("aria-expanded", "false");
     } catch (err) {
