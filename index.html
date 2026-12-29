@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="일정">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="./styles.css?v=33">
+<link rel="stylesheet" href="./styles.css?v=34">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
@@ -25,7 +25,7 @@
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.1.11</span>
+        <span class="version-pill" id="versionPill">v2.1.12</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -259,7 +259,7 @@
       </button>
       <div class="settings-row" style="cursor:default;">
         <span>버전</span>
-        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.11</span>
+        <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.12</span>
       </div>
     </div>
   </section>
@@ -583,6 +583,19 @@
         <button type="button" class="secondary-btn" id="gdriveLoadBtn" aria-label="Google Drive에서 복원">복원</button>
       </div>
 
+      <!-- v2.1.12: 이전 버전(revision)·안전 복사본 찾아 복원 -->
+      <button type="button" class="gdrive-history-btn" id="gdriveHistoryBtn" aria-expanded="false" aria-controls="gdriveHistoryPanel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.49-6.01"/><path d="M3.5 4.5V10H9"/><path d="M12 7.8V12l2.9 1.8"/></svg><span>이전 버전 찾기</span>
+      </button>
+      <div id="gdriveHistoryPanel" class="gdrive-history" hidden>
+        <div class="gdrive-history-head">
+          <span class="gdrive-history-title">이전 버전</span>
+          <button type="button" class="gdrive-history-close" id="gdriveHistoryCloseBtn">닫기</button>
+        </div>
+        <div id="gdriveHistoryList" class="gdrive-history-list" role="listbox" aria-label="Google Drive 이전 버전"></div>
+        <button type="button" class="primary-btn gdrive-history-restore" id="gdriveHistoryRestoreBtn" hidden disabled>이 버전으로 복원</button>
+      </div>
+
       <div class="gdrive-toggle-list">
         <div class="gdrive-auto-row">
           <strong class="gdrive-auto-title">자동 백업</strong>
@@ -752,7 +765,7 @@
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
-<script src="./app.js?v=33" defer></script>
+<script src="./app.js?v=34" defer></script>
 <script>
   // v2.0.11: 새 서비스 워커가 제어를 넘겨받으면(예: 예전 캐시 → network-first SW) 한 번 새로고침해
   // HTML·CSS·JS의 버전이 어긋난 채 화면에 남지 않게 한다.

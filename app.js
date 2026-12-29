@@ -4797,10 +4797,66 @@
     });
   }
 
-  async function findGdriveBackupFile(token) {
+  // ===== v2.1.12: Drive 백업 덮어쓰기 보호 + 이전 버전 복구 =====
+  // 배경: 아이콘 재설치로 기기 localStorage가 0건이 된 상태에서 Google 연결→자동 동기화가
+  // 빈 schedule-backup.json 으로 Drive 백업을 덮어쓴 사고가 있었다. 아래 세 가지로 막는다.
+  //   1) 자동 동기화(pull)는 더 이상 Drive 백업을 자동 호출하지 않는다.
+  //   2) 자동 백업은 Drive의 일기+메모가 기기보다 많으면 절대 덮어쓰지 않는다.
+  //   3) 덮어쓰기 직전 기존 백업을 schedule-backup-prev.json 에 안전 복사해 둔다.
+  const GDRIVE_BACKUP_NAME = "schedule-backup.json";
+  const GDRIVE_PREV_NAME = "schedule-backup-prev.json";
+  const GDRIVE_HISTORY_MAX_REVISIONS = 10;
+
+  // 백업 payload 의 항목 개수(일정·할 일·일기·메모)를 센다.
+  function countBackupCounts(payload) {
+    const out = { ev: 0, todo: 0, diary: 0, note: 0, total: 0 };
+    if (!payload || typeof payload !== "object" || !payload.items || typeof payload.items !== "object") return out;
+    Object.keys(payload.items).forEach((k) => {
+      const m = /^(ev|todo|diary|note):/.exec(k);
+      if (!m || typeof payload.items[k] !== "string") return;
+      out[m[1]] += 1;
+      out.total += 1;
+    });
+    return out;
+  }
+
+  // 현재 기기(localStorage)의 항목 개수.
+  function countLocalData() {
+    const out = { ev: 0, todo: 0, diary: 0, note: 0, total: 0 };
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      const m = k && /^(ev|todo|diary|note):/.exec(k);
+      if (!m) continue;
+      out[m[1]] += 1;
+      out.total += 1;
+    }
+    return out;
+  }
+
+  function backupCountText(c) {
+    return `일정 ${c.ev} · 할 일 ${c.todo} · 일기 ${c.diary} · 메모 ${c.note}`;
+  }
+
+  function backupItemsEqual(a, b) {
+    if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+    const ak = Object.keys(a);
+    const bk = Object.keys(b);
+    if (ak.length !== bk.length) return false;
+    for (let i = 0; i < ak.length; i++) {
+      const k = ak[i];
+      if (a[k] !== b[k]) return false;
+    }
+    return true;
+  }
+
+  function isRestorableBackupPayload(payload) {
+    return countBackupCounts(payload).total > 0;
+  }
+
+  async function findGdriveFileByName(token, name) {
     const res = await fetch(
       "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=" +
-      encodeURIComponent("name='schedule-backup.json' and trashed=false") + "&fields=files(id,name,modifiedTime)",
+      encodeURIComponent(`name='${name}' and trashed=false`) + "&fields=files(id,name,modifiedTime,size)",
       { headers: { Authorization: `Bearer ${token}` } }
     );
     if (res.status === 401) throw gUnauthorizedError();
@@ -4809,24 +4865,33 @@
     return data.files?.[0] || null;
   }
 
-  const gStatus = (msg) => {
-    const el = document.getElementById("gdriveStatus");
-    if (el) el.textContent = msg;
-  };
+  async function findGdriveBackupFile(token) {
+    return findGdriveFileByName(token, GDRIVE_BACKUP_NAME);
+  }
 
-  // Uploads (overwrite or first create) schedule-backup.json to the hidden appDataFolder.
-  async function uploadGdriveBackup(token) {
-    const existing = await findGdriveBackupFile(token);
-    const body = JSON.stringify(getBackupPayload());
+  async function fetchGdriveFileText(token, fileId) {
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (res.status === 401) throw gUnauthorizedError();
+    if (!res.ok) {
+      const e = new Error(`Drive 파일 읽기 실패 (${res.status})`);
+      e.status = res.status;
+      throw e;
+    }
+    return await res.text();
+  }
+
+  async function writeGdriveNamedFile(token, existingFile, name, body) {
     let res;
-    if (existing) {
-      res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=media`, {
+    if (existingFile) {
+      res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingFile.id)}?uploadType=media`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body
       });
     } else {
-      const meta = { name: "schedule-backup.json", parents: ["appDataFolder"] };
+      const meta = { name, parents: ["appDataFolder"] };
       const form = new FormData();
       form.append("metadata", new Blob([JSON.stringify(meta)], { type: "application/json" }));
       form.append("file", new Blob([body], { type: "application/json" }));
@@ -4838,9 +4903,176 @@
     }
     if (res.status === 401) throw gUnauthorizedError();
     if (!res.ok) throw new Error(`업로드 실패 (${res.status})`);
+    return res;
+  }
+
+  const gStatus = (msg) => {
+    const el = document.getElementById("gdriveStatus");
+    if (el) el.textContent = msg;
+  };
+
+  // Uploads (overwrite or first create) schedule-backup.json to the hidden appDataFolder.
+  // opts.manual === true  → 사용자가 '백업' 버튼을 직접 누른 수동 백업
+  // opts.force  === true  → 빈 기기 확인 모달에서 사용자가 '덮어쓰기'를 확인한 경우
+  async function uploadGdriveBackup(token, opts = {}) {
+    const o = opts || {};
+    const manual = o.manual === true;
+    const force = o.force === true;
+    const payload = getBackupPayload();
+    const body = JSON.stringify(payload);
+    const local = countBackupCounts(payload);
+
+    let existing = await findGdriveBackupFile(token);
+    let existingRaw = "";
+    let existingPayload = null;
+    if (existing) {
+      // v2.1.12: 덮어쓰기 전에 기존 백업 내용을 읽어 개수 보호·안전 복사에 쓴다.
+      try {
+        existingRaw = await fetchGdriveFileText(token, existing.id);
+        try { existingPayload = JSON.parse(existingRaw); } catch (_) { existingPayload = null; }
+      } catch (err) {
+        if (err && err.unauthorized) throw err;
+        if (err && err.status === 404) { existing = null; existingRaw = ""; existingPayload = null; }
+        else {
+          const e = new Error("기존 Google Drive 백업을 확인하지 못해 덮어쓰기를 멈췄어요");
+          e.code = "backup-read-failed";
+          throw e;
+        }
+      }
+    }
+    const drive = existingPayload ? countBackupCounts(existingPayload) : null;
+
+    // v2.1.12 안전장치 1 — 자동 백업: Drive의 일기+메모가 기기보다 많으면 절대 덮어쓰지 않는다.
+    if (!manual && !force && existing && drive) {
+      const driveDN = drive.diary + drive.note;
+      const localDN = local.diary + local.note;
+      if (driveDN > localDN) {
+        const e = new Error(`Drive 백업(일기 ${drive.diary}·메모 ${drive.note})이 기기(일기 ${local.diary}·메모 ${local.note})보다 많아 덮어쓰지 않았어요`);
+        e.code = "backup-guard";
+        e.drive = drive;
+        e.local = local;
+        throw e;
+      }
+    }
+
+    // v2.1.12 안전장치 2 — 수동 백업: 기기가 완전히 비어 있고 Drive에 백업이 있으면 확인 전에는 덮어쓰지 않는다.
+    if (manual && !force && existing && drive && local.total === 0 && drive.total > 0) {
+      const e = new Error("기기의 일정·할 일·일기·메모가 모두 비어 있어요");
+      e.code = "empty-local-confirm";
+      e.drive = drive;
+      e.local = local;
+      throw e;
+    }
+
+    // v2.1.12: 항목이 이미 Drive 백업과 똑같으면 다시 쓰지 않는다(쓸데없는 덮어쓰기·prev 복사 방지).
+    if (existing && existingPayload && existingPayload.items && backupItemsEqual(existingPayload.items, payload.items)) {
+      const doneAt = new Date();
+      markGdriveBackup(doneAt);
+      return doneAt;
+    }
+
+    // v2.1.12 안전장치 3 — 덮어쓰기 직전 기존 백업을 schedule-backup-prev.json 에 안전 복사.
+    if (existing && existingRaw) {
+      try {
+        const prevFile = await findGdriveFileByName(token, GDRIVE_PREV_NAME);
+        await writeGdriveNamedFile(token, prevFile, GDRIVE_PREV_NAME, existingRaw);
+      } catch (err) {
+        if (err && err.unauthorized) throw err;
+        const e = new Error("직전 백업을 안전하게 복사하지 못해 덮어쓰기를 멈췄어요");
+        e.code = "prev-copy-failed";
+        throw e;
+      }
+    }
+
+    await writeGdriveNamedFile(token, existing, GDRIVE_BACKUP_NAME, body);
     const doneAt = new Date();
     markGdriveBackup(doneAt);
     return doneAt;
+  }
+
+  // ===== v2.1.12: Google Drive 이전 버전(revision) 조회·복원 =====
+  async function fetchGdriveBackupRevisions(token, fileId) {
+    const res = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/revisions?fields=revisions(id,modifiedTime,size)`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (res.status === 401) throw gUnauthorizedError();
+    if (res.status === 403 || res.status === 404) {
+      const e = new Error("revisions_unavailable");
+      e.code = "revisions-unavailable";
+      e.status = res.status;
+      throw e;
+    }
+    if (!res.ok) throw new Error(`이전 버전 조회 실패 (${res.status})`);
+    const data = await res.json();
+    const list = Array.isArray(data && data.revisions) ? data.revisions.slice() : [];
+    list.sort((a, b) => String((b && b.modifiedTime) || "").localeCompare(String((a && a.modifiedTime) || "")));
+    return list;
+  }
+
+  async function fetchGdriveRevisionPayload(token, fileId, revisionId) {
+    const res = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/revisions/${encodeURIComponent(revisionId)}?alt=media`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (res.status === 401) throw gUnauthorizedError();
+    if (!res.ok) return null;
+    try { return JSON.parse(await res.text()); } catch (_) { return null; }
+  }
+
+  // 최근 리비전(최대 10개) + schedule-backup-prev.json(안전 복사본)을 모아 돌려준다.
+  // 빈 값·손상 JSON 은 후보에서 조용히 제외한다.
+  async function collectGdriveBackupVersions(token) {
+    const out = { versions: [], revisionsUnavailable: false, hasBackupFile: false };
+    const file = await findGdriveBackupFile(token);
+    if (!file) return out;
+    out.hasBackupFile = true;
+
+    let revisions = [];
+    try {
+      revisions = await fetchGdriveBackupRevisions(token, file.id);
+    } catch (err) {
+      if (err && err.unauthorized) throw err;
+      out.revisionsUnavailable = true; // 403/404/실패 — 남은 버전이 없다고 정직하게 처리
+    }
+    for (const rev of revisions.slice(0, GDRIVE_HISTORY_MAX_REVISIONS)) {
+      if (!rev || !rev.id) continue;
+      let payload = null;
+      try { payload = await fetchGdriveRevisionPayload(token, file.id, rev.id); }
+      catch (err) { if (err && err.unauthorized) throw err; continue; }
+      if (!isRestorableBackupPayload(payload)) continue; // 빈 값·손상 JSON 무시
+      out.versions.push({
+        kind: "revision",
+        id: String(rev.id),
+        modifiedTime: String(rev.modifiedTime || ""),
+        counts: countBackupCounts(payload),
+        payload
+      });
+    }
+
+    try {
+      const prevFile = await findGdriveFileByName(token, GDRIVE_PREV_NAME);
+      if (prevFile && prevFile.id) {
+        const raw = await fetchGdriveFileText(token, prevFile.id);
+        let prevPayload = null;
+        try { prevPayload = JSON.parse(raw); } catch (_) { prevPayload = null; }
+        if (isRestorableBackupPayload(prevPayload)) {
+          out.versions.push({
+            kind: "prev",
+            id: String(prevFile.id),
+            modifiedTime: String(prevFile.modifiedTime || ""),
+            counts: countBackupCounts(prevPayload),
+            payload: prevPayload
+          });
+        }
+      }
+    } catch (err) {
+      if (err && err.unauthorized) throw err;
+      // 안전 복사본을 못 읽어도 리비전 목록은 그대로 보여 준다.
+    }
+
+    out.versions.sort((a, b) => String(b.modifiedTime || "").localeCompare(String(a.modifiedTime || "")));
+    return out;
   }
 
   // Debounced auto-save: called after every data mutation (event / todo / diary / note / trash).
@@ -4867,6 +5099,10 @@
       if (err && err.unauthorized) {
         clearGdriveTokenCache();
         gStatus("Google 로그인이 만료돼 자동 저장을 멈췄어요");
+      } else if (err && (err.code === "backup-guard" || err.code === "prev-copy-failed" || err.code === "backup-read-failed")) {
+        // v2.1.12: 덮어쓰기 보호로 멈춘 이유를 상태줄에 그대로 안내한다.
+        gStatus(err.message);
+        console.warn("[gdrive] 자동 백업 중단:", err.message);
       } else {
         gStatus("자동 저장에 실패했어요 — 연결 상태를 확인해 주세요");
       }
@@ -4883,7 +5119,7 @@
     try {
       gStatus("Google 계정 확인 중…");
       const token = await ensureGdriveToken();
-      const doneAt = await uploadGdriveBackup(token);
+      const doneAt = await uploadGdriveBackup(token, { manual: true }); // v2.1.12: 수동 백업 — 빈 기기 덮어쓰기 확인
       gStatus("Google Drive 백업 완료! " + doneAt.toLocaleTimeString("ko-KR"));
       triggerHaptic(18);
       showToast("Google Drive에 백업했어요!");
@@ -4891,6 +5127,35 @@
       if (err && err.unauthorized) {
         clearGdriveTokenCache();
         gStatus("Google 로그인이 만료됐어요. 다시 눌러 주세요.");
+        return;
+      }
+      if (err && err.code === "empty-local-confirm") {
+        // v2.1.12: 기기가 완전히 빈 상태에서 Drive 백업을 지우지 않도록 한 번 더 확인한다.
+        const d = err.drive || { ev: 0, todo: 0, diary: 0, note: 0 };
+        gStatus("기기 데이터가 비어 있어 덮어쓰지 않았어요 — 확인 후 결정해 주세요");
+        triggerHaptic(14);
+        openConfirmDelete({
+          title: "빈 데이터로 덮어쓸까요?",
+          message: `기기의 일정·할 일·일기·메모가 모두 0건이에요. Google Drive에는 ${backupCountText(d)}이(가) 저장돼 있어요. 덮어쓰면 Drive 백업이 비워져요.`,
+          confirmText: "덮어쓰기",
+          onConfirm: async () => {
+            try {
+              gStatus("Google 계정 확인 중…");
+              const token2 = await ensureGdriveToken();
+              const doneAt = await uploadGdriveBackup(token2, { manual: true, force: true });
+              gStatus("Google Drive 백업 완료! " + doneAt.toLocaleTimeString("ko-KR"));
+              triggerHaptic(18);
+              showToast("빈 데이터로 백업했어요");
+            } catch (e2) {
+              if (e2 && e2.unauthorized) {
+                clearGdriveTokenCache();
+                gStatus("Google 로그인이 만료됐어요. 다시 눌러 주세요.");
+                return;
+              }
+              gStatus((e2 && e2.message) || "Google Drive 백업에 실패했어요");
+            }
+          }
+        });
         return;
       }
       gStatus(err.message || "Google Drive 백업에 실패했어요");
@@ -4950,7 +5215,14 @@
       });
       if (res.status === 401) throw gUnauthorizedError();
       if (!res.ok) throw new Error(`불러오기 실패 (${res.status})`);
-      const count = applyBackupPayload(await res.json());
+      let parsed = null;
+      try { parsed = await res.json(); } catch (_) { parsed = null; }
+      // v2.1.12: 빈 값·손상 백업으로 '복원 완료 0건'을 띄우지 않고 이전 버전 안내로 돌린다.
+      if (!isRestorableBackupPayload(parsed)) {
+        gStatus("Google Drive 백업이 비어 있어요 — '이전 버전 찾기'로 되돌릴 수 있어요");
+        return;
+      }
+      const count = applyBackupPayload(parsed);
       gStatus(`복원 완료 (${count}개 항목)`);
       triggerHaptic(18);
       showToast(`Google Drive에서 ${count}개 항목을 복원했어요!`);
@@ -4961,6 +5233,156 @@
         return;
       }
       gStatus(err.message || "불러오기에 실패했어요");
+    }
+  });
+
+  // ===== v2.1.12: '이전 버전 찾기' UI — Google Drive 리비전·안전 복사본 목록에서 골라 복원 =====
+  const gdriveHistoryBtn = document.getElementById("gdriveHistoryBtn");
+  const gdriveHistoryPanel = document.getElementById("gdriveHistoryPanel");
+  const gdriveHistoryList = document.getElementById("gdriveHistoryList");
+  const gdriveHistoryRestoreBtn = document.getElementById("gdriveHistoryRestoreBtn");
+  const gdriveHistoryCloseBtn = document.getElementById("gdriveHistoryCloseBtn");
+  let gdriveHistoryVersions = [];
+  let gdriveHistorySelected = -1;
+  let gdriveHistoryBusy = false;
+
+  function formatRevisionTime(iso) {
+    const d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return "시각 정보 없음";
+    try {
+      return d.toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+    } catch (_) { return d.toLocaleString("ko-KR"); }
+  }
+
+  function setGdriveHistoryEmpty(text) {
+    if (!gdriveHistoryList) return;
+    gdriveHistoryList.innerHTML = "";
+    const el = document.createElement("div");
+    el.className = "gdrive-history-empty";
+    el.textContent = text;
+    gdriveHistoryList.appendChild(el);
+  }
+
+  function renderGdriveHistory(result) {
+    if (!gdriveHistoryList) return;
+    gdriveHistoryList.innerHTML = "";
+    gdriveHistorySelected = -1;
+    if (gdriveHistoryRestoreBtn) { gdriveHistoryRestoreBtn.hidden = true; gdriveHistoryRestoreBtn.disabled = true; }
+    if (result && result.revisionsUnavailable) {
+      const note = document.createElement("div");
+      note.className = "gdrive-history-note";
+      note.textContent = "이 Drive에서는 버전 기록을 제공하지 않아 안전 복사본만 보여요";
+      gdriveHistoryList.appendChild(note);
+    }
+    gdriveHistoryVersions.forEach((v, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gdrive-rev-item";
+      btn.dataset.revIndex = String(idx);
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", "false");
+      const head = document.createElement("span");
+      head.className = "gdrive-rev-head";
+      const time = document.createElement("span");
+      time.className = "gdrive-rev-time";
+      time.textContent = formatRevisionTime(v.modifiedTime);
+      head.appendChild(time);
+      if (v.kind === "prev") {
+        const tag = document.createElement("span");
+        tag.className = "gdrive-rev-tag";
+        tag.textContent = "안전 복사본";
+        head.appendChild(tag);
+      }
+      const counts = document.createElement("span");
+      counts.className = "gdrive-rev-counts";
+      counts.textContent = backupCountText(v.counts);
+      btn.appendChild(head);
+      btn.appendChild(counts);
+      btn.addEventListener("click", () => selectGdriveHistory(idx));
+      gdriveHistoryList.appendChild(btn);
+    });
+  }
+
+  function selectGdriveHistory(idx) {
+    const v = gdriveHistoryVersions[idx];
+    if (!v || !gdriveHistoryList) return;
+    gdriveHistorySelected = idx;
+    Array.from(gdriveHistoryList.querySelectorAll(".gdrive-rev-item")).forEach((el, i) => {
+      const on = i === idx;
+      el.classList.toggle("selected", on);
+      el.setAttribute("aria-selected", String(on));
+    });
+    if (gdriveHistoryRestoreBtn) {
+      gdriveHistoryRestoreBtn.hidden = false;
+      gdriveHistoryRestoreBtn.disabled = false;
+      gdriveHistoryRestoreBtn.textContent = "이 버전으로 복원";
+    }
+    triggerHaptic(8);
+  }
+
+  async function loadGdriveHistory() {
+    if (gdriveHistoryBusy) return;
+    gdriveHistoryBusy = true;
+    if (gdriveHistoryPanel) gdriveHistoryPanel.hidden = false;
+    if (gdriveHistoryBtn) { gdriveHistoryBtn.disabled = true; gdriveHistoryBtn.setAttribute("aria-expanded", "true"); gdriveHistoryBtn.setAttribute("aria-busy", "true"); }
+    gdriveHistoryVersions = [];
+    gdriveHistorySelected = -1;
+    if (gdriveHistoryRestoreBtn) { gdriveHistoryRestoreBtn.hidden = true; gdriveHistoryRestoreBtn.disabled = true; }
+    setGdriveHistoryEmpty("Google Drive에 남은 이전 버전을 찾는 중…");
+    try {
+      gStatus("이전 버전 찾는 중…");
+      const token = await ensureGdriveToken();
+      const result = await collectGdriveBackupVersions(token);
+      gdriveHistoryVersions = result.versions || [];
+      if (!gdriveHistoryVersions.length) {
+        renderGdriveHistory(null);
+        setGdriveHistoryEmpty(result.hasBackupFile ? "Google Drive에 남은 이전 버전이 없어요" : "Google Drive에 저장된 백업이 아직 없어요");
+        gStatus(result.hasBackupFile ? "이전 버전이 없어요" : "저장된 백업이 없어요");
+      } else {
+        renderGdriveHistory(result);
+        gStatus(`이전 버전 ${gdriveHistoryVersions.length}개를 찾았어요`);
+      }
+      triggerHaptic(12);
+    } catch (err) {
+      if (err && err.unauthorized) {
+        clearGdriveTokenCache();
+        gStatus("Google 로그인이 만료됐어요. 다시 눌러 주세요.");
+      } else {
+        gStatus(err.message || "이전 버전을 확인하지 못했어요");
+        setGdriveHistoryEmpty((err && err.message) || "이전 버전을 확인하지 못했어요");
+      }
+    } finally {
+      gdriveHistoryBusy = false;
+      if (gdriveHistoryBtn) { gdriveHistoryBtn.disabled = false; gdriveHistoryBtn.removeAttribute("aria-busy"); }
+    }
+  }
+
+  if (gdriveHistoryBtn) gdriveHistoryBtn.addEventListener("click", () => {
+    loadGdriveHistory(); // 열려 있으면 최신 목록으로 다시 찾는다
+  });
+
+  if (gdriveHistoryCloseBtn) gdriveHistoryCloseBtn.addEventListener("click", () => {
+    if (gdriveHistoryPanel) gdriveHistoryPanel.hidden = true;
+    if (gdriveHistoryBtn) gdriveHistoryBtn.setAttribute("aria-expanded", "false");
+  });
+
+  if (gdriveHistoryRestoreBtn) gdriveHistoryRestoreBtn.addEventListener("click", () => {
+    const v = gdriveHistoryVersions[gdriveHistorySelected];
+    if (!v) return;
+    if (!isRestorableBackupPayload(v.payload)) {
+      gStatus("이 버전은 내용이 비어 있어 복원할 수 없어요");
+      return;
+    }
+    try {
+      // applyBackupPayload 는 항목 키만 덮어쓰고 기기의 다른 항목을 지우지 않는다.
+      const count = applyBackupPayload(v.payload);
+      gStatus(`이전 버전에서 복원 완료 (${count}개 항목)`);
+      triggerHaptic(18);
+      showToast(`이전 버전에서 ${count}개 항목을 복원했어요!`);
+      if (gdriveHistoryPanel) gdriveHistoryPanel.hidden = true;
+      if (gdriveHistoryBtn) gdriveHistoryBtn.setAttribute("aria-expanded", "false");
+    } catch (err) {
+      gStatus((err && err.message) || "이 버전은 복원하지 못했어요");
     }
   });
 
@@ -5605,10 +6027,8 @@
       if (calChanged) renderCalendarAll();
       if (taskChanged) renderTodos();
       if (changed || !opts.auto) { updateSyncUI(); updateGoogleSyncUI(); }
-      // v2.1.9: 자동 동기화에서 실제 변경이 있을 때만 한 번(2.5초 디바운스) Drive 백업을 예약한다.
-      if (changed && opts.auto) {
-        try { if (typeof scheduleAutoGdriveBackup === "function" && isGdriveAutoOn()) scheduleAutoGdriveBackup(); } catch (_) {}
-      }
+      // v2.1.12: 여기서 Drive 백업(scheduleAutoGdriveBackup)을 자동 예약하지 않는다.
+      // 캘린더·할 일 pull 과 Drive 백업 덮어쓰기를 분리 — 빈 기기가 백업을 지우는 사고의 원인이었다.
       return {
         cal: calStats.count, tasks: taskStats.count, calOn: isGcalSyncOn(), tasksOn: isGtasksSyncOn(), errors,
         calAdded: calStats.added || 0, calUpdated: calStats.updated || 0, calSkipped: calStats.skipped || 0, calChanged,
@@ -5654,8 +6074,16 @@
       const push = await pushMissingGoogleItems(token); // v2.1.8: 기존 로컬 일정·할 일을 Google로 먼저 올림
       const res = await pullGoogleSync(token);
       let backedUp = false;
+      let backupNote = "";
       if (isGdriveAutoOn()) {
-        try { await uploadGdriveBackup(token); backedUp = true; } catch (_) {}
+        // v2.1.12: 이 백업은 자동 백업으로 취급되어 개수 보호(backup-guard)를 거친다.
+        // 보호로 멈추면 조용히 삼키지 않고 상태줄에 알린다.
+        try { await uploadGdriveBackup(token); backedUp = true; }
+        catch (err) {
+          if (err && err.unauthorized) throw err;
+          backupNote = err && err.code === "backup-guard" ? "Drive 백업 건너뜀" : "Drive 백업 실패";
+          console.warn("[gdrive] 동기화 후 백업 건너뜀:", err && err.message);
+        }
       }
       const uploads = [];
       if (push.calOn && push.calCreated > 0) uploads.push(`캘린더 +${push.calCreated}건 업로드`);
@@ -5675,7 +6103,7 @@
       if (allErrors.length) {
         gStatus(`${uploadPrefix}${calPart} · ${taskPart} — ${allErrors[0]}`);
       } else {
-        gStatus(`${uploadPrefix}${calPart} · ${taskPart}${doneSuffix} 동기화됨${backedUp ? " · Drive 백업 완료" : ""}`);
+        gStatus(`${uploadPrefix}${calPart} · ${taskPart}${doneSuffix} 동기화됨${backedUp ? " · Drive 백업 완료" : (backupNote ? ` · ${backupNote}` : "")}`);
         triggerHaptic(18);
         showToast(uploads.length ? "기존 항목을 Google에 올리고 동기화를 마쳤어요"
           : (res.doneCompleted > 0 ? `Google에서 완료한 할 일 ${res.doneCompleted}건을 반영했어요` : "Google 동기화를 마쳤어요"));

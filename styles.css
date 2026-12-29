@@ -7635,6 +7635,229 @@ html[data-theme="retro"] #syncSheet .file-backup-row .secondary-btn {
   min-height: 40px !important;
 }
 
+/* ---------- v2.1.12: '이전 버전 찾기' 슬림 보조 버튼 + 이전 버전 목록 + 복원 버튼 ---------- */
+#syncSheet #gdriveHistoryBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 38px;
+  min-height: 38px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+#syncSheet #gdriveHistoryBtn svg { width: 13px; height: 13px; flex-shrink: 0; }
+html:not([data-theme="retro"]) #syncSheet #gdriveHistoryBtn {
+  background: var(--tw-paper);
+  color: var(--tw-on-sky);
+  border: 0;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) #syncSheet #gdriveHistoryBtn:active { background: var(--tw-mist-2); }
+html:not([data-theme="retro"]) #syncSheet #gdriveHistoryBtn:disabled { opacity: 0.55; }
+html[data-theme="retro"] #syncSheet #gdriveHistoryBtn {
+  height: 38px;
+  min-height: 38px;
+  border-radius: 7px !important;
+  background: linear-gradient(180deg, #fbfcfd 0%, #eceff3 49%, #dde2e8 51%, #ccd3db 100%) !important;
+  border: 1px solid #8a94a0 !important;
+  color: #1f2a38 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.20) !important;
+}
+html[data-theme="retro"] #syncSheet #gdriveHistoryBtn:disabled { opacity: 0.55; }
+
+#syncSheet .gdrive-history { margin-top: 8px; text-align: left; }
+#syncSheet .gdrive-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 6px;
+}
+#syncSheet .gdrive-history-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.3;
+}
+#syncSheet .gdrive-history-close {
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  border-radius: 999px;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-title { color: var(--tw-ink); }
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-close { color: var(--tw-muted); }
+html[data-theme="retro"] #syncSheet .gdrive-history-title { color: #1c2430; text-shadow: 0 1px 0 #fff; }
+html[data-theme="retro"] #syncSheet .gdrive-history-close { color: #566372; }
+
+#syncSheet .gdrive-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 236px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#syncSheet .gdrive-rev-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 14px;
+  text-align: left;
+  line-height: 1.3;
+  cursor: pointer;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-item {
+  background: var(--tw-paper);
+  color: var(--tw-ink);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-item:active { background: var(--tw-mist-2); }
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-item.selected {
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
+}
+#syncSheet .gdrive-rev-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#syncSheet .gdrive-rev-time {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+#syncSheet .gdrive-rev-tag {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-tag {
+  background: var(--tw-sky);
+  color: var(--tw-on-sky);
+}
+#syncSheet .gdrive-rev-counts {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-counts { color: var(--tw-muted); }
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-item.selected .gdrive-rev-counts { color: var(--tw-on-deep-soft); }
+
+#syncSheet .gdrive-history-empty {
+  padding: 14px 10px;
+  border-radius: 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  text-align: center;
+  word-break: keep-all;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-empty {
+  background: var(--tw-paper);
+  color: var(--tw-muted);
+}
+#syncSheet .gdrive-history-note {
+  padding: 0 2px 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-note { color: var(--tw-muted); }
+
+#syncSheet .gdrive-history-restore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-restore {
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-restore:active { background: var(--tw-deep-press); }
+
+html[data-theme="retro"] #syncSheet .gdrive-rev-item {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f8 100%);
+  border: 1px solid #a1a9b3;
+  border-radius: 8px;
+  color: #1c2430;
+  text-shadow: 0 1px 0 #fff;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+html[data-theme="retro"] #syncSheet .gdrive-rev-item.selected {
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%);
+  border-color: #1659ab;
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+html[data-theme="retro"] #syncSheet .gdrive-rev-counts { color: #5a6878; }
+html[data-theme="retro"] #syncSheet .gdrive-rev-item.selected .gdrive-rev-counts { color: rgba(255, 255, 255, 0.88); }
+html[data-theme="retro"] #syncSheet .gdrive-rev-tag {
+  background: #e2e8ef;
+  border: 1px solid #a1a9b3;
+  border-radius: 5px;
+  color: #1f2a38;
+  text-shadow: none;
+}
+html[data-theme="retro"] #syncSheet .gdrive-rev-item.selected .gdrive-rev-tag {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #1a64bc;
+}
+html[data-theme="retro"] #syncSheet .gdrive-history-empty {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f8 100%);
+  border: 1px solid #a1a9b3;
+  border-radius: 8px;
+  color: #566372;
+}
+html[data-theme="retro"] #syncSheet .gdrive-history-note { color: #566372; }
+html[data-theme="retro"] #syncSheet .gdrive-history-restore {
+  border-radius: 7px !important;
+  min-height: 40px !important;
+}
+
 /* =====================================================================
    v2.1.6 — 새 테마 ‘민트 초코’(mintchoco) + 테마 5장 균형 그리드 +
    메모 전체 화면 편집기 왼쪽 가장자리 슬라이드 뒤로가기
