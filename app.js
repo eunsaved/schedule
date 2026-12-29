@@ -522,7 +522,7 @@
     ".mood-nav-btn", ".mood-analysis-toggle", ".mood-total", ".dday-sort-btn", ".dday-pin-toggle",
     ".notes-sort-btn", ".notes-sort-opt", ".folder-add-btn", ".folder-chip",
     // v2.0.11: 토글 블록 + 카드 내 토글 미리보기 + 메모 컨텍스트 메뉴
-    ".note-mini-toggle-head", ".note-toggle-add", ".note-toggle-chev", ".note-toggle-del",
+    ".note-mini-toggle-head", ".note-toggle-add", ".note-toggle-chev",
     ".note-ctx-item", ".note-ctx-folder", ".note-ctx-back",
     // v2.1.0: 애플 메모 스타일 편집기 버튼
     ".note-round-btn", ".note-tool-btn",
@@ -4413,6 +4413,11 @@
   function noteBindToggleTitle(el) {
     const blockId = el.dataset.blockId;
     const remember = () => { updateNoteCaretMemo(el); };
+    el.addEventListener("compositionstart", () => { el._noteComposing = true; });
+    el.addEventListener("compositionend", () => {
+      el._noteComposing = false;
+      el._noteCompositionEndAt = Date.now();
+    });
     el.addEventListener("focus", remember);
     el.addEventListener("pointerdown", remember, { passive: true });
     el.addEventListener("click", remember);
@@ -4427,8 +4432,58 @@
       scheduleNoteAutosave(); // v2.1.3: 토글 내용도 자동저장
     });
     el.addEventListener("keydown", (e) => {
+      // v2.1.18: 토글 제목 맨 앞에서 Backspace → 빈 토글은 삭제, 내용이 있으면 일반 텍스트 블록으로 풀기
+      // (노션처럼 × 버튼 없이 키보드로만 토글을 지우거나 해제한다)
+      if (e.key === "Backspace" && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        if (e.isComposing || e.keyCode === 229 || el._noteComposing) return;
+        const s = el.selectionStart;
+        const en = el.selectionEnd;
+        if (s == null || s !== 0 || en !== 0) return;
+        const idx = noteBlockIndexById(blockId);
+        if (idx < 0) return;
+        const tb = editingBlocks[idx];
+        if (!tb || tb.type !== "toggle") return;
+        e.preventDefault();
+        noteUndoPushCurrent();
+        const title = String(tb.title || "");
+        const body = String(tb.body || "");
+        const text = title && body ? `${title}\n${body}` : (title || body);
+        if (!text.trim()) {
+          // 빈 토글: 블록 자체를 삭제하고 위 블록 끝으로 커서(위·아래가 텍스트면 \n으로 합침)
+          editingBlocks.splice(idx, 1);
+          const prev = editingBlocks[idx - 1];
+          const next = editingBlocks[idx];
+          let focus = null;
+          if (prev && next && prev.type === "text" && next.type === "text") {
+            const at = prev.text.length;
+            prev.text = prev.text + "\n" + next.text;
+            editingBlocks.splice(idx, 1);
+            focus = { blockId: prev.id, field: "text", caret: at };
+          } else if (prev) {
+            if (prev.type === "text") focus = { blockId: prev.id, field: "text", caret: prev.text.length };
+            else if (prev.open !== false) focus = { blockId: prev.id, field: "toggle-body", caret: String(prev.body || "").length };
+            else focus = { blockId: prev.id, field: "toggle-title", caret: String(prev.title || "").length };
+          } else if (next) {
+            if (next.type === "text") focus = { blockId: next.id, field: "text", caret: 0 };
+            else focus = { blockId: next.id, field: "toggle-title", caret: 0 };
+          } else {
+            const nb = noteNewTextBlock("");
+            editingBlocks.push(nb);
+            focus = { blockId: nb.id, field: "text", caret: 0 };
+          }
+          renderNoteBlocks({ focus });
+        } else {
+          // 내용이 있는 토글: 내용을 잃지 않고 일반 텍스트 블록으로 풀어 그 자리에 남김 (커서는 맨 앞)
+          editingBlocks.splice(idx, 1, { id: tb.id, type: "text", text });
+          renderNoteBlocks({ focus: { blockId: tb.id, field: "text", caret: 0 } });
+        }
+        noteUndoCommit();
+        scheduleNoteAutosave();
+        noteToggleHaptic(10);
+        return;
+      }
       if (e.key !== "Enter" || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.isComposing || e.keyCode === 229) return;
+      if (e.isComposing || e.keyCode === 229 || el._noteComposing) return;
       const b = noteBlockById(blockId);
       if (!b || b.type !== "toggle") return;
       e.preventDefault();
@@ -4505,7 +4560,6 @@
           <div class="note-toggle-head">
             <button type="button" class="note-toggle-chev" data-tglchev="${esc(b.id)}" aria-expanded="${open ? "true" : "false"}" aria-label="${open ? "접기" : "펼치기"}"><span class="note-toggle-tri" aria-hidden="true"></span></button>
             <input type="text" class="note-toggle-title" data-block-id="${esc(b.id)}" data-note-field="toggle-title" data-tglfield="title" placeholder="토글 제목" value="${esc(b.title || "")}" autocomplete="off" autocorrect="off" enterkeyhint="next" aria-label="토글 제목">
-            <button type="button" class="note-toggle-del" data-tgldel="${esc(b.id)}" aria-label="토글 삭제">${ICONS.close}</button>
           </div>
           <div class="note-toggle-body-wrap">
             <div class="note-toggle-body-inner">
@@ -4541,27 +4595,7 @@
       });
     });
 
-    // 토글 삭제 버튼
-    wrap.querySelectorAll(".note-toggle-del").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const i = noteBlockIndexById(btn.dataset.tgldel);
-        if (i < 0) return;
-        noteUndoPushCurrent();
-        editingBlocks.splice(i, 1);
-        // 위·아래가 모두 텍스트 블록이면 한 줄로 자연스럽게 합친다
-        const prev = editingBlocks[i - 1];
-        const next = editingBlocks[i];
-        if (prev && next && prev.type === "text" && next.type === "text") {
-          prev.text = prev.text + "\n" + next.text;
-          editingBlocks.splice(i, 1);
-        }
-        if (!editingBlocks.length) editingBlocks.push(noteNewTextBlock(""));
-        renderNoteBlocks();
-        noteUndoCommit();
-        scheduleNoteAutosave(); // v2.1.3: 토글 삭제도 자동저장
-        noteToggleHaptic(10);
-      });
-    });
+    // v2.1.18: 토글의 오른쪽 × 삭제 버튼은 제거 — 토글 제목 맨 앞에서 Backspace로 삭제/풀기
 
     // 텍스트 블록 textarea — 목록(구분점·숫자) 바인딩을 먼저 붙여 IME 폴백이 일반 input 핸들러보다 먼저 돌게 한다
     wrap.querySelectorAll("textarea.note-body-input").forEach((ta) => {
@@ -6974,7 +7008,8 @@
   // { count, added, updated, unchanged, skipped, changed } — 실제로 값이 바뀐 항목만 localStorage에 쓰고,
   // changed=false면 호출자가 화면을 다시 그리지 않는다(스크롤·입력 중 깜빡임 방지).
   async function pullGoogleCalendarEvents(token) {
-    const stats = { count: 0, added: 0, updated: 0, unchanged: 0, skipped: 0, changed: false };
+    // v2.1.18: seenIds = 이번 pull에서 확인된 Google Event ID(취소된 이벤트 제외) — 오래된 gcalId 판별용
+    const stats = { count: 0, added: 0, updated: 0, unchanged: 0, skipped: 0, changed: false, seenIds: new Set(), complete: true };
     const SYNC_FIELDS = ["title", "location", "notes", "all_day", "startDate", "endDate", "startTime", "endTime", "repeat", "repeatUntil"];
     const nowMs = Date.now();
     const timeMin = new Date(nowMs - 90 * 86400000).toISOString();
@@ -6988,6 +7023,7 @@
     const items = Array.isArray(data.items) ? data.items : [];
     items.forEach((g) => {
       if (!g || g.status === "cancelled" || !g.id) return;
+      stats.seenIds.add(String(g.id)); // v2.1.18: 취소되지 않은 실제 이벤트 ID만 기록
       const mapped = mapGoogleEventToLocal(g);
       if (!mapped) return;
       const existingKey = findLocalKeyByField("ev:", "gcalId", g.id);
@@ -7035,7 +7071,8 @@
   // status === "completed" → done: true, "needsAction" → done: false.
   // done이 false→true / true→false로 바뀐 건수를 doneCompleted / doneReopened로 돌려준다.
   async function pullGoogleTasks(token) {
-    const stats = { count: 0, added: 0, updated: 0, unchanged: 0, skipped: 0, doneCompleted: 0, doneReopened: 0, pages: 0, changed: false };
+    // v2.1.18: seenIds = 이번 pull에서 확인된 Google Task ID(deleted 제외), complete = 모든 페이지 정상 완료 여부
+    const stats = { count: 0, added: 0, updated: 0, unchanged: 0, skipped: 0, doneCompleted: 0, doneReopened: 0, pages: 0, changed: false, seenIds: new Set(), complete: true };
     const MAX_PAGES = 5;
     const SYNC_FIELDS = ["title", "notes", "due", "done"];
     let pageToken = "";
@@ -7046,6 +7083,7 @@
       if (!res.ok) {
         if (page === 0) throw new Error(`Google Tasks 불러오기 실패 (${res.status})`);
         console.warn("[gtasks] 추가 페이지 불러오기 실패", res.status);
+        stats.complete = false; // v2.1.18: 목록이 완전하지 않으면 오래된 ID 판별(reconcile)을 하지 않는다
         break;
       }
       const data = await res.json();
@@ -7053,6 +7091,7 @@
       const items = Array.isArray(data.items) ? data.items : [];
       items.forEach((t) => {
         if (!t || !t.id || t.deleted) return;
+        stats.seenIds.add(String(t.id)); // v2.1.18: 삭제되지 않은 실제 Task ID만 기록
         const title = String(t.title || "").trim();
         if (!title) return; // hidden / empty completed leftovers carry no title
         const mapped = { title, notes: t.notes || "", due: t.due ? String(t.due).slice(0, 10) : "", done: t.status === "completed" };
@@ -7110,8 +7149,138 @@
       });
       pageToken = data.nextPageToken ? String(data.nextPageToken) : "";
       if (!pageToken) break;
+      if (page === MAX_PAGES - 1) stats.complete = false; // v2.1.18: 페이지 상한 도달 — 남은 페이지가 있어 seenIds가 완전하지 않다
     }
     return stats;
+  }
+
+  // ===== v2.1.18: 오래된/사라진 Google 연동 ID 자동 복구(reconcile) =====
+  // 이전 백업 복원 등으로 로컬에 예전 gcalId / gtaskId 가 남아 있으면 pushMissingGoogleItems()는 "ID가 이미 있다"고
+  // 보고 건너뛰고, pull 은 그 ID가 Google 목록에 없으니 아무것도 못 한다(캘린더 0건 · 할 일 0건).
+  // 그래서 pull 목록(seenIds)에 없지만 ID가 남아 있는 항목만 개별 GET으로 Google에 직접 확인한다.
+  //   · 404 / 410 / status:"cancelled" / deleted:true → 정말 사라진 ID → 그 ID를 지우고 최신 로컬 내용으로 재업로드
+  //   · 200 이고 살아 있음 → 다른 날짜 범위일 뿐 실제로 Google에 있으므로 절대 건드리지 않는다(중복 생성 방지)
+  //   · 401 → 상위로 throw(토큰 갱신·중단 흐름), 그 외 오류 → 건너뛰고 다음 동기화에서 재시도
+  // pullGoogleSync 의 googlePullInFlight 락 안에서 실행해 같은 항목이 중복 POST 되지 않는다.
+  const GOOGLE_RECONCILE_MAX_PER_SYNC = 30;
+
+  async function reconcileStaleGoogleLinks(token, calStats, taskStats) {
+    const out = {
+      calOn: isGcalSyncOn(), tasksOn: isGtasksSyncOn(),
+      calLocalTotal: 0, taskLocalTotal: 0,
+      calConfirmedSeen: 0, taskConfirmedSeen: 0,
+      calStale: 0, taskStale: 0,
+      calReuploaded: 0, taskReuploaded: 0,
+      calKeptAlive: 0, taskKeptAlive: 0,
+      calFailed: 0, taskFailed: 0
+    };
+
+    // ---- 일정 (ev:*) ----
+    if (out.calOn) {
+      const all = readPrefix("ev:").filter(({ data }) => !isGoogleLocalItemTrashed(data) && String(data.title || "").trim());
+      out.calLocalTotal = all.length;
+      const seen = calStats && calStats.seenIds instanceof Set ? calStats.seenIds : null;
+      if (seen && calStats.complete !== false) {
+        all.forEach(({ data }) => { if (data.gcalId && seen.has(String(data.gcalId))) out.calConfirmedSeen += 1; });
+        const candidates = all
+          .filter(({ data }) => data.gcalId && !seen.has(String(data.gcalId)))
+          .slice(0, GOOGLE_RECONCILE_MAX_PER_SYNC);
+        for (const { key, data } of candidates) {
+          const localId = key.slice(3);
+          if (isGoogleLocalItemProtected("ev", localId)) continue; // 방금 편집·저장 중인 항목은 다른 push 와 겹치지 않게 건너뛴다
+          const gcalId = String(data.gcalId);
+          let stale = false;
+          try {
+            const res = await googleApiFetch(token, `${GCAL_API}/${encodeURIComponent(gcalId)}`, { method: "GET" });
+            if (res.status === 404 || res.status === 410) {
+              stale = true;
+            } else if (res.ok) {
+              let remote = null;
+              try { remote = await res.json(); } catch (_) { remote = null; }
+              if (remote && remote.status === "cancelled") stale = true;
+              else { out.calKeptAlive += 1; continue; } // Google에 살아 있음 → 그대로 유지
+            } else {
+              out.calFailed += 1; // 5xx·기타 오류 → 건너뛰고 다음 동기화에서 재시도
+              continue;
+            }
+          } catch (err) {
+            if (err && err.unauthorized) throw err; // 401: 상위 토큰 갱신/중단 흐름
+            out.calFailed += 1;
+            continue;
+          }
+          if (!stale) continue;
+          // 최신 로컬을 다시 읽어(race 방지) 그 사이 gcalId가 바뀌지 않았을 때만 지우고 즉시 재업로드
+          let fresh = null;
+          try { fresh = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { fresh = null; }
+          if (!fresh || isGoogleLocalItemTrashed(fresh) || String(fresh.gcalId || "") !== gcalId || !String(fresh.title || "").trim()) continue;
+          delete fresh.gcalId;
+          localStorage.setItem(key, JSON.stringify(fresh));
+          out.calStale += 1;
+          try {
+            const ok = await gcalCreateEvent(localId, token); // 성공 시 같은 로컬 항목에 새 gcalId를 즉시 저장
+            if (ok) out.calReuploaded += 1;
+            else out.calFailed += 1;
+          } catch (err) {
+            if (err && err.unauthorized) throw err;
+            out.calFailed += 1;
+          }
+        }
+      }
+    }
+
+    // ---- 할 일 (todo:*) ----
+    if (out.tasksOn) {
+      const all = readPrefix("todo:").filter(({ data }) => !isGoogleLocalItemTrashed(data) && String(data.title || "").trim());
+      out.taskLocalTotal = all.length;
+      const seen = taskStats && taskStats.seenIds instanceof Set ? taskStats.seenIds : null;
+      if (seen && taskStats.complete !== false) {
+        all.forEach(({ data }) => { if (data.gtaskId && seen.has(String(data.gtaskId))) out.taskConfirmedSeen += 1; });
+        const candidates = all
+          .filter(({ data }) => data.gtaskId && !seen.has(String(data.gtaskId)))
+          .slice(0, GOOGLE_RECONCILE_MAX_PER_SYNC);
+        for (const { key, data } of candidates) {
+          const localId = key.slice(5);
+          if (isGoogleLocalItemProtected("todo", localId)) continue;
+          const gtaskId = String(data.gtaskId);
+          let stale = false;
+          try {
+            const res = await googleApiFetch(token, `${GTASKS_API}/${encodeURIComponent(gtaskId)}`, { method: "GET" });
+            if (res.status === 404 || res.status === 410) {
+              stale = true;
+            } else if (res.ok) {
+              let remote = null;
+              try { remote = await res.json(); } catch (_) { remote = null; }
+              if (remote && remote.deleted === true) stale = true;
+              else { out.taskKeptAlive += 1; continue; } // Google에 살아 있음 → 그대로 유지
+            } else {
+              out.taskFailed += 1;
+              continue;
+            }
+          } catch (err) {
+            if (err && err.unauthorized) throw err;
+            out.taskFailed += 1;
+            continue;
+          }
+          if (!stale) continue;
+          let fresh = null;
+          try { fresh = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { fresh = null; }
+          if (!fresh || isGoogleLocalItemTrashed(fresh) || String(fresh.gtaskId || "") !== gtaskId || !String(fresh.title || "").trim()) continue;
+          delete fresh.gtaskId;
+          localStorage.setItem(key, JSON.stringify(fresh));
+          out.taskStale += 1;
+          try {
+            const ok = await gtaskCreateTodo(localId, token); // 성공 시 같은 로컬 항목에 새 gtaskId를 즉시 저장
+            if (ok) out.taskReuploaded += 1;
+            else out.taskFailed += 1;
+          } catch (err) {
+            if (err && err.unauthorized) throw err;
+            out.taskFailed += 1;
+          }
+        }
+      }
+    }
+
+    return out;
   }
 
   // ===== v2.1.8: 연결 전부터 기기에 있던 일정·할 일을 Google로 올리는(push) 경로 =====
@@ -7240,12 +7409,17 @@
         const parts = [];
         if (push && push.calCreated) parts.push(`캘린더 +${push.calCreated}건 업로드`);
         if (push && push.taskCreated) parts.push(`할 일 +${push.taskCreated}건 업로드`);
+        // v2.1.18: 사라진 gcalId/gtaskId를 404 등으로 확인해 다시 올린 건수
+        if (res && res.calReuploaded) parts.push(`캘린더 +${res.calReuploaded}건 복구 업로드`);
+        if (res && res.taskReuploaded) parts.push(`할 일 +${res.taskReuploaded}건 복구 업로드`);
         if (res && res.doneCompleted) parts.push(`완료 처리 +${res.doneCompleted}`);
         if (res && res.doneReopened) parts.push(`완료 해제 ${res.doneReopened}`);
         if (res && res.calAdded) parts.push(`캘린더 새 일정 +${res.calAdded}`);
         if (res && res.calUpdated) parts.push(`캘린더 변경 ${res.calUpdated}`);
         if (res && res.taskAdded) parts.push(`할 일 새 항목 +${res.taskAdded}`);
         if (res && res.taskUpdated) parts.push(`할 일 변경 ${res.taskUpdated}`);
+        // v2.1.18: pull 0건인데 앱 일정이 확인되지 않을 때(다른 계정·숨긴 캘린더 등) 친절한 진단 한 줄
+        if (res && res.calDiag) parts.push(res.calDiag);
         if (parts.length) {
           console.info(`[google] 자동 동기화(${reason}) — ${parts.join(" · ")}`);
           try { gStatus(`자동 동기화됨 ${pad(new Date().getHours())}:${pad(new Date().getMinutes())} — ${parts.join(" · ")}`); } catch (_) {}
@@ -7275,8 +7449,8 @@
     if (googlePullInFlight && googlePullPromise) return googlePullPromise;
     googlePullInFlight = true;
     googlePullPromise = (async () => {
-      let calStats = { count: 0, added: 0, updated: 0, skipped: 0, changed: false };
-      let taskStats = { count: 0, added: 0, updated: 0, skipped: 0, doneCompleted: 0, doneReopened: 0, changed: false };
+      let calStats = { count: 0, added: 0, updated: 0, skipped: 0, changed: false, seenIds: new Set(), complete: false };
+      let taskStats = { count: 0, added: 0, updated: 0, skipped: 0, doneCompleted: 0, doneReopened: 0, changed: false, seenIds: new Set(), complete: false };
       const errors = [];
       if (isGcalSyncOn()) {
         try { calStats = await pullGoogleCalendarEvents(token); }
@@ -7286,13 +7460,38 @@
         try { taskStats = await pullGoogleTasks(token); }
         catch (err) { if (err && err.unauthorized) throw err; errors.push(err.message || "할 일 동기화에 실패했어요"); }
       }
+      // v2.1.18: pull 목록에 없지만 gcalId/gtaskId 가 남은 항목을 개별 GET으로 확인해,
+      // 정말 사라진 ID(404/410/cancelled/deleted)만 안전하게 재업로드한다.
+      // googlePullInFlight 락 안에서 실행되므로 동시 호출이 같은 항목을 두 번 POST 하지 않는다.
+      let reconcile = null;
+      const needCalReconcile = isGcalSyncOn() && !!calStats.complete && calStats.seenIds instanceof Set;
+      const needTaskReconcile = isGtasksSyncOn() && !!taskStats.complete && taskStats.seenIds instanceof Set;
+      if (needCalReconcile || needTaskReconcile) {
+        try {
+          reconcile = await reconcileStaleGoogleLinks(token, calStats, taskStats);
+        } catch (err) {
+          if (err && err.unauthorized) throw err; // 401 → 상위 토큰 갱신/중단 흐름
+          errors.push((err && err.message) || "Google 연동 복구에 실패했어요");
+        }
+      }
       const calChanged = !!calStats.changed;
       const taskChanged = !!taskStats.changed;
+      const reuploadedChanged = !!(reconcile && (reconcile.calReuploaded > 0 || reconcile.taskReuploaded > 0));
       const changed = calChanged || taskChanged;
       // v2.1.9: 실제로 추가·변경된 종류만 다시 그린다(스크롤·입력 중 화면 깜빡임 방지)
       if (calChanged) renderCalendarAll();
       if (taskChanged) renderTodos();
-      if (changed || !opts.auto) { updateSyncUI(); updateGoogleSyncUI(); }
+      if (changed || reuploadedChanged || !opts.auto) { updateSyncUI(); updateGoogleSyncUI(); }
+      // v2.1.18 진단: pull 결과 캘린더 0건인데 앱에는 일정이 남아 있고, reconcile 후에도 확인된 건이 부족하면
+      // (200으로 살아있는 이벤트가 다른 날짜·숨긴 캘린더에 있거나, 다른 Google 계정일 수 있음) 상태줄에 알린다.
+      let calDiag = "";
+      if (reconcile && isGcalSyncOn() && calStats.complete && calStats.count === 0) {
+        const localN = reconcile.calLocalTotal || 0;
+        const confirmedN = Math.min(localN, (reconcile.calConfirmedSeen || 0) + (reconcile.calReuploaded || 0));
+        if (localN > 0 && confirmedN < localN) {
+          calDiag = `앱 일정 ${localN}건 중 ${confirmedN}건만 확인됨 — 다른 Google 계정인지 확인`;
+        }
+      }
       // v2.1.12: 여기서 Drive 백업(scheduleAutoGdriveBackup)을 자동 예약하지 않는다.
       // 캘린더·할 일 pull 과 Drive 백업 덮어쓰기를 분리 — 빈 기기가 백업을 지우는 사고의 원인이었다.
       return {
@@ -7300,6 +7499,16 @@
         calAdded: calStats.added || 0, calUpdated: calStats.updated || 0, calSkipped: calStats.skipped || 0, calChanged,
         taskAdded: taskStats.added || 0, taskUpdated: taskStats.updated || 0, taskSkipped: taskStats.skipped || 0, taskChanged,
         doneCompleted: taskStats.doneCompleted || 0, doneReopened: taskStats.doneReopened || 0,
+        // v2.1.18: 오래된 연동 ID 복구 결과
+        calReuploaded: reconcile ? reconcile.calReuploaded : 0,
+        taskReuploaded: reconcile ? reconcile.taskReuploaded : 0,
+        calStale: reconcile ? reconcile.calStale : 0,
+        taskStale: reconcile ? reconcile.taskStale : 0,
+        calKeptAlive: reconcile ? reconcile.calKeptAlive : 0,
+        taskKeptAlive: reconcile ? reconcile.taskKeptAlive : 0,
+        calLocalTotal: reconcile ? reconcile.calLocalTotal : 0,
+        calDiag,
+        reuploaded: reuploadedChanged,
         changed, unchanged: !changed
       };
     })().finally(() => {
@@ -7354,6 +7563,9 @@
       const uploads = [];
       if (push.calOn && push.calCreated > 0) uploads.push(`캘린더 +${push.calCreated}건 업로드`);
       if (push.tasksOn && push.taskCreated > 0) uploads.push(`할 일 +${push.taskCreated}건 업로드`);
+      // v2.1.18: 사라진 연동 ID를 확인해 다시 올린 건수도 투명하게 표시
+      if (res.calReuploaded > 0) uploads.push(`캘린더 +${res.calReuploaded}건 복구 업로드`);
+      if (res.taskReuploaded > 0) uploads.push(`할 일 +${res.taskReuploaded}건 복구 업로드`);
       const uploadPrefix = uploads.length ? `${uploads.join(" · ")} · ` : "";
       const calPart = res.calOn ? `캘린더 ${res.cal}건` : "캘린더 꺼짐";
       const taskPart = res.tasksOn ? `할 일 ${res.tasks}건` : "Tasks 꺼짐";
@@ -7366,13 +7578,16 @@
       if (push.calOn && push.calFailed > 0) pushErrors.push(`캘린더 ${push.calFailed}건 업로드 실패`);
       if (push.tasksOn && push.taskFailed > 0) pushErrors.push(`할 일 ${push.taskFailed}건 업로드 실패`);
       const allErrors = pushErrors.concat(res.errors || []);
+      const diagSuffix = res.calDiag ? ` · ${res.calDiag}` : "";
       if (allErrors.length) {
-        gStatus(`${uploadPrefix}${calPart} · ${taskPart} — ${allErrors[0]}`);
+        gStatus(`${uploadPrefix}${calPart} · ${taskPart} — ${allErrors[0]}${diagSuffix}`);
       } else {
-        gStatus(`${uploadPrefix}${calPart} · ${taskPart}${doneSuffix} 동기화됨${backedUp ? " · Drive 백업 완료" : (backupNote ? ` · ${backupNote}` : "")}`);
+        gStatus(`${uploadPrefix}${calPart} · ${taskPart}${doneSuffix} 동기화됨${backedUp ? " · Drive 백업 완료" : (backupNote ? ` · ${backupNote}` : "")}${diagSuffix}`);
         triggerHaptic(18);
-        showToast(uploads.length ? "기존 항목을 Google에 올리고 동기화를 마쳤어요"
-          : (res.doneCompleted > 0 ? `Google에서 완료한 할 일 ${res.doneCompleted}건을 반영했어요` : "Google 동기화를 마쳤어요"));
+        const reuploadCount = (res.calReuploaded || 0) + (res.taskReuploaded || 0);
+        showToast(reuploadCount > 0 ? `사라진 Google 연동 ${reuploadCount}건을 복구해 다시 올렸어요`
+          : (uploads.length ? "기존 항목을 Google에 올리고 동기화를 마쳤어요"
+          : (res.doneCompleted > 0 ? `Google에서 완료한 할 일 ${res.doneCompleted}건을 반영했어요` : "Google 동기화를 마쳤어요")));
       }
       updateGdriveUI();
     } catch (err) {

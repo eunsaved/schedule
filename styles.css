@@ -5611,27 +5611,7 @@ html[data-theme="retro"] .folder-name-input {
   -webkit-appearance: none;
   appearance: none;
 }
-.note-toggle-del {
-  position: relative;
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #64748B;
-  opacity: 0.28;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: opacity var(--dur-fast) ease, transform 0.18s var(--spring), color 0.18s ease, background-color 0.18s ease;
-}
-.note-toggle-del svg { width: 13px; height: 13px; }
-.note-toggle-head:hover .note-toggle-del,
-.note-toggle-card:focus-within .note-toggle-del { opacity: 0.9; }
-.note-toggle-del:active { opacity: 1; transform: scale(0.9); background: rgba(242, 85, 107, 0.12); color: #f2556b; }
+/* v2.1.18: .note-toggle-del 제거 — 토글은 제목 맨 앞 Backspace로만 삭제/해제한다 */
 .note-toggle-body-wrap {
   display: grid;
   grid-template-rows: 1fr;
@@ -6078,7 +6058,6 @@ html[data-theme="retro"] .note-body-input,
 html[data-theme="retro"] .note-toggle-body { color: #2a3543; }
 html[data-theme="retro"] .note-toggle-title { color: #1c2430; }
 html[data-theme="retro"] .note-toggle-chev { color: #3a4a5e; }
-html[data-theme="retro"] .note-toggle-del { color: #7d8793; }
 html[data-theme="retro"] .note-title-input::placeholder,
 html[data-theme="retro"] .note-body-input::placeholder,
 html[data-theme="retro"] .note-toggle-title::placeholder,
@@ -8257,7 +8236,6 @@ html[data-theme="mintchoco"] .note-body-input::placeholder,
 html[data-theme="mintchoco"] .note-toggle-title::placeholder,
 html[data-theme="mintchoco"] .note-toggle-body::placeholder { color: var(--tw-muted); opacity: 0.78; }
 html[data-theme="mintchoco"] .note-toggle-chev { background: transparent; color: var(--tw-deep); }
-html[data-theme="mintchoco"] .note-toggle-del { color: var(--tw-muted); }
 html[data-theme="mintchoco"] .note-mini-tri { color: var(--tw-ink); }
 html[data-theme="mintchoco"] .note-tool-pill { background: var(--tw-mist); }
 html[data-theme="mintchoco"] .note-tool-btn { color: var(--tw-deep); }
@@ -8427,7 +8405,6 @@ html[data-theme="rosegreen"] .note-body-input::placeholder,
 html[data-theme="rosegreen"] .note-toggle-title::placeholder,
 html[data-theme="rosegreen"] .note-toggle-body::placeholder { color: var(--tw-muted); opacity: 0.72; }
 html[data-theme="rosegreen"] .note-toggle-chev { background: transparent; color: var(--tw-deep); }
-html[data-theme="rosegreen"] .note-toggle-del { color: var(--tw-muted); }
 html[data-theme="rosegreen"] .note-mini-tri { color: var(--tw-ink); }
 html[data-theme="rosegreen"] .note-tool-pill { background: var(--tw-mist); }
 html[data-theme="rosegreen"] .note-tool-btn { color: var(--tw-deep); }
