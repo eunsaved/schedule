@@ -30,7 +30,10 @@
     // v2.1.0: 애플 메모 스타일 편집기 아이콘
     dots: `<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>`,
     undo: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7.5L4.5 12 9 16.5"/><path d="M4.5 12h9.2a5.8 5.8 0 0 1 5.8 5.8v.7"/></svg>`,
-    checklist: `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="7.5" r="2"/><circle cx="5" cy="16.5" r="2"/><path d="M10.5 7.5h9M10.5 16.5h9"/></svg>`
+    checklist: `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="7.5" r="2"/><circle cx="5" cy="16.5" r="2"/><path d="M10.5 7.5h9M10.5 16.5h9"/></svg>`,
+    // v2.1.14: 애플 메모 스타일 목록 아이콘 (구분점 · 숫자)
+    bulletList: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.6" cy="6.5" r="1.55" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.55" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1.55" fill="currentColor" stroke="none"/><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/></svg>`,
+    numberList: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><text x="1.2" y="7.6" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">1</text><text x="1.2" y="13.7" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">2</text><text x="1.2" y="19.8" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">3</text><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/></svg>`
   };
 
   const MOODS = [
@@ -517,7 +520,9 @@
     ".note-mini-toggle-head", ".note-toggle-add", ".note-toggle-chev", ".note-toggle-del",
     ".note-ctx-item", ".note-ctx-folder", ".note-ctx-back",
     // v2.1.0: 애플 메모 스타일 편집기 버튼
-    ".note-round-btn", ".note-tool-btn"
+    ".note-round-btn", ".note-tool-btn",
+    // v2.1.14: 하단 도구 바 플로팅 팝오버 항목
+    ".note-tool-pop-item"
   ].join(",");
   // Never lay a native-switch overlay over scrollable grid cells.
   const NO_HAPTIC_OVERLAY_SELECTOR = ".day-cell, .week-day-tile, .mood-day";
@@ -3141,11 +3146,11 @@
             const tTitle = esc(String(t.title || "").trim() || "토글");
             const tBody = String(t.body || "").trim();
             if (!tBody) {
-              return `<div class="note-mini-toggle is-static"><span class="note-mini-static-row">${tTitle}</span></div>`;
+              return `<div class="note-mini-toggle is-static"><span class="note-mini-static-row"><span class="note-mini-tri" aria-hidden="true"></span>${tTitle}</span></div>`;
             }
             return `<div class="note-mini-toggle" data-minitgl="${i}">
               <button type="button" class="note-mini-toggle-head" data-notetoggle="${i}" aria-expanded="false">
-                <span class="note-mini-chev" aria-hidden="true">${ICONS.chevR}</span>
+                <span class="note-mini-tri" aria-hidden="true"></span>
                 <span class="note-mini-title">${tTitle}</span>
               </button>
               <div class="note-mini-body"><div class="note-mini-body-inner">${esc(tBody)}</div></div>
@@ -3682,6 +3687,56 @@
   let noteOptionsOpen = false;
   let noteEditingStamp = Date.now();
 
+  // ===== v2.1.14: 메모 하단 도구 바 플로팅 팝오버 (+ 추가 / 목록) =====
+  let noteToolPop = null; // "add" | "list" | null
+  const notePopTimers = { add: 0, list: 0 };
+
+  function noteToolPopEls(which) {
+    return which === "add"
+      ? { pop: document.getElementById("ntAddMenu"), btn: document.getElementById("ntAddMenuBtn") }
+      : { pop: document.getElementById("ntListMenu"), btn: document.getElementById("ntListMenuBtn") };
+  }
+
+  function setNoteToolPop(which) {
+    which = which === "add" || which === "list" ? which : null;
+    if (noteToolPop === which) return;
+    const prev = noteToolPop;
+    if (prev) {
+      const prevEls = noteToolPopEls(prev);
+      clearTimeout(notePopTimers[prev]);
+      if (prevEls.pop) {
+        prevEls.pop.classList.remove("open");
+        notePopTimers[prev] = setTimeout(() => {
+          if (noteToolPop !== prev && prevEls.pop) prevEls.pop.hidden = true;
+        }, 180);
+      }
+      if (prevEls.btn) prevEls.btn.setAttribute("aria-expanded", "false");
+    }
+    noteToolPop = which;
+    if (which) {
+      const els = noteToolPopEls(which);
+      if (els.pop) {
+        clearTimeout(notePopTimers[which]);
+        els.pop.hidden = false;
+        els.pop.classList.remove("open");
+        void els.pop.offsetWidth;
+        els.pop.classList.add("open");
+        refreshHapticOverlays();
+      }
+      if (els.btn) els.btn.setAttribute("aria-expanded", "true");
+    }
+  }
+
+  function closeNoteToolPopNow() {
+    noteToolPop = null;
+    ["add", "list"].forEach((w) => {
+      const els = noteToolPopEls(w);
+      clearTimeout(notePopTimers[w]);
+      if (els.pop) { els.pop.classList.remove("open"); els.pop.hidden = true; }
+      if (els.btn) els.btn.setAttribute("aria-expanded", "false");
+    });
+  }
+
   function noteTakeSnap() {
     const t = document.getElementById("ntTitle");
     const b = document.getElementById("ntBody");
@@ -3850,6 +3905,7 @@
     const bd = document.getElementById("ntOptionsBackdrop");
     const btn = document.getElementById("ntMoreBtn");
     if (!pop || !bd) return;
+    if (open) setNoteToolPop(null); // v2.1.14: 설정 팝오버가 열리면 하단 도구 팝오버는 닫는다
     noteOptionsOpen = !!open;
     pop.hidden = !open;
     bd.hidden = !open;
@@ -3877,10 +3933,224 @@
     if (lbl) lbl.textContent = selectedNoteFolderId ? noteFolderName(selectedNoteFolderId) : "미분류";
   }
 
+  // ===== v2.1.14: 애플 메모 스타일 구분점(• ) · 숫자(1. ) 목록 =====
+  // 본문(#ntBody)과 토글 본문(.note-toggle-body) 모두 같은 순수 함수 헬퍼로 동작한다.
+  const NOTE_BULLET_PREFIX = "• ";
+
+  function noteListLineStart(text, pos) {
+    return text.lastIndexOf("\n", Math.max(0, pos - 1)) + 1;
+  }
+  function noteListLineEnd(text, pos) {
+    const nl = text.indexOf("\n", pos);
+    return nl === -1 ? text.length : nl;
+  }
+  function noteListParseLine(line) {
+    const b = /^•( |$)/.exec(line);
+    if (b) return { type: "bullet", num: 0, prefixLen: b[0].length };
+    const n = /^(\d+)\.( |$)/.exec(line);
+    if (n) return { type: "number", num: parseInt(n[1], 10), prefixLen: n[0].length };
+    return { type: "none", num: 0, prefixLen: 0 };
+  }
+  function noteListPrevNumber(text, lineStart) {
+    if (lineStart <= 0) return 0;
+    const prevEnd = lineStart - 1;
+    const prevStart = text.lastIndexOf("\n", prevEnd - 1) + 1;
+    const info = noteListParseLine(text.slice(prevStart, prevEnd));
+    return info.type === "number" ? info.num : 0;
+  }
+  function noteListRenumberFollowing(text, lineStart, startNum) {
+    let out = text;
+    let pos = lineStart;
+    let num = startNum;
+    while (pos < out.length) {
+      const le = noteListLineEnd(out, pos);
+      const line = out.slice(pos, le);
+      const info = noteListParseLine(line);
+      if (info.type !== "number") break;
+      const newLine = `${num}. ` + line.slice(info.prefixLen);
+      out = out.slice(0, pos) + newLine + out.slice(le);
+      pos += newLine.length;
+      if (out.charAt(pos) !== "\n") break;
+      pos += 1;
+      num += 1;
+    }
+    return out;
+  }
+  // 목록 메뉴(구분점 / 숫자) 선택 — 현재 커서가 있는 줄에 마커를 삽입·교체·해제(토글)
+  function noteApplyListType(text, caret, type) {
+    caret = Math.max(0, Math.min(Number(caret) || 0, text.length));
+    const ls = noteListLineStart(text, caret);
+    const le = noteListLineEnd(text, caret);
+    const line = text.slice(ls, le);
+    const info = noteListParseLine(line);
+    const off = caret - ls;
+    let newLine = line;
+    let newCaret = caret;
+    if (type === "bullet") {
+      if (info.type === "bullet") {
+        newLine = line.slice(info.prefixLen);
+        newCaret = ls + Math.max(0, off - info.prefixLen);
+      } else if (info.type === "number") {
+        newLine = NOTE_BULLET_PREFIX + line.slice(info.prefixLen);
+        newCaret = ls + Math.max(NOTE_BULLET_PREFIX.length, off - info.prefixLen + NOTE_BULLET_PREFIX.length);
+      } else {
+        newLine = NOTE_BULLET_PREFIX + line;
+        newCaret = ls + off + NOTE_BULLET_PREFIX.length;
+      }
+    } else if (type === "number") {
+      if (info.type === "number") {
+        newLine = line.slice(info.prefixLen);
+        newCaret = ls + Math.max(0, off - info.prefixLen);
+      } else {
+        const prevNum = noteListPrevNumber(text, ls);
+        const marker = `${prevNum > 0 ? prevNum + 1 : 1}. `;
+        if (info.type === "bullet") {
+          newLine = marker + line.slice(info.prefixLen);
+          newCaret = ls + Math.max(marker.length, off - info.prefixLen + marker.length);
+        } else {
+          newLine = marker + line;
+          newCaret = ls + off + marker.length;
+        }
+      }
+    } else {
+      return { text, caret };
+    }
+    return { text: text.slice(0, ls) + newLine + text.slice(le), caret: Math.min(newCaret, ls + newLine.length) };
+  }
+  // Enter — 목록 줄이면 다음 줄에 마커 자동 삽입 + 번호 재정렬, 빈 목록 줄이면 마커를 지우고 목록 종료
+  function noteApplyListEnter(text, caret) {
+    caret = Math.max(0, Math.min(Number(caret) || 0, text.length));
+    const ls = noteListLineStart(text, caret);
+    const le = noteListLineEnd(text, caret);
+    const line = text.slice(ls, le);
+    const info = noteListParseLine(line);
+    if (info.type === "none") return { text, caret, handled: false };
+    if (caret < ls + info.prefixLen) return { text, caret, handled: false };
+    const rest = line.slice(info.prefixLen);
+    if (!rest.trim()) {
+      return { text: text.slice(0, ls) + text.slice(le), caret: ls, handled: true };
+    }
+    const marker = info.type === "bullet" ? NOTE_BULLET_PREFIX : `${info.num + 1}. `;
+    let out = text.slice(0, caret) + "\n" + marker + text.slice(caret);
+    const newCaret = caret + 1 + marker.length;
+    if (info.type === "number") {
+      const nlAfter = out.indexOf("\n", newCaret);
+      if (nlAfter !== -1) out = noteListRenumberFollowing(out, nlAfter + 1, info.num + 2);
+    }
+    return { text: out, caret: newCaret, handled: true };
+  }
+  // iOS Safari 폴백 — 한글 조합 직후 개행이 keydown 없이 input(insertLineBreak)으로 들어온 경우, 이미 삽입된 개행을 정리
+  function noteApplyListLineBreak(text, caret) {
+    caret = Math.max(0, Math.min(Number(caret) || 0, text.length));
+    if (caret <= 0 || text.charAt(caret - 1) !== "\n") return { text, caret, handled: false };
+    const nlPos = caret - 1;
+    const ls = noteListLineStart(text, nlPos);
+    const prevLine = text.slice(ls, nlPos);
+    const info = noteListParseLine(prevLine);
+    if (info.type === "none") return { text, caret, handled: false };
+    const rest = prevLine.slice(info.prefixLen);
+    if (!rest.trim()) {
+      return { text: text.slice(0, ls) + text.slice(caret), caret: ls, handled: true };
+    }
+    const marker = info.type === "bullet" ? NOTE_BULLET_PREFIX : `${info.num + 1}. `;
+    let out = text.slice(0, caret) + marker + text.slice(caret);
+    if (info.type === "number") {
+      const nlAfter = out.indexOf("\n", caret);
+      if (nlAfter !== -1) out = noteListRenumberFollowing(out, nlAfter + 1, info.num + 2);
+    }
+    return { text: out, caret: caret + marker.length, handled: true };
+  }
+
+  let noteListLastField = null;
+  function bindNoteListTarget(el) {
+    if (!el || el._noteListTargetBound) return;
+    el._noteListTargetBound = true;
+    const remember = () => { noteListLastField = el; };
+    el.addEventListener("focus", remember);
+    el.addEventListener("pointerdown", remember, { passive: true });
+    el.addEventListener("click", remember);
+    el.addEventListener("keyup", remember);
+  }
+  function noteListTargetField() {
+    const ae = document.activeElement;
+    if (ae && (ae.id === "ntBody" || (ae.classList && ae.classList.contains("note-toggle-body")))) return ae;
+    if (noteListLastField && document.contains(noteListLastField)) return noteListLastField;
+    return document.getElementById("ntBody");
+  }
+  // 목록 동작(메뉴 선택·Enter)은 한 번에 한 단계의 실행 취소가 되도록 변경 직전 상태를 정확히 쌓고 현재 상태로 커밋한다.
+  function noteListApplyResult(el, res, preSnap) {
+    noteUndoStack.push(preSnap || noteTakeSnap());
+    if (noteUndoStack.length > 80) noteUndoStack.shift();
+    el.value = res.text;
+    try { el.setSelectionRange(res.caret, res.caret); } catch (_) {}
+    if (el.id !== "ntBody" && el.classList.contains("note-toggle-body")) {
+      const i = Number(el.dataset.tglidx);
+      if (editingToggles[i]) editingToggles[i].body = el.value;
+    }
+    autoGrowTextarea(el);
+    noteUndoCommit();
+    scheduleNoteAutosave();
+  }
+  function bindNoteListField(el) {
+    if (!el || el._noteListBound) return;
+    el._noteListBound = true;
+    el.addEventListener("compositionstart", () => { el._noteComposing = true; });
+    el.addEventListener("compositionend", () => {
+      el._noteComposing = false;
+      el._noteCompositionEndAt = Date.now();
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.isComposing || e.keyCode === 229 || el._noteComposing) return;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      if (start == null) return;
+      const caret = start === end ? start : Math.min(start, end);
+      const res = noteApplyListEnter(el.value, caret);
+      if (!res.handled) return;
+      e.preventDefault();
+      el._noteEnterHandledAt = Date.now();
+      noteListApplyResult(el, res);
+    });
+    el.addEventListener("input", (e) => {
+      if (e.inputType !== "insertLineBreak") return;
+      if (el._noteComposing || e.isComposing) return;
+      if (el._noteEnterHandledAt && Date.now() - el._noteEnterHandledAt < 400) return;
+      const caret = typeof el.selectionStart === "number" ? el.selectionStart : null;
+      if (caret == null) return;
+      const withBreak = el.value;
+      const res = noteApplyListLineBreak(withBreak, caret);
+      if (!res.handled) return;
+      // 브라우저가 이미 넣은 개행을 빼고 Enter 직전 상태를 스냅샷으로 넘긴다
+      const preText = withBreak.slice(0, caret - 1) + withBreak.slice(caret);
+      el.value = preText;
+      const preSnap = noteTakeSnap();
+      noteListApplyResult(el, res, preSnap);
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation(); // 뒤이은 일반 input 핸들러가 같은 입력을 또 처리하지 않게
+    });
+  }
+  function applyNoteListFromMenu(type) {
+    const el = noteListTargetField();
+    setNoteToolPop(null);
+    if (!el) return;
+    const before = el.value;
+    const caret = typeof el.selectionStart === "number" ? el.selectionStart : before.length;
+    const res = noteApplyListType(before, caret, type);
+    if (res.text !== before) {
+      noteListApplyResult(el, res);
+      try { el.focus({ preventScroll: true }); } catch (_) { try { el.focus(); } catch (_) {} }
+      try { el.setSelectionRange(res.caret, res.caret); } catch (_) {}
+    } else {
+      try { el.focus({ preventScroll: true }); } catch (_) { try { el.focus(); } catch (_) {} }
+      try { el.setSelectionRange(res.caret, res.caret); } catch (_) {}
+    }
+    triggerHaptic(8);
+  }
+
   function autoGrowTextarea(el) {
     if (!el) return;
     el.style.height = "auto";
-    const min = el.id === "ntBody" ? 150 : (el.classList.contains("note-toggle-body") ? 42 : 0);
+    const min = el.id === "ntBody" ? 150 : (el.classList.contains("note-toggle-body") ? 30 : 0);
     const next = Math.max(el.scrollHeight || 0, min);
     el.style.height = `${next}px`;
   }
@@ -3891,7 +4161,7 @@
     document.querySelectorAll("#ntToggleList .note-toggle-body").forEach((ta) => autoGrowTextarea(ta));
   }
 
-  function renderNoteToggles(focusIndex) {
+  function renderNoteToggles(focusIndex, freshIndex) {
     const list = document.getElementById("ntToggleList");
     if (!list) return;
     if (!editingToggles.length) {
@@ -3901,16 +4171,18 @@
     }
     list.innerHTML = editingToggles.map((t, i) => {
       const open = t.open !== false;
+      const isFresh = i === freshIndex;
+      // v2.1.14: 노션 스타일 — 테두리·배경·그림자 없는 플랫 인라인 토글 (작은 단색 삼각형 + 투명 제목/본문)
       return `
-        <div class="note-toggle-card glass ${open ? "" : "collapsed"}" data-tglicard="${i}">
+        <div class="note-toggle-card ${open ? "" : "collapsed"}${isFresh ? " is-new" : ""}" data-tglicard="${i}">
           <div class="note-toggle-head">
-            <button type="button" class="note-toggle-chev" data-tglchev="${i}" aria-expanded="${open ? "true" : "false"}" aria-label="${open ? "접기" : "펼치기"}">${ICONS.chevDown}</button>
-            <input type="text" class="note-toggle-title" data-tglfield="title" data-tglidx="${i}" placeholder="토글 제목…" value="${esc(t.title || "")}" autocomplete="off" autocorrect="off" enterkeyhint="next" aria-label="토글 제목">
+            <button type="button" class="note-toggle-chev" data-tglchev="${i}" aria-expanded="${open ? "true" : "false"}" aria-label="${open ? "접기" : "펼치기"}"><span class="note-toggle-tri" aria-hidden="true"></span></button>
+            <input type="text" class="note-toggle-title" data-tglfield="title" data-tglidx="${i}" placeholder="토글 제목" value="${esc(t.title || "")}" autocomplete="off" autocorrect="off" enterkeyhint="next" aria-label="토글 제목">
             <button type="button" class="note-toggle-del" data-tgldel="${i}" aria-label="토글 삭제">${ICONS.close}</button>
           </div>
           <div class="note-toggle-body-wrap">
             <div class="note-toggle-body-inner">
-              <textarea class="note-toggle-body" data-tglfield="body" data-tglidx="${i}" placeholder="숨겨 둘 내용을 적어 보세요…" rows="2" aria-label="토글 내용">${esc(t.body || "")}</textarea>
+              <textarea class="note-toggle-body" data-tglfield="body" data-tglidx="${i}" placeholder="토글 안 내용을 입력하세요" rows="1" aria-label="토글 내용">${esc(t.body || "")}</textarea>
             </div>
           </div>
         </div>`;
@@ -3935,6 +4207,8 @@
         triggerHaptic(8);
       });
     });
+    // v2.1.14: 토글 본문에도 구분점·숫자 목록 기능을 붙인다 (일반 input 핸들러보다 먼저 등록해 IME 폴백이 먼저 돌게)
+    list.querySelectorAll(".note-toggle-body").forEach((ta) => { bindNoteListField(ta); bindNoteListTarget(ta); });
     list.querySelectorAll("[data-tglfield]").forEach((el) => {
       const i = Number(el.dataset.tglidx);
       const field = el.dataset.tglfield;
@@ -3958,6 +4232,14 @@
     });
     list.querySelectorAll(".note-toggle-body").forEach((ta) => autoGrowTextarea(ta));
     refreshHapticOverlays();
+    if (typeof freshIndex === "number") {
+      // v2.1.14: 새 토글은 살짝 접힌 상태로 그려졌다가 부드럽게 열리며 나타난다
+      const fresh = list.querySelector(`.note-toggle-card[data-tglicard="${freshIndex}"]`);
+      if (fresh) {
+        requestAnimationFrame(() => requestAnimationFrame(() => fresh.classList.remove("collapsed")));
+        fresh.addEventListener("animationend", () => fresh.classList.remove("is-new"), { once: true });
+      }
+    }
     if (typeof focusIndex === "number") {
       const target = list.querySelector(`.note-toggle-title[data-tglidx="${focusIndex}"]`);
       if (target) {
@@ -3970,15 +4252,18 @@
     }
   }
 
-  document.getElementById("ntToggleAddBtn").addEventListener("click", () => {
+  function addNoteToggleFromMenu() {
+    setNoteToolPop(null);
     noteUndoPushCurrent();
     editingToggles.push({ id: uid("tgl"), title: "", body: "", open: true });
-    renderNoteToggles(editingToggles.length - 1);
+    renderNoteToggles(editingToggles.length - 1, editingToggles.length - 1);
     noteUndoCommit();
     scheduleNoteAutosave(); // v2.1.3: 토글 추가도 자동저장
     triggerHaptic(10);
-  });
+  }
 
+  bindNoteListField(document.getElementById("ntBody"));
+  bindNoteListTarget(document.getElementById("ntBody"));
   document.getElementById("ntBody").addEventListener("input", (e) => {
     noteUndoOnInput("body");
     autoGrowTextarea(e.target);
@@ -4028,6 +4313,8 @@
     renderNoteFolderPicker();
     renderNoteToggles();
     setNoteOptionsOpen(false);
+    closeNoteToolPopNow();
+    noteListLastField = document.getElementById("ntBody");
     noteResetUndo();
     const sheet = document.getElementById("noteSheet");
     sheet._hideToken = (sheet._hideToken || 0) + 1;
@@ -4097,8 +4384,49 @@
     setIc("ntMoreIcon", ICONS.dots);
     setIc("ntDoneIcon", ICONS.check);
     setIc("ntDoneIconBottom", ICONS.check);
-    setIc("ntToolToggleIcon", ICONS.checklist);
+    setIc("ntToolAddIcon", ICONS.plus);
+    setIc("ntToolListIcon", ICONS.bulletList);
+    setIc("ntPopBulletIc", ICONS.bulletList);
+    setIc("ntPopNumberIc", ICONS.numberList);
     setIc("ntToolFolderIcon", ICONS.folder);
+    // v2.1.14: + 추가 팝오버 / 목록 팝오버 버튼
+    const addMenuBtn = document.getElementById("ntAddMenuBtn");
+    if (addMenuBtn) addMenuBtn.addEventListener("click", () => {
+      setNoteOptionsOpen(false);
+      setNoteToolPop(noteToolPop === "add" ? null : "add");
+      triggerHaptic(8);
+    });
+    const listMenuBtn = document.getElementById("ntListMenuBtn");
+    if (listMenuBtn) listMenuBtn.addEventListener("click", () => {
+      setNoteOptionsOpen(false);
+      setNoteToolPop(noteToolPop === "list" ? null : "list");
+      triggerHaptic(8);
+    });
+    const addToggleItem = document.getElementById("ntAddToggleItem");
+    if (addToggleItem) addToggleItem.addEventListener("click", () => { addNoteToggleFromMenu(); });
+    document.querySelectorAll("[data-listact]").forEach((b) => {
+      b.addEventListener("click", () => { applyNoteListFromMenu(b.dataset.listact); });
+    });
+    const noteScroll = document.getElementById("notePageScroll");
+    if (noteScroll) noteScroll.addEventListener("scroll", () => { if (noteToolPop) setNoteToolPop(null); }, { passive: true });
+    document.addEventListener("keydown", (e) => {
+      if ((e.key === "Escape" || e.key === "Esc") && noteToolPop) {
+        // 팝오버만 닫는다 — 뒤에 등록된 전역 Escape 핸들러가 편집기까지 닫지 않게 막는다
+        e.preventDefault();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        setNoteToolPop(null);
+      }
+    });
+    const noteSheetEl = document.getElementById("noteSheet");
+    if (noteSheetEl) noteSheetEl.addEventListener("click", (e) => {
+      if (!noteToolPop) return;
+      const path = e.composedPath ? e.composedPath() : [];
+      const keep = ["ntAddMenu", "ntListMenu", "ntAddMenuBtn", "ntListMenuBtn"]
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      if (keep.some((el) => path.includes(el))) return;
+      setNoteToolPop(null);
+    });
     const moreBtn = document.getElementById("ntMoreBtn");
     if (moreBtn) moreBtn.addEventListener("click", () => {
       setNoteOptionsOpen(!noteOptionsOpen);
