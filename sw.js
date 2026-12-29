@@ -1,10 +1,10 @@
-// 일정 PWA service worker — schedule-pwa-v41
-// build: 2026-12-29 (v2.1.19 · 토글 본문 안내문구(내용 입력) + 토글 본문 맨 앞 Backspace 삭제/풀기)
+// 일정 PWA service worker — schedule-pwa-v42
+// build: 2026-12-29 (v2.1.20 · 톱니바퀴 상태 점 제거 · 류류체 삭제 · 신규 폰트 5종 추가·가나다 순 정렬)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
-// · Fonts: cache-first — SUIT(기본)는 install precache, 손글씨 3종은 runtime cache(처음 쓸 때 한 번만 다운로드)
+// · Fonts: cache-first — SUIT(기본)는 install precache, 손글씨 7종은 runtime cache(처음 쓸 때 한 번만 다운로드)
 // · Icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v41';
+const CACHE = 'schedule-pwa-v42';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v5-192.png',
@@ -39,7 +39,7 @@ function isNavigation(request, url) {
     (request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(url.pathname));
 }
 
-// 버전 쿼리(?v=41)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
+// 버전 쿼리(?v=42)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
 function cacheKeyFor(url) {
   return new URL(url.pathname, self.location.origin).href;
 }
@@ -98,7 +98,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // v2.1.17: /fonts/ → runtime cache-first.
-  // 손글씨 폰트 3종(합계 약 8.6MB)은 install precache(STATIC_ASSETS)에 넣지 않는다 — 첫 로딩이 느려지므로
+  // 손글씨 폰트 7종(합계 약 10MB)은 install precache(STATIC_ASSETS)에 넣지 않는다 — 첫 로딩이 느려지므로
   // 설정 폰트 목록을 열어 실제로 요청될 때 한 번만 받아 캐시에 넣고, 이후엔 오프라인/재실행에서도 즉시 쓴다.
   if (/\/fonts\//.test(url.pathname)) {
     e.respondWith(

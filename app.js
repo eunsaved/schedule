@@ -1142,8 +1142,6 @@
   }
 
   function updateSyncUI() {
-    const dot = document.getElementById("syncDot");
-    if (dot) dot.classList.remove("busy", "warn");
     const evs = readPrefix("ev:").length;
     const todos = readPrefix("todo:").length;
     const diaries = readPrefix("diary:").length;
@@ -7722,17 +7720,23 @@
     });
   });
 
-  // ===== v2.1.17: 폰트 선택 (기본 SUIT + 손글씨 3종) =====
+  // ===== v2.1.17: 폰트 선택 (기본 SUIT + 손글씨 7종) =====
   // html[data-font] + CSS 변수 --font 로 앱 전체(버튼·입력칸·시트 포함)에 적용되고 cfg:font 에 저장된다.
-  // SUIT는 속성 없음(= suit) — 기존 좁은 자간 그대로, 손글씨 3종은 CSS에서 자간을 풀어 준다.
+  // SUIT는 속성 없음(= suit) — 기존 좁은 자간 그대로, 손글씨 7종은 CSS에서 자간을 풀어 준다.
+  // v2.1.20: 가나다 순 → 영문(SUIT) (표준 한국어 localeCompare("ko") 순서). 온글잎 류류체는 삭제.
   const FONT_OPTIONS = [
-    { id: "suit", name: "SUIT" },
+    { id: "polfairness", name: "그리운 경찰공평체" },
+    { id: "mongtori", name: "그리운 몽토리체" },
+    { id: "sejonggeulggot", name: "세종글꽃체" },
     { id: "omyu", name: "오뮤 다예쁨체" },
-    { id: "ryuryu", name: "온글잎 류류체" },
-    { id: "parkdahyun", name: "온글잎 박다현체" }
+    { id: "parkdahyun", name: "온글잎 박다현체" },
+    { id: "corncorn", name: "온글잎 콘콘체" },
+    { id: "rixwatermelon", name: "Rix X 수박양" },
+    { id: "suit", name: "SUIT" }
   ];
   const FONT_STORAGE_KEY = "cfg:font";
   function applyFont(fontId) {
+    // v2.1.20: 삭제된 폰트(예: 저장된 "ryuryu")나 알 수 없는 값은 안전하게 기본 "suit"로 fallback
     const id = FONT_OPTIONS.some((f) => f.id === fontId) ? fontId : "suit";
     if (id === "suit") document.documentElement.removeAttribute("data-font");
     else document.documentElement.setAttribute("data-font", id);
