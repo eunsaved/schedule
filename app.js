@@ -282,7 +282,7 @@
         const item = getTrashItems().find((x) => x.id === btn.dataset.trashpurge);
         if (!item) return;
         openConfirmDelete({
-          title: "정말 삭제하시겠습니까?",
+          title: "영구 삭제할까요?",
           message: "이 항목을 영구 삭제하면 되돌릴 수 없어요.",
           confirmText: "영구 삭제",
           onConfirm: () => {
@@ -346,14 +346,17 @@
   }
 
   // ===== v2.0.4: Reusable confirm-delete modal (red destructive button LEFT, 취소 RIGHT) =====
+  // v2.1.22: 기본 제목 ‘삭제할까요?’ — 모든 삭제 경로가 이 확인 창을 거친다. 열 때 가벼운 햅틱.
   function openConfirmDelete(opts) {
     const o = opts || {};
-    document.getElementById("confirmDeleteTitle").textContent = o.title || "정말 삭제하시겠습니까?";
+    document.getElementById("confirmDeleteTitle").textContent = o.title || "삭제할까요?";
     document.getElementById("confirmDeleteSub").textContent = o.message || "삭제한 항목은 휴지통에 30일간 보관된 후 영구 삭제돼요.";
     document.getElementById("confirmDeleteOkBtn").textContent = o.confirmText || "삭제";
     confirmAction = typeof o.onConfirm === "function" ? o.onConfirm : null;
     document.getElementById("confirmDeleteModal").classList.add("open");
     refreshHapticOverlays();
+    iosHapticPulse(); // v2.1.22: 확인 창이 열릴 때 가벼운 햅틱
+    triggerHaptic(8);
   }
 
   function closeConfirmDelete() {
@@ -361,8 +364,15 @@
     confirmAction = null;
   }
 
-  document.getElementById("confirmDeleteCancelBtn").addEventListener("click", closeConfirmDelete);
+  // v2.1.22: 취소·삭제 버튼 모두 클릭 시 햅틱(오버레이 + 직접 펄스 + 진동)을 빠짐없이 울린다.
+  document.getElementById("confirmDeleteCancelBtn").addEventListener("click", () => {
+    iosHapticPulse();
+    triggerHaptic(10);
+    closeConfirmDelete();
+  });
   document.getElementById("confirmDeleteOkBtn").addEventListener("click", () => {
+    iosHapticPulse();
+    triggerHaptic(16);
     const fn = confirmAction;
     closeConfirmDelete();
     if (fn) fn();
@@ -507,7 +517,7 @@
     ".dock-btn", ".fab", ".primary-btn", ".secondary-btn", ".danger-btn", ".sync-btn", ".icon-btn",
     ".sheet-nav-btn", ".sheet-delete-btn", ".subtask-add-btn", ".subtask-del", ".link-btn",
     ".cal-view-btn", ".today-pill", ".seg-btn", ".add-circle-btn", ".diary-write-toggle",
-    ".diary-more-btn", ".diary-menu-item", ".confirm-danger-btn", ".trash-restore-btn",
+    ".diary-more-btn", ".diary-menu-item", ".confirm-danger-btn", ".confirm-cancel-btn", ".trash-restore-btn",
     ".trash-purge-btn", ".trash-empty-btn", ".check-ring", ".mini-del-btn",
     ".mood-btn", ".sec-add-btn", ".cat-chip", ".tint-opt", ".toggle",
     ".ios-switch", ".prio-cycle-btn",
@@ -1981,14 +1991,21 @@
   document.getElementById("evDeleteBtn").addEventListener("click", () => {
     if (!editingEventId) return;
     const key = `ev:${editingEventId}`;
-    let title = "";
-    let gcalId = "";
-    try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gcalId = old.gcalId || ""; } catch (_) {}
-    moveToTrash(key, "event", title);
-    if (gcalId) deleteEventFromGoogle(gcalId); // v2.0.7: moving to trash also deletes it in Google Calendar
-    closeSheet("eventSheet");
-    renderCalendarAll();
-    showToast("일정을 삭제했어요");
+    // v2.1.22: 바로 삭제하지 않고 ‘삭제할까요?’ 확인 창을 거친다
+    openConfirmDelete({
+      title: "삭제할까요?",
+      onConfirm: () => {
+        let title = "";
+        let gcalId = "";
+        try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gcalId = old.gcalId || ""; } catch (_) {}
+        moveToTrash(key, "event", title);
+        if (gcalId) deleteEventFromGoogle(gcalId); // v2.0.7: moving to trash also deletes it in Google Calendar
+        closeSheet("eventSheet");
+        renderCalendarAll();
+        triggerHaptic(14);
+        showToast("일정을 삭제했어요");
+      }
+    });
   });
 
   // Todos
@@ -2051,8 +2068,17 @@
     });
     wrap.querySelectorAll("[data-stdel]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        tdSubtasks.splice(Number(btn.dataset.stdel), 1);
-        renderSubtasksInSheet();
+        const idx = Number(btn.dataset.stdel);
+        // v2.1.22: 하위 항목 삭제도 확인 창을 거친다
+        openConfirmDelete({
+          title: "삭제할까요?",
+          message: "이 하위 항목을 목록에서 삭제해요.",
+          onConfirm: () => {
+            tdSubtasks.splice(idx, 1);
+            renderSubtasksInSheet();
+            triggerHaptic(14);
+          }
+        });
       });
     });
     refreshHapticOverlays();
@@ -2180,15 +2206,21 @@
   document.getElementById("deleteTodoBtn").addEventListener("click", () => {
     if (!editingTodoId) return;
     const key = `todo:${editingTodoId}`;
-    let title = "";
-    let gtaskId = "";
-    try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gtaskId = old.gtaskId || ""; } catch (_) {}
-    moveToTrash(key, "todo", title);
-    if (gtaskId) deleteTodoFromGoogle(gtaskId); // v2.0.7: moving to trash also deletes it in Google Tasks
-    closeSheet("todoSheet");
-    renderTodos();
-    triggerHaptic(12);
-    showToast("할 일을 삭제했어요");
+    // v2.1.22: 바로 삭제하지 않고 ‘삭제할까요?’ 확인 창을 거친다
+    openConfirmDelete({
+      title: "삭제할까요?",
+      onConfirm: () => {
+        let title = "";
+        let gtaskId = "";
+        try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gtaskId = old.gtaskId || ""; } catch (_) {}
+        moveToTrash(key, "todo", title);
+        if (gtaskId) deleteTodoFromGoogle(gtaskId); // v2.0.7: moving to trash also deletes it in Google Tasks
+        closeSheet("todoSheet");
+        renderTodos();
+        triggerHaptic(14);
+        showToast("할 일을 삭제했어요");
+      }
+    });
   });
 
   function renderTodos() {
@@ -2283,20 +2315,27 @@
     list.querySelectorAll("[data-deltodo]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = `todo:${btn.dataset.deltodo}`;
-        let title = "";
-        let gtaskId = "";
-        try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gtaskId = old.gtaskId || ""; } catch (_) {}
-        moveToTrash(key, "todo", title);
-        if (gtaskId) deleteTodoFromGoogle(gtaskId); // v2.0.7: moving to trash also deletes it in Google Tasks
-        renderTodos();
-        triggerHaptic(10);
-        showToast("할 일을 삭제했어요");
+        // v2.1.22: 목록 카드의 휴지통 아이콘도 바로 삭제하지 않고 ‘삭제할까요?’ 확인 창을 거친다
+        openConfirmDelete({
+          title: "삭제할까요?",
+          onConfirm: () => {
+            let title = "";
+            let gtaskId = "";
+            try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gtaskId = old.gtaskId || ""; } catch (_) {}
+            moveToTrash(key, "todo", title);
+            if (gtaskId) deleteTodoFromGoogle(gtaskId); // v2.0.7: moving to trash also deletes it in Google Tasks
+            renderTodos();
+            triggerHaptic(14);
+            showToast("할 일을 삭제했어요");
+          }
+        });
       });
     });
     refreshHapticOverlays();
   }
 
   function addQuickTodo() {
+    iosHapticPulse(); // v2.1.22: 추가 버튼 탭 햅틱
     const inp = document.getElementById("quickTodoInput");
     const title = inp.value.trim();
     if (!title) {
@@ -2332,6 +2371,9 @@
   });
 
   document.getElementById("quickPrioBtn").addEventListener("click", () => {
+    // v2.1.22: 우선순위 순환 버튼 — 누를 때마다 햅틱(오버레이 + 직접 펄스 + 진동)
+    iosHapticPulse();
+    triggerHaptic(10);
     quickPrioIdx = (quickPrioIdx + 1) % PRIO_META.length;
     const pm = PRIO_META[quickPrioIdx];
     document.getElementById("quickPrioDot").style.background = pm.color;
@@ -2429,7 +2471,7 @@
     if (!data) { showToast("삭제할 일기가 없어요"); return; }
     const title = diaryTitleFor(dateKey, data);
     openConfirmDelete({
-      title: "정말 삭제하시겠습니까?",
+      title: "삭제할까요?",
       message: "삭제한 항목은 휴지통에 30일간 보관된 후 영구 삭제돼요.",
       confirmText: "삭제",
       onConfirm: () => {
@@ -3689,10 +3731,16 @@
     if (act === "delete") {
       const title = data.title || "";
       closeNoteContextMenu();
-      moveToTrash(key, "note", title);
-      triggerHaptic(14);
-      showToast("메모를 삭제했어요");
-      renderNotes();
+      // v2.1.22: 메모 컨텍스트 메뉴 삭제도 ‘삭제할까요?’ 확인 창을 거친다
+      openConfirmDelete({
+        title: "삭제할까요?",
+        onConfirm: () => {
+          moveToTrash(key, "note", title);
+          triggerHaptic(14);
+          showToast("메모를 삭제했어요");
+          renderNotes();
+        }
+      });
       return true;
     }
     return false;
@@ -3713,7 +3761,8 @@
         e.stopPropagation();
         // v2.1.0: 항목 탭은 직접 사용자 제스처 — click 시점에 triggerHaptic + 숨김 switch 토글을 모두 실행
         triggerHaptic(8);
-        iosHapticPulse();
+        // v2.1.22: ‘삭제’는 확인 창(openConfirmDelete)이 열리며 햅틱을 한 번 울리므로 중복 펄스를 피한다
+        if (btn.dataset.ctxact !== "delete") iosHapticPulse();
         handleNoteCtxAction(btn.dataset.ctxact);
       });
     });
@@ -4840,17 +4889,24 @@
 
   document.getElementById("ntDeleteBtn").addEventListener("click", () => {
     if (!editingNoteId) return;
-    cancelNoteAutosave(); // v2.1.3: 삭제 직후 자동저장 타이머가 메모를 되살리지 않도록
-    noteDraftBaseline = noteDraftKey(noteEditorDraft()); // 닫힐 때 flush 재저장 방지
     const key = `note:${editingNoteId}`;
-    let title = "";
-    try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
-    moveToTrash(key, "note", title);
-    editingNoteId = null;
-    setNoteOptionsOpen(false);
-    closeSheet("noteSheet");
-    renderNotes();
-    showToast("메모를 삭제했어요");
+    // v2.1.22: 메모 편집 시트 삭제도 ‘삭제할까요?’ 확인 창을 거친다
+    openConfirmDelete({
+      title: "삭제할까요?",
+      onConfirm: () => {
+        cancelNoteAutosave(); // v2.1.3: 삭제 직후 자동저장 타이머가 메모를 되살리지 않도록
+        noteDraftBaseline = noteDraftKey(noteEditorDraft()); // 닫힐 때 flush 재저장 방지
+        let title = "";
+        try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
+        moveToTrash(key, "note", title);
+        editingNoteId = null;
+        setNoteOptionsOpen(false);
+        closeSheet("noteSheet");
+        renderNotes();
+        triggerHaptic(14);
+        showToast("메모를 삭제했어요");
+      }
+    });
   });
 
   // ===== v2.1.0: 편집기 아이콘·옵션 팝오버·하단 도구 바 바인딩 =====
