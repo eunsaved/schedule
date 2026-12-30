@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="일정">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="./styles.css?v=44">
+<link rel="stylesheet" href="./styles.css?v=45">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
@@ -25,7 +25,7 @@
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.1.22</span>
+        <span class="version-pill" id="versionPill">v2.1.23</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -87,10 +87,7 @@
 
     <div class="section-head">
       <h2 class="section-title" id="selectedDayTitle">오늘의 일정</h2>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="section-count" id="selectedDayCount">0건</span>
-        <button type="button" class="sec-add-btn" id="inlineAddEventBtn">+ 일정 추가</button>
-      </div>
+      <span class="section-count" id="selectedDayCount">0건</span>
     </div>
     <div class="card-stack" id="dayEventsList"></div>
   </section>
@@ -555,32 +552,26 @@
           <button type="button" class="theme-card selected" data-theme-opt="mono" role="radio" aria-checked="true">
             <div class="theme-swatch theme-swatch-mono"></div>
             <div class="theme-card-name">기본</div>
-            <div class="theme-card-sub">검정 · 회색</div>
           </button>
           <button type="button" class="theme-card" data-theme-opt="liquid" role="radio" aria-checked="false">
             <div class="theme-swatch theme-swatch-sujo"></div>
             <div class="theme-card-name">수조</div>
-            <div class="theme-card-sub">투톤 블루</div>
           </button>
           <button type="button" class="theme-card" data-theme-opt="berry" role="radio" aria-checked="false">
             <div class="theme-swatch theme-swatch-berry"></div>
             <div class="theme-card-name">베리</div>
-            <div class="theme-card-sub">핑크 투톤</div>
           </button>
           <button type="button" class="theme-card" data-theme-opt="mintchoco" role="radio" aria-checked="false">
             <div class="theme-swatch theme-swatch-mintchoco"></div>
             <div class="theme-card-name">민트 초코</div>
-            <div class="theme-card-sub">민트 · 초코</div>
           </button>
           <button type="button" class="theme-card" data-theme-opt="rosegreen" role="radio" aria-checked="false">
             <div class="theme-swatch theme-swatch-rosegreen"></div>
-            <div class="theme-card-name">로즈 그린</div>
-            <div class="theme-card-sub">로즈 · 그린</div>
+            <div class="theme-card-name">수박</div>
           </button>
           <button type="button" class="theme-card" data-theme-opt="retro" role="radio" aria-checked="false">
             <div class="theme-swatch" style="background:linear-gradient(180deg,#b8c6d8 0%,#6d84a0 45%,#cbd2da 46%,#e8ecef 100%);"></div>
             <div class="theme-card-name">레트로</div>
-            <div class="theme-card-sub">iOS 6 감성</div>
           </button>
         </div>
       </div>
@@ -716,7 +707,7 @@
       <div class="settings-group glass">
         <div class="settings-row" style="cursor:default;">
           <span>버전</span>
-          <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.22</span>
+          <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.23</span>
         </div>
       </div>
     </section>
@@ -819,7 +810,7 @@
   </div>
 </div>
 
-<!-- Note Long-press Context Menu (v2.0.11) -->
+<!-- Note Context Menu (v2.1.23: 메모 카드 오른쪽 위 ⋯ 버튼에서 열림) -->
 <div class="note-ctx-backdrop" id="noteCtxBackdrop" aria-hidden="true"></div>
 <div class="note-ctx glass-strong" id="noteCtxMenu" role="menu" aria-label="메모 옵션" hidden>
   <div class="note-ctx-head">
@@ -854,7 +845,7 @@
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
-<script src="./app.js?v=44" defer></script>
+<script src="./app.js?v=45" defer></script>
 <script>
   // v2.0.11: 새 서비스 워커가 제어를 넘겨받으면(예: 예전 캐시 → network-first SW) 한 번 새로고침해
   // HTML·CSS·JS의 버전이 어긋난 채 화면에 남지 않게 한다.

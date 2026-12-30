@@ -1178,6 +1178,39 @@ input[type="time"].field-input {
   margin-bottom: 6px;
 }
 
+.note-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* v2.1.23: 메모 카드 오른쪽 위 ⋯ 버튼 — 길게 누르기 대신 여기서 메모 메뉴를 연다 */
+.note-card-more {
+  position: relative;
+  z-index: 7; /* 카드 햅틱 오버레이(z-index 5) 위에 올라야 탭이 먹는다 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -5px -7px -5px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, transform 0.2s var(--spring);
+}
+.note-card-more:active { transform: scale(0.9); background: var(--accent-soft); }
+.note-card-more svg { width: 20px; height: 20px; pointer-events: none; }
+html[data-theme="retro"] .note-card-more { margin: -3px -4px -3px 0; }
+html:not([data-theme="retro"]) .note-card-more { color: var(--tw-muted); }
+html:not([data-theme="retro"]) .note-card-more:active { background: var(--tw-mist-2); }
+
 .note-title-wrap {
   display: flex;
   align-items: center;
@@ -2057,10 +2090,12 @@ html[data-theme="retro"] .date-subtitle {
   color: rgba(255,255,255,0.88);
   text-shadow: 0 -1px 0 rgba(0,0,0,0.3);
 }
+/* v2.1.23: 레트로도 캘린더 카드(#e6e9ed)와 같은 회색 배지 + 차분한 글자 */
 html[data-theme="retro"] .version-pill {
-  background: rgba(0,0,0,0.22);
-  color: #fff;
-  border-color: rgba(255,255,255,0.28);
+  background: #e6e9ed;
+  color: #4a5568;
+  border-color: #a1a9b3;
+  font-weight: 700;
 }
 html[data-theme="retro"] .sync-btn {
   width: 40px;
@@ -6503,12 +6538,13 @@ html:not([data-theme="retro"]) .sync-btn::after { display: none; }
 /* ---------- 헤더 ---------- */
 html:not([data-theme="retro"]) .app-title { color: var(--tw-ink); font-weight: 900; letter-spacing: -0.055em; }
 html:not([data-theme="retro"]) .date-subtitle { color: var(--tw-muted); font-weight: 600; }
+/* v2.1.23: 맨 위 버전 배지 — 포인트 색 대신 캘린더 카드 배경(--tw-mist)과 같은 회색 + 차분한 보조 글자 */
 html:not([data-theme="retro"]) .version-pill {
-  background: var(--tw-sky);
-  color: var(--tw-on-sky);
+  background: var(--tw-mist);
+  color: var(--tw-muted);
   border: 0;
   padding: 3px 8px;
-  font-weight: 800;
+  font-weight: 700;
   border-radius: 999px;
 }
 html:not([data-theme="retro"]) .search-open-btn {
@@ -7371,7 +7407,7 @@ html[data-theme="mono"] .toast {
   box-shadow: 0 10px 26px rgba(17, 24, 39, 0.28);
 }
 
-/* ---------- 테마 선택 UI: 기본 · 수조 · 베리 · 레트로 4장 카드 — v2.1.3: 2×2 그리드 ---------- */
+/* ---------- 테마 선택 UI: 6장 카드 3×2 — v2.1.23: 부제 글귀 제거, 스와치 + 이름만 가운데 정렬로 균형 ---------- */
 .theme-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
@@ -7379,34 +7415,28 @@ html[data-theme="mono"] .toast {
 }
 .theme-card {
   min-width: 0;
-  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  padding: 8px 8px 10px;
 }
 html:not([data-theme="retro"]) .theme-card {
-  padding: 8px;
+  padding: 8px 8px 10px;
 }
 .theme-card .theme-swatch {
   height: 42px;
-  margin-bottom: 7px;
+  margin-bottom: 8px;
 }
 .theme-card-name {
+  text-align: center;
   font-size: 13px;
   font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: clip;
-}
-.theme-card-sub {
-  font-size: 10.5px;
-  font-weight: 600;
   line-height: 1.3;
-  margin-top: 2px;
   letter-spacing: -0.03em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: clip;
-  color: var(--text-muted);
 }
 /* 스와치 모티프 — 테마와 무관하게 각 테마의 실제 색을 보여 준다 */
 .theme-swatch-sujo {

@@ -532,7 +532,7 @@
     ".mood-nav-btn", ".mood-analysis-toggle", ".mood-total", ".dday-sort-btn", ".dday-pin-toggle",
     ".notes-sort-btn", ".notes-sort-opt", ".folder-add-btn", ".folder-chip",
     // v2.0.11: 토글 블록 + 카드 내 토글 미리보기 + 메모 컨텍스트 메뉴
-    ".note-mini-toggle-head", ".note-toggle-add", ".note-toggle-chev",
+    ".note-mini-toggle-head", ".note-toggle-add", ".note-toggle-chev", ".note-card-more",
     ".note-ctx-item", ".note-ctx-folder", ".note-ctx-back",
     // v2.1.0: 애플 메모 스타일 편집기 버튼
     ".note-round-btn", ".note-tool-btn",
@@ -2992,7 +2992,6 @@
     bar.querySelectorAll("[data-folderfilter]").forEach((el) => {
       el.addEventListener("click", (e) => {
         if (e.target.closest && e.target.closest(".folder-more")) return;
-        if (noteDrag.active) return;
         if (isTapGuardBlocking()) return; // v2.1.3: 폴더 칩 바 가로 스크롤/드래그 끝의 클릭은 무시
         const next = el.dataset.folderfilter;
         if (noteFolderFilter === next) return;
@@ -3212,8 +3211,8 @@
     if (!notes.length) {
       let emptyMsg;
       if (q) emptyMsg = "검색 결과가 없어요.";
-      else if (noteFolderFilter === "unfiled") emptyMsg = "미분류 메모가 없어요.<br>메모를 길게 눌러 폴더로 옮겨 보세요.";
-      else if (noteFolderFilter !== "all") emptyMsg = "이 폴더에 메모가 없어요.<br>메모를 길게 눌러 이 폴더 위에 놓아 보세요.";
+      else if (noteFolderFilter === "unfiled") emptyMsg = "미분류 메모가 없어요.<br>메모 오른쪽 위 ⋯ 버튼에서 폴더로 옮길 수 있어요.";
+      else if (noteFolderFilter !== "all") emptyMsg = "이 폴더에 메모가 없어요.<br>메모 오른쪽 위 ⋯ 버튼에서 폴더를 옮길 수 있어요.";
       else emptyMsg = "저장된 메모가 없어요.<br>오른쪽 아래 + 버튼으로 메모를 남겨 보세요.";
       grid.innerHTML = `<div class="empty-state glass" style="grid-column:1/-1;">${emptyMsg}</div>`;
       return;
@@ -3225,7 +3224,7 @@
       const timeStr = `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       const folderName = n.folderId ? noteFolderName(n.folderId) : "";
       const folderTag = folderName ? `<span class="note-folder-tag">${ICONS.folder}<span>${esc(folderName)}</span></span>` : "";
-      // v2.0.11: 토글 블록 미리보기 — 탭 한 번으로 카드 안에서 바로 접고 펼친다 (길게 눌러 드래그와 충돌 없음)
+      // v2.0.11: 토글 블록 미리보기 — 탭 한 번으로 카드 안에서 바로 접고 펼친다
       // v2.1.16: 편집기와 같은 블록 순서·줄바꿈 그대로 — 텍스트 블록은 .note-preview, 토글은 미니 토글
       const cardBlocks = noteCardBlocks(n);
       const blocksHtml = cardBlocks.length ? `
@@ -3253,7 +3252,10 @@
               <span class="note-tint-dot" style="background:${tint}"></span>
               <span class="note-title">${esc(noteDisplayTitle(n))}</span>
             </div>
-            ${n.pinned ? `<span style="color:var(--accent);display:inline-flex;">${ICONS.pin}</span>` : ""}
+            <div class="note-head-actions">
+              ${n.pinned ? `<span class="note-pin-ic" style="color:var(--accent);display:inline-flex;">${ICONS.pin}</span>` : ""}
+              <button type="button" class="note-card-more" data-notemore="${esc(n.id)}" aria-label="메모 옵션" aria-haspopup="menu" aria-controls="noteCtxMenu">${ICONS.dots}</button>
+            </div>
           </div>
           ${blocksHtml}
           <div class="note-foot">
@@ -3278,219 +3280,32 @@
 
     grid.querySelectorAll("[data-noteid]").forEach((card) => {
       card.addEventListener("click", () => {
-        if (performance.now() < noteDrag.suppressClickUntil) return; // v2.0.10: drop 직후 클릭 무시
         const raw = localStorage.getItem(`note:${card.dataset.noteid}`);
         if (raw) {
           try { openNoteSheet(card.dataset.noteid, JSON.parse(raw)); } catch (_) {}
         }
       });
-      card.addEventListener("pointerdown", (e) => onNoteCardPointerDown(e, card));
+    });
+
+    // v2.1.23: 메모 카드 오른쪽 위 ⋯ 버튼 — 길게 누르기 대신 이 버튼으로 메모 메뉴를 연다
+    grid.querySelectorAll("[data-notemore]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const noteId = btn.dataset.notemore;
+        if (!noteId) return;
+        triggerHaptic(8);
+        iosHapticPulse();
+        openNoteContextMenu(noteId, btn);
+      });
     });
     refreshHapticOverlays();
   }
 
   document.getElementById("noteSearchInput").addEventListener("input", renderNotes);
 
-  // ===== v2.0.11: 메모를 ~420ms 길게 누르면 카드가 들리며 햅틱 —
-  //   · 제자리에 가만히 떼면(드래그 없음) → 부드러운 스프링 애니메이션으로 메모 컨텍스트 메뉴
-  //   · 누른 채로 10px 이상 움직이면 → v2.0.10 드래그 앤 드롭(폴더 위에 “쏙”)으로 매끄럽게 전환
-  const noteDrag = {
-    timer: 0, pending: false, active: false, noteId: null, pointerId: null,
-    startX: 0, startY: 0, curX: 0, curY: 0, sourceEl: null, ghostEl: null,
-    hoverEl: null, raf: 0, autoTimer: 0, suppressClickUntil: 0, moved: false
-  };
-  const NOTE_LONG_PRESS_MS = 420;
-  const NOTE_LIFT_SCALE = 1.025;
-
-  function cancelNotePressTimer() {
-    clearTimeout(noteDrag.timer);
-    noteDrag.timer = 0;
-    noteDrag.pending = false;
-    if (noteDrag.sourceEl) noteDrag.sourceEl.classList.remove("note-pressing");
-  }
-
-  function setFolderHover(el) {
-    if (noteDrag.hoverEl === el) return;
-    if (noteDrag.hoverEl) noteDrag.hoverEl.classList.remove("drag-over");
-    noteDrag.hoverEl = el;
-    if (el) { el.classList.add("drag-over"); triggerHaptic(6); }
-  }
-
-  function beginNoteDrag() {
-    if (!noteDrag.pending || noteDrag.active) return;
-    const card = noteDrag.sourceEl;
-    const noteId = noteDrag.noteId;
-    if (!card || !noteId || !localStorage.getItem(`note:${noteId}`)) { cancelNotePressTimer(); return; }
-    noteDrag.pending = false;
-    noteDrag.timer = 0;
-    noteDrag.active = true;
-    noteDrag.moved = false;
-    if (card) card.classList.remove("note-pressing");
-    const rect = card.getBoundingClientRect();
-    const ghost = card.cloneNode(true);
-    ghost.classList.add("note-drag-ghost");
-    ghost.removeAttribute("data-noteid");
-    ghost.style.width = `${rect.width}px`;
-    ghost.style.height = `${rect.height}px`;
-    ghost.style.left = `${rect.left}px`;
-    ghost.style.top = `${rect.top}px`;
-    ghost.style.transform = "translate3d(0, 0, 0) scale(1)";
-    ghost.querySelectorAll(".haptic-overlay").forEach((n) => n.remove());
-    document.body.appendChild(ghost);
-    // v2.1.1: 420ms 임계점 도달 순간 카드가 ‘탁’ 들리며 커지는 스프링 팝 (촉각 대체 시각 피드백)
-    ghost.classList.add("note-lift-pop");
-    requestAnimationFrame(() => {
-      if (noteDrag.ghostEl === ghost) ghost.style.transform = `translate3d(0, 0, 0) scale(${NOTE_LIFT_SCALE})`;
-    });
-    setTimeout(() => { if (ghost) ghost.classList.remove("note-lift-pop"); }, 260);
-    card.classList.add("note-drag-source");
-    try { window.getSelection && window.getSelection().removeAllRanges(); } catch (_) {}
-    noteDrag.ghostEl = ghost;
-    noteDrag.curX = noteDrag.startX;
-    noteDrag.curY = noteDrag.startY;
-    document.documentElement.classList.add("note-dragging");
-    // v2.1.1: 420ms 임계점 — Android 진동(18ms) + iOS 숨김 switch 펄스를 한 번 더 시도한다.
-    //   (setTimeout 안이라 iOS 26.5+ WebKit 은 스크립트 Taptic 을 무시할 수 있다 — 그래도 가능한 경로는 모두 건다.
-    //    iOS 에서 실제로 진동이 확실한 경로는 카드 위 .haptic-overlay 의 진짜 switch 를 손가락으로 직접 누르는 것)
-    triggerHaptic(18);
-    iosHapticPulse();
-    // v2.0.10: edge auto-scroll (vertical page + horizontal folder bar) so far targets stay reachable
-    clearInterval(noteDrag.autoTimer);
-    noteDrag.autoTimer = setInterval(noteDragAutoScroll, 16);
-  }
-
-  function noteDragAutoScroll() {
-    if (!noteDrag.active) return;
-    let scrolled = false;
-    const vh = window.innerHeight || 0;
-    if (noteDrag.curY < 110) { window.scrollBy(0, -Math.min(14, Math.max(3, (110 - noteDrag.curY) / 4))); scrolled = true; }
-    else if (noteDrag.curY > vh - 110) { window.scrollBy(0, Math.min(14, Math.max(3, (noteDrag.curY - (vh - 110)) / 4))); scrolled = true; }
-    const bar = document.getElementById("noteFolderBar");
-    if (bar && bar.scrollWidth > bar.clientWidth + 2) {
-      const br = bar.getBoundingClientRect();
-      if (noteDrag.curY >= br.top - 30 && noteDrag.curY <= br.bottom + 30) {
-        const vw = window.innerWidth || 0;
-        if (noteDrag.curX < 46) { bar.scrollLeft -= 9; scrolled = true; }
-        else if (noteDrag.curX > vw - 46) { bar.scrollLeft += 9; scrolled = true; }
-      }
-    }
-    if (scrolled && !noteDrag.raf) noteDrag.raf = requestAnimationFrame(moveNoteGhost);
-  }
-
-  function moveNoteGhost() {
-    noteDrag.raf = 0;
-    if (!noteDrag.active || !noteDrag.ghostEl) return;
-    const dx = noteDrag.curX - noteDrag.startX;
-    const dy = noteDrag.curY - noteDrag.startY;
-    if (Math.hypot(dx, dy) > 10) noteDrag.moved = true; // 10px 이상 이동 = 드래그(컨텍스트 메뉴 아님)
-    noteDrag.ghostEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${NOTE_LIFT_SCALE}) rotate(-0.6deg)`;
-    let el = null;
-    try {
-      const hit = document.elementFromPoint(noteDrag.curX, noteDrag.curY);
-      el = hit && hit.closest ? hit.closest(".folder-chip[data-dropfolder]") : null;
-    } catch (_) { el = null; }
-    setFolderHover(el);
-  }
-
-  function onNoteCardPointerDown(e, card) {
-    if (noteDrag.active) return;
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    if (performance.now() < noteDrag.suppressClickUntil) return;
-    // v2.0.11: 카드 안의 토글 미리보기 버튼을 누를 때는 길게 누르기/드래그를 시작하지 않는다
-    if (e.target && e.target.closest && e.target.closest(".note-mini-toggle-head")) return;
-    cancelNotePressTimer();
-    noteDrag.pending = true;
-    noteDrag.moved = false;
-    noteDrag.noteId = card.dataset.noteid;
-    noteDrag.sourceEl = card;
-    noteDrag.pointerId = e.pointerId == null ? null : e.pointerId;
-    noteDrag.startX = e.clientX;
-    noteDrag.startY = e.clientY;
-    // v2.1.1: 손가락이 카드에 닿는 순간 — 진짜 사용자 제스처(pointerdown) 안에서 동기적으로
-    //   숨김 switch 햅틱 펄스를 먼저 시도하고(즉각 Taptic), Android 진동 + 시각적 ‘눌림’을 준다.
-    if (e.pointerType !== "mouse") iosHapticPulse();
-    triggerHaptic(8);
-    card.classList.add("note-pressing");
-    noteDrag.timer = setTimeout(beginNoteDrag, NOTE_LONG_PRESS_MS);
-  }
-
-  function onNotePointerMove(e) {
-    if (noteDrag.pointerId !== null && e.pointerId !== noteDrag.pointerId) return;
-    if (noteDrag.pending) {
-      if (Math.hypot(e.clientX - noteDrag.startX, e.clientY - noteDrag.startY) > 10) cancelNotePressTimer();
-      return;
-    }
-    if (!noteDrag.active) return;
-    noteDrag.curX = e.clientX;
-    noteDrag.curY = e.clientY;
-    if (Math.hypot(e.clientX - noteDrag.startX, e.clientY - noteDrag.startY) > 10) noteDrag.moved = true;
-    if (!noteDrag.raf) noteDrag.raf = requestAnimationFrame(moveNoteGhost);
-    if (e.cancelable) e.preventDefault();
-  }
-
-  function onNoteTouchMove(e) {
-    if (!noteDrag.active) return;
-    if (e.cancelable) e.preventDefault(); // 드래그 중에는 페이지가 스크롤되지 않도록
-  }
-
-  function finishNoteDrag(e, cancelled) {
-    if (noteDrag.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== noteDrag.pointerId) return;
-    if (noteDrag.pending) { cancelNotePressTimer(); noteDrag.pointerId = null; return; }
-    if (!noteDrag.active) return;
-    noteDrag.active = false;
-    noteDrag.pointerId = null;
-    clearInterval(noteDrag.autoTimer);
-    noteDrag.autoTimer = 0;
-    if (noteDrag.raf) { cancelAnimationFrame(noteDrag.raf); noteDrag.raf = 0; }
-    const ghost = noteDrag.ghostEl;
-    const card = noteDrag.sourceEl;
-    const hover = noteDrag.hoverEl;
-    const noteId = noteDrag.noteId;
-    setFolderHover(null);
-    document.documentElement.classList.remove("note-dragging");
-    noteDrag.suppressClickUntil = performance.now() + 450;
-    if (card) card.classList.remove("note-drag-source");
-    noteDrag.ghostEl = null;
-
-    if (!cancelled && hover && hover.dataset.dropfolder) {
-      const dropKey = hover.dataset.dropfolder;
-      const rect = hover.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      if (ghost) {
-        void ghost.offsetWidth; // commit current transform first so the drop animates from the finger position
-        ghost.classList.add("note-drag-drop");
-        ghost.style.transform = `translate3d(${cx - noteDrag.startX}px, ${cy - noteDrag.startY}px, 0) scale(0.08) rotate(-14deg)`;
-        ghost.style.opacity = "0";
-        setTimeout(() => { if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 360);
-      }
-      hover.classList.add("folder-drop-bounce");
-      setTimeout(() => { if (hover) hover.classList.remove("folder-drop-bounce"); }, 560);
-      moveNoteToFolder(noteId, dropKey === "unfiled" ? null : dropKey);
-      return;
-    }
-    if (ghost) {
-      ghost.classList.add("note-drag-return");
-      ghost.style.transform = "translate3d(0, 0, 0) scale(1)";
-      ghost.style.opacity = "0";
-      setTimeout(() => { if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 240);
-    }
-    // v2.0.11: 카드가 들린 채 제자리에서 손을 떼면 → 메모 컨텍스트 옵션 메뉴 (스프링 애니메이션)
-    if (!cancelled && !noteDrag.moved && noteId) {
-      // v2.1.1: iOS 네이티브 switch 햅틱은 손을 뗄 때(touch-up) 울린다.
-      //   카드 위 .haptic-overlay switch 가 자기 토글을 끝낼 수 있도록, 메뉴(백드롭 포함)는 한 틱(약 45ms) 뒤에 띄운다.
-      //   그 전에 직접 사용자 제스처(pointerup) 안에서 Android 진동 + iOS 숨김 switch 펄스를 한 번 더 시도한다.
-      triggerHaptic(16);
-      iosHapticPulse();
-      const anchorCard = card;
-      noteDrag.sourceEl = null;
-      setTimeout(() => { openNoteContextMenu(noteId, anchorCard); }, 45);
-      return;
-    }
-    noteDrag.sourceEl = null;
-  }
-
-  function moveNoteToFolder(noteId, folderId, instant) {
+  // v2.1.23: 메모 카드 길게 누르기·드래그 제거 — 메뉴는 카드 오른쪽 위 ⋯ 버튼(data-notemore)에서 연다.
+  //   폴더 이동도 ⋯ 메뉴의 ‘폴더로 이동’에서 처리한다.
+  function moveNoteToFolder(noteId, folderId) {
     const key = `note:${noteId}`;
     let data = null;
     try { data = JSON.parse(localStorage.getItem(key) || "null"); } catch (_) {}
@@ -3505,21 +3320,11 @@
     if (typeof scheduleAutoGdriveBackup === "function") scheduleAutoGdriveBackup();
     triggerHaptic(14);
     showToast(`'${nextFolder ? noteFolderName(nextFolder) : "미분류"}'에 옮겼어요`);
-    if (instant) {
-      if (activeTab === "notes") renderNotes();
-      return true;
-    }
-    // let the "쏙" + folder bounce finish before the list re-renders
-    setTimeout(() => { if (activeTab === "notes" && !noteDrag.active) renderNotes(); }, 580);
+    if (activeTab === "notes") renderNotes();
     return true;
   }
 
-  window.addEventListener("pointermove", onNotePointerMove, { passive: false });
-  window.addEventListener("pointerup", (e) => finishNoteDrag(e, false), { passive: true });
-  window.addEventListener("pointercancel", (e) => finishNoteDrag(e, true), { passive: true });
-  document.addEventListener("touchmove", onNoteTouchMove, { passive: false });
-
-  // ===== v2.0.11: 메모 길게 누르기 컨텍스트 메뉴 (편집 · 고정 · 폴더로 이동 · 복제 · 삭제) =====
+  // ===== 메모 컨텍스트 메뉴 (편집 · 고정 · 폴더로 이동 · 복제 · 삭제) — v2.1.23: 카드 오른쪽 위 ⋯ 버튼에서 열림 =====
   let noteCtxNoteId = null;
   let noteCtxAnchorEl = null;
   let noteCtxOpen = false;
@@ -5622,15 +5427,12 @@
     btn.addEventListener("click", () => setDdaySort(btn.dataset.ddaysort));
   });
 
-  // FAB & inline add button
+  // FAB (v2.1.23: 일정 탭의 ‘+ 일정 추가’ 보조 버튼 제거 — 하단 + 버튼만 사용)
   document.getElementById("fabBtn").addEventListener("click", () => {
     if (activeTab === "calendar") openEventSheet(null);
     else if (activeTab === "todo") openTodoSheet(null);
     else if (activeTab === "notes") openNoteSheet(null, null);
   });
-
-  const inlineAddEv = document.getElementById("inlineAddEventBtn");
-  if (inlineAddEv) inlineAddEv.addEventListener("click", () => openEventSheet(null));
 
   // Sheet helpers — v2.0.7: Radix-style enter/exit + Vaul-style drag-to-dismiss + Escape + app depth
   function hideBackdrop(bd) {
@@ -7705,9 +7507,9 @@
     autoSyncGoogle("resume"); // v2.1.9: 앱 복귀 시(직전 자동 동기화 60초 경과 후) push→pull
   });
 
-  // v2.1.2: 상태바/theme-color 메타 동기화 — 수조(liquid)·기본(mono)·베리(berry)·민트 초코(mintchoco)·로즈 그린(rosegreen)은 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
+  // v2.1.2: 상태바/theme-color 메타 동기화 — 수조(liquid)·기본(mono)·베리(berry)·민트 초코(mintchoco)·수박(rosegreen)은 순백 #FFFFFF, 레트로는 기존 레트로 톤(#f3f6fc) 유지
   const THEME_COLOR_BY_THEME = { liquid: "#FFFFFF", mono: "#FFFFFF", berry: "#FFFFFF", mintchoco: "#FFFFFF", rosegreen: "#FFFFFF", retro: "#f3f6fc" };
-  // v2.1.15: 테마 6종 — 기본(mono) · 수조(liquid) · 베리(berry, 핑크 #F4569B/#FECBEA) · 민트 초코(mintchoco, 민트 #6CCCB1 · 초코 #473007 · 크림 #F6F8ED) · 로즈 그린(rosegreen, 로즈 블러시 #FE8991 · 헌터 그린 #00471F) · 레트로(retro)
+  // v2.1.15: 테마 6종 — 기본(mono) · 수조(liquid) · 베리(berry, 핑크 #F4569B/#FECBEA) · 민트 초코(mintchoco, 민트 #6CCCB1 · 초코 #473007 · 크림 #F6F8ED) · 수박(rosegreen, 로즈 블러시 #FE8991 · 헌터 그린 #00471F) · 레트로(retro)
   function normalizeTheme(theme) {
     if (theme === "retro") return "retro";
     if (theme === "mono") return "mono";
@@ -7735,7 +7537,7 @@
     syncThemeColorMeta(th);
     return th;
   }
-  const THEME_TOAST_TEXT = { liquid: "수조 테마를 적용했어요", mono: "기본 테마를 적용했어요", berry: "베리 테마를 적용했어요", mintchoco: "민트 초코 테마를 적용했어요", rosegreen: "로즈 그린 테마를 적용했어요", retro: "레트로 테마를 적용했어요" };
+  const THEME_TOAST_TEXT = { liquid: "수조 테마를 적용했어요", mono: "기본 테마를 적용했어요", berry: "베리 테마를 적용했어요", mintchoco: "민트 초코 테마를 적용했어요", rosegreen: "수박 테마를 적용했어요", retro: "레트로 테마를 적용했어요" };
 
   // Initial render
   normalizeDiaryStorage(); // v2.0.10: 옛 다중 신호등 데이터를 하루 1개로 정리
