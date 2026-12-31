@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="일정">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="./styles.css?v=45">
+<link rel="stylesheet" href="./styles.css?v=46">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
@@ -25,7 +25,7 @@
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.1.23</span>
+        <span class="version-pill" id="versionPill">v2.1.24</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -203,6 +203,19 @@
           <button type="button" class="notes-sort-opt" data-notesort="createdAsc" role="option" aria-selected="false">생성일 오래된 순</button>
         </div>
       </div>
+      <!-- v2.1.24: 메모 목록 보기 방식 (기본 · 네모 썸네일 · 제목만 · 작게) -->
+      <div class="notes-view-wrap">
+        <button type="button" class="notes-sort-btn notes-view-btn glass" id="noteViewBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="noteViewMenu" aria-label="메모 보기 방식">
+          <span class="notes-sort-ic" id="noteViewIcon" aria-hidden="true"></span>
+          <span class="notes-sort-label" id="noteViewLabel">기본</span>
+        </button>
+        <div class="notes-sort-menu glass-strong" id="noteViewMenu" role="listbox" aria-label="메모 보기 방식 옵션" hidden>
+          <button type="button" class="notes-sort-opt" data-noteview="card" role="option" aria-selected="true">기본</button>
+          <button type="button" class="notes-sort-opt" data-noteview="thumb" role="option" aria-selected="false">네모 썸네일</button>
+          <button type="button" class="notes-sort-opt" data-noteview="title" role="option" aria-selected="false">제목만</button>
+          <button type="button" class="notes-sort-opt" data-noteview="compact" role="option" aria-selected="false">작게</button>
+        </div>
+      </div>
     </div>
     <!-- v2.0.10: folder chips (전체 · 미분류 · 사용자 폴더) — drop targets for long-press drag; + 폴더 stays pinned on the right -->
     <div class="notes-folder-row">
@@ -264,14 +277,14 @@
         <label class="form-label" for="evStartDate">시작</label>
         <div class="form-datetime">
           <input type="date" class="form-value-input" id="evStartDate" aria-label="시작 날짜">
-          <input type="time" class="form-value-input" id="evStartTime" value="10:00" aria-label="시작 시간">
+          <input type="text" class="form-value-input time-pick-input" id="evStartTime" value="10:00" readonly inputmode="none" aria-label="시작 시간">
         </div>
       </div>
       <div class="form-row">
         <label class="form-label" for="evEndDate">종료</label>
         <div class="form-datetime">
           <input type="date" class="form-value-input" id="evEndDate" aria-label="종료 날짜">
-          <input type="time" class="form-value-input" id="evEndTime" value="11:00" aria-label="종료 시간">
+          <input type="text" class="form-value-input time-pick-input" id="evEndTime" value="11:00" readonly inputmode="none" aria-label="종료 시간">
         </div>
       </div>
     </div>
@@ -356,6 +369,19 @@
         <button type="button" class="note-kbd-btn" id="ntKbdNumberBtn" aria-label="숫자 목록">
           <span class="note-kbd-mark" aria-hidden="true">1.</span><span>숫자</span>
         </button>
+        <!-- v2.1.24: 내어쓰기/들여쓰기 · 형광펜 · 링크 -->
+        <button type="button" class="note-kbd-btn note-kbd-icbtn" id="ntKbdOutdentBtn" aria-label="내어쓰기">
+          <span class="note-kbd-ic" id="ntKbdOutdentIc" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="note-kbd-btn note-kbd-icbtn" id="ntKbdIndentBtn" aria-label="들여쓰기">
+          <span class="note-kbd-ic" id="ntKbdIndentIc" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="note-kbd-btn note-kbd-icbtn" id="ntKbdHlBtn" aria-label="형광펜" aria-haspopup="true" aria-expanded="false">
+          <span class="note-kbd-ic" id="ntKbdHlIc" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="note-kbd-btn note-kbd-icbtn" id="ntKbdLinkBtn" aria-label="링크">
+          <span class="note-kbd-ic" id="ntKbdLinkIc" aria-hidden="true"></span>
+        </button>
       </div>
       <button type="button" class="note-kbd-hide" id="ntKbdHideBtn" aria-label="키보드 숨기기">
         <span class="note-kbd-ic" id="ntKbdHideIc" aria-hidden="true"></span>
@@ -381,6 +407,19 @@
         </button>
         <button type="button" class="note-tool-btn note-tool-icon-btn" id="ntListMenuBtn" aria-label="목록" aria-haspopup="menu" aria-expanded="false" aria-controls="ntListMenu">
           <span id="ntToolListIcon" aria-hidden="true"></span>
+        </button>
+        <!-- v2.1.24: 내어쓰기 · 들여쓰기 · 형광펜 · 링크 -->
+        <button type="button" class="note-tool-btn note-tool-icon-btn" id="ntOutdentBtn" aria-label="내어쓰기">
+          <span id="ntToolOutdentIcon" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="note-tool-btn note-tool-icon-btn" id="ntIndentBtn" aria-label="들여쓰기">
+          <span id="ntToolIndentIcon" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="note-tool-btn note-tool-icon-btn" id="ntToolHlBtn" aria-label="형광펜" aria-haspopup="true" aria-expanded="false">
+          <span id="ntToolHlIcon" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="note-tool-btn note-tool-icon-btn" id="ntToolLinkBtn" aria-label="링크">
+          <span id="ntToolLinkIcon" aria-hidden="true"></span>
         </button>
         <button type="button" class="note-tool-btn" id="ntFolderQuickBtn" aria-label="폴더 지정">
           <span id="ntToolFolderIcon" aria-hidden="true"></span><span class="note-tool-label" id="ntFolderQuickLabel">미분류</span>
@@ -432,6 +471,37 @@
   </div>
 </div>
 
+<!-- v2.1.24: 형광펜 색 선택 팝오버 (연한 파스텔 5색 + 해제) -->
+<div class="note-hl-pop" id="noteHlPop" role="menu" aria-label="형광펜 색" hidden>
+  <div class="note-hl-swatches">
+    <button type="button" class="note-hl-swatch note-hl-yellow" data-notehl="yellow" role="menuitem" aria-label="노랑 형광펜"></button>
+    <button type="button" class="note-hl-swatch note-hl-green" data-notehl="green" role="menuitem" aria-label="초록 형광펜"></button>
+    <button type="button" class="note-hl-swatch note-hl-blue" data-notehl="blue" role="menuitem" aria-label="파랑 형광펜"></button>
+    <button type="button" class="note-hl-swatch note-hl-pink" data-notehl="pink" role="menuitem" aria-label="분홍 형광펜"></button>
+    <button type="button" class="note-hl-swatch note-hl-purple" data-notehl="purple" role="menuitem" aria-label="보라 형광펜"></button>
+  </div>
+  <button type="button" class="note-hl-off" id="noteHlOffBtn" role="menuitem">형광펜 해제</button>
+</div>
+<div class="note-opt-backdrop" id="noteHlPopBackdrop" hidden></div>
+
+<!-- v2.1.24: 하이퍼링크 삽입/편집 대화상자 -->
+<div class="sheet-backdrop link-backdrop" id="noteLinkModal">
+  <div class="confirm-card glass-strong note-link-card" role="dialog" aria-modal="true" aria-labelledby="noteLinkTitle">
+    <h2 class="confirm-title" id="noteLinkTitle">링크</h2>
+    <label class="note-link-field"><span>표시할 글자</span>
+      <input type="text" id="noteLinkText" placeholder="예: 검색" autocomplete="off" autocorrect="off" spellcheck="false">
+    </label>
+    <label class="note-link-field"><span>주소 (URL)</span>
+      <input type="url" id="noteLinkUrl" placeholder="https://" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="url">
+    </label>
+    <button type="button" class="note-link-remove" id="noteLinkRemoveBtn" hidden>링크 해제</button>
+    <div class="row-2 confirm-actions">
+      <button type="button" class="secondary-btn" id="noteLinkCancelBtn">취소</button>
+      <button type="button" class="primary-btn" id="noteLinkOkBtn">넣기</button>
+    </div>
+  </div>
+</div>
+
 <!-- v2.1.1: iOS 숨김 switch 햅틱 펄스용 (사용자 제스처 안에서만 토글) -->
 <label for="iosHapticPulse" id="iosHapticPulseLabel" class="ios-haptic-pulse" aria-hidden="true"><input type="checkbox" switch id="iosHapticPulse" class="ios-haptic-pulse-input" tabindex="-1" aria-hidden="true"></label>
 
@@ -458,6 +528,14 @@
       </div>
     </div>
 
+    <!-- v2.1.24: 할 일 목록의 왼쪽 동그라미(완료 버튼) 삭제 → 완료 상태는 여기서 바꾼다 -->
+    <div class="form-group-card">
+      <div class="form-row">
+        <span class="form-label" id="tdDoneLabel">완료</span>
+        <button type="button" class="ios-switch" id="tdDoneSwitch" role="switch" aria-checked="false" aria-labelledby="tdDoneLabel"></button>
+      </div>
+    </div>
+
     <div class="form-group-card">
       <div class="form-row form-row-chips">
         <span class="form-label">마감 날짜</span>
@@ -474,7 +552,7 @@
       </div>
       <div class="form-row">
         <label class="form-label" for="tdDueTime">시간</label>
-        <input type="time" class="form-value-input" id="tdDueTime">
+        <input type="text" class="form-value-input time-pick-input" id="tdDueTime" readonly inputmode="none" aria-label="시간">
       </div>
     </div>
 
@@ -707,7 +785,7 @@
       <div class="settings-group glass">
         <div class="settings-row" style="cursor:default;">
           <span>버전</span>
-          <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.23</span>
+          <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.24</span>
         </div>
       </div>
     </section>
@@ -843,9 +921,32 @@
   </div>
 </div>
 
+<!-- v2.1.24: 비순환 시간 휠 피커 — 시 00~23 · 분 00~59 (끝에서 멈춤, 무한 순환 없음) -->
+<div class="sheet-backdrop timepick-backdrop" id="timePickerSheet">
+  <div class="timepick-card glass-strong" role="dialog" aria-modal="true" aria-labelledby="timePickerTitle">
+    <div class="timepick-head">
+      <button type="button" class="timepick-btn cancel" id="timePickCancel">취소</button>
+      <h2 class="timepick-title" id="timePickerTitle">시간 설정</h2>
+      <button type="button" class="timepick-btn save" id="timePickOk">완료</button>
+    </div>
+    <div class="timepick-cols">
+      <div class="timepick-col-wrap">
+        <div class="timepick-col" id="timePickHour" role="listbox" aria-label="시 (00~23)"></div>
+        <div class="timepick-band" aria-hidden="true"></div>
+      </div>
+      <div class="timepick-colon" aria-hidden="true">:</div>
+      <div class="timepick-col-wrap">
+        <div class="timepick-col" id="timePickMin" role="listbox" aria-label="분 (00~59)"></div>
+        <div class="timepick-band" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="timepick-note">시는 00~23, 분은 00~59까지만 움직여요.</p>
+  </div>
+</div>
+
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
-<script src="./app.js?v=45" defer></script>
+<script src="./app.js?v=46" defer></script>
 <script>
   // v2.0.11: 새 서비스 워커가 제어를 넘겨받으면(예: 예전 캐시 → network-first SW) 한 번 새로고침해
   // HTML·CSS·JS의 버전이 어긋난 채 화면에 남지 않게 한다.

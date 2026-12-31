@@ -35,7 +35,12 @@
     bulletList: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.6" cy="6.5" r="1.55" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.55" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1.55" fill="currentColor" stroke="none"/><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/></svg>`,
     numberList: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><text x="1.2" y="7.6" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">1</text><text x="1.2" y="13.7" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">2</text><text x="1.2" y="19.8" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">3</text><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/></svg>`,
     // v2.1.15: 키보드 포맷 바 — 키보드 숨기기 아이콘
-    keyboardDown: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12" rx="3"/><path d="M6.4 8h.01M9.5 8h.01M12.6 8h.01M15.7 8h.01M6.4 11.8h.01M17.6 11.8h.01M9.5 11.8h5"/><path d="M9 19.2l3 2.6 3-2.6"/></svg>`
+    keyboardDown: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12" rx="3"/><path d="M6.4 8h.01M9.5 8h.01M12.6 8h.01M15.7 8h.01M6.4 11.8h.01M17.6 11.8h.01M9.5 11.8h5"/><path d="M9 19.2l3 2.6 3-2.6"/></svg>`,
+    // v2.1.24: 메모 들여쓰기/내어쓰기 · 형광펜 · 링크
+    indent: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M10 12h10M10 18h10"/><path d="M4 9.5l3 2.5-3 2.5"/></svg>`,
+    outdent: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M10 12h10M10 18h10"/><path d="M7 9.5L4 12l3 2.5"/></svg>`,
+    highlight: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5-8.2 8.2-5.6.6.6-5.6z"/><path d="M4 20.5h16"/></svg>`,
+    link: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4.4l2.2-2.2a4.5 4.5 0 0 0-6.4-6.4L11 7"/><path d="M14 10a4.5 4.5 0 0 0-6.4-.4l-2.2 2.2a4.5 4.5 0 0 0 6.4 6.4L13 17"/></svg>`
   };
 
   const MOODS = [
@@ -526,7 +531,9 @@
     // v2.1.3: .dday-card 는 햅틱 오버레이 제외 — 카드 위를 가로로 쓸 때 iOS 네이티브 switch 입력이
     //   가로 스크롤 제스처를 가로채 D-Day 스트립이 좌우로 스크롤되지 않던 원인. 카드 탭 햅틱은
     //   탭 가드 + iosHapticPulse/triggerHaptic(click)으로 처리하고, 핀 버튼(.dday-pin-toggle)만 오버레이 유지.
-    ".event-card", ".todo-body", ".note-card",
+    // v2.1.24: .note-card 는 햅틱 오버레이에서 제외 — 카드 위 어디서든 쓸어내리면 세로 스크롤이 바로 인식되도록
+    //   (네이티브 switch 입력이 세로 팬을 가로채던 문제). 카드 탭 햅틱은 #notesGrid 탭 가드 + iosHapticPulse() 로 처리한다.
+    ".event-card", ".todo-body",
     ".diary-entry-card", ".tl-card",
     ".search-open-btn", ".search-chip", ".search-result", ".search-close-btn",
     ".mood-nav-btn", ".mood-analysis-toggle", ".mood-total", ".dday-sort-btn", ".dday-pin-toggle",
@@ -709,6 +716,8 @@
   ["ddayStrip", "noteFolderBar"].forEach((id) => bindTapOnlyGuard(document.getElementById(id)));
   // v2.1.21: 설정 시트 스크롤 본문 — 폰트·테마·휴지통 행 위 세로 드래그 끝의 클릭을 탭으로 오인하지 않게
   bindTapOnlyGuard(document.getElementById("settingsBody"));
+  // v2.1.24: 메모 목록 — 카드 위에서 시작한 세로 스크롤 드래그 끝의 클릭이 메모를 열지 않게(탭만 열기)
+  bindTapOnlyGuard(document.getElementById("notesGrid"));
 
   // ===== v2.0.6: Global touch-scroll guard for every haptic overlay =====
   // Any finger movement beyond 8px marks the page as scrolling (html.is-scrolling), and the CSS rule
@@ -2008,6 +2017,131 @@
     });
   });
 
+  // ===== v2.1.24: 비순환 시간 휠 피커 =====
+  // iOS 네이티브 <input type="time"> 휠은 끝없이 빙글빙글 순환한다. 대신 00~23(시) · 00~59(분)만 담은
+  // 두 개의 스냅 스크롤 열을 띄운다 — 끝에서 멈추고 다음으로 넘어가지 않는다.
+  const TIME_PICK_ITEM_H = 44;
+  let timePickTargetId = null;
+  let timePickH = 0;
+  let timePickM = 0;
+  let timePickBuilt = false;
+
+  function buildTimePickerColumns() {
+    if (timePickBuilt) return;
+    const hCol = document.getElementById("timePickHour");
+    const mCol = document.getElementById("timePickMin");
+    if (!hCol || !mCol) return;
+    timePickBuilt = true;
+    const p2 = (n) => String(n).padStart(2, "0");
+    let hh = "";
+    for (let i = 0; i < 24; i += 1) hh += `<div class="timepick-item" role="option" aria-selected="false" data-tph="${i}">${p2(i)}</div>`;
+    let mm = "";
+    for (let i = 0; i < 60; i += 1) mm += `<div class="timepick-item" role="option" aria-selected="false" data-tpm="${i}">${p2(i)}</div>`;
+    hCol.innerHTML = hh;
+    mCol.innerHTML = mm;
+    [hCol, mCol].forEach((col) => {
+      let timer = 0;
+      const settle = () => {
+        clearTimeout(timer);
+        const isHour = col.id === "timePickHour";
+        const max = isHour ? 23 : 59;
+        const idx = Math.max(0, Math.min(max, Math.round(col.scrollTop / TIME_PICK_ITEM_H)));
+        const prev = isHour ? timePickH : timePickM;
+        if (idx !== prev) {
+          if (isHour) timePickH = idx; else timePickM = idx;
+          highlightTimePicker();
+          triggerHaptic(6);
+        }
+      };
+      col.addEventListener("scroll", () => {
+        clearTimeout(timer);
+        timer = setTimeout(settle, 70);
+      }, { passive: true });
+      if ("onscrollend" in window) col.addEventListener("scrollend", settle, { passive: true });
+      col.addEventListener("click", (e) => {
+        const it = e.target && e.target.closest ? e.target.closest(".timepick-item, [data-tph], [data-tpm]") : null;
+        if (!it) return;
+        const isHour = col.id === "timePickHour";
+        const idx = Number(isHour ? it.dataset.tph : it.dataset.tpm);
+        if (!Number.isFinite(idx)) return;
+        col.scrollTo({ top: idx * TIME_PICK_ITEM_H, behavior: "smooth" });
+        if (isHour) timePickH = idx; else timePickM = idx;
+        highlightTimePicker();
+        triggerHaptic(8);
+      });
+    });
+  }
+  function highlightTimePicker() {
+    const hCol = document.getElementById("timePickHour");
+    const mCol = document.getElementById("timePickMin");
+    if (hCol) hCol.querySelectorAll("[data-tph]").forEach((el) => {
+      const on = Number(el.dataset.tph) === timePickH;
+      el.classList.toggle("selected", on);
+      el.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (mCol) mCol.querySelectorAll("[data-tpm]").forEach((el) => {
+      const on = Number(el.dataset.tpm) === timePickM;
+      el.classList.toggle("selected", on);
+      el.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+  function openTimePicker(inputId) {
+    const inp = document.getElementById(inputId);
+    if (!inp || inp.disabled) return;
+    buildTimePickerColumns();
+    timePickTargetId = inputId;
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(inp.value || "").trim());
+    timePickH = m ? Math.max(0, Math.min(23, Number(m[1]))) : 10;
+    timePickM = m ? Math.max(0, Math.min(59, Number(m[2]))) : 0;
+    const bd = document.getElementById("timePickerSheet");
+    if (!bd) return;
+    bd._hideToken = (bd._hideToken || 0) + 1;
+    clearTimeout(bd._closeTimer);
+    bd.classList.remove("closing");
+    bd.classList.add("open");
+    const hCol = document.getElementById("timePickHour");
+    const mCol = document.getElementById("timePickMin");
+    if (hCol) hCol.scrollTop = timePickH * TIME_PICK_ITEM_H;
+    if (mCol) mCol.scrollTop = timePickM * TIME_PICK_ITEM_H;
+    highlightTimePicker();
+    refreshHapticOverlays();
+    triggerHaptic(8);
+  }
+  function closeTimePicker(apply) {
+    const bd = document.getElementById("timePickerSheet");
+    if (!bd || !bd.classList.contains("open") || bd.classList.contains("closing")) return;
+    if (apply && timePickTargetId) {
+      const inp = document.getElementById(timePickTargetId);
+      if (inp) {
+        const next = `${String(timePickH).padStart(2, "0")}:${String(timePickM).padStart(2, "0")}`;
+        if (inp.value !== next) {
+          inp.value = next;
+          try { inp.dispatchEvent(new Event("input", { bubbles: true })); } catch (_) {}
+          try { inp.dispatchEvent(new Event("change", { bubbles: true })); } catch (_) {}
+        }
+      }
+    }
+    timePickTargetId = null;
+    hideBackdrop(bd);
+    triggerHaptic(apply ? 10 : 6);
+  }
+  (function bindTimePicker() {
+    const bd = document.getElementById("timePickerSheet");
+    if (!bd) return;
+    ["evStartTime", "evEndTime", "tdDueTime"].forEach((id) => {
+      const inp = document.getElementById(id);
+      if (!inp) return;
+      inp.addEventListener("click", () => openTimePicker(id));
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTimePicker(id); }
+      });
+    });
+    const ok = document.getElementById("timePickOk");
+    if (ok) ok.addEventListener("click", () => closeTimePicker(true));
+    const cancel = document.getElementById("timePickCancel");
+    if (cancel) cancel.addEventListener("click", () => closeTimePicker(false));
+  })();
+
   // Todos
   function getAllTodos() {
     const local = readPrefix("todo:").map(({ key, data }) => ({
@@ -2031,6 +2165,7 @@
 
   let editingTodoId = null;
   let tdFlagged = false;
+  let tdDone = false; // v2.1.24: 편집 시트의 ‘완료’ 토글 (목록 왼쪽 동그라미 대체)
   let tdList = "개인";
   let tdSubtasks = [];
 
@@ -2100,11 +2235,18 @@
     document.getElementById("tdPrio").value = item.priority || "mid";
     document.getElementById("tdRepeat").value = item.repeat || "none";
     tdFlagged = !!item.flagged;
+    tdDone = !!item.done;
     tdList = item.list || "개인";
     tdSubtasks = Array.isArray(item.subtasks) ? item.subtasks.map((s) => ({ ...s })) : [];
     const fsw = document.getElementById("tdFlagSwitch");
     fsw.classList.toggle("on", tdFlagged);
     fsw.setAttribute("aria-checked", tdFlagged ? "true" : "false");
+    const dsw = document.getElementById("tdDoneSwitch");
+    if (dsw) {
+      dsw.classList.toggle("on", tdDone);
+      dsw.setAttribute("aria-checked", tdDone ? "true" : "false");
+      dsw.disabled = item.source === "apple";
+    }
     document.querySelectorAll("#tdListChips .cat-chip").forEach((c) => c.classList.toggle("selected", c.dataset.tdlist === tdList));
     document.getElementById("tdSubtaskInput").value = "";
     renderSubtasksInSheet();
@@ -2118,6 +2260,15 @@
     tdFlagged = !tdFlagged;
     e.currentTarget.classList.toggle("on", tdFlagged);
     e.currentTarget.setAttribute("aria-checked", tdFlagged ? "true" : "false");
+    triggerHaptic(8);
+  });
+
+  // v2.1.24: 목록 왼쪽 동그라미 삭제로 완료 전환은 여기서 — 편집 시트의 ‘완료’ 스위치
+  const tdDoneSwitchEl = document.getElementById("tdDoneSwitch");
+  if (tdDoneSwitchEl) tdDoneSwitchEl.addEventListener("click", (e) => {
+    tdDone = !tdDone;
+    e.currentTarget.classList.toggle("on", tdDone);
+    e.currentTarget.setAttribute("aria-checked", tdDone ? "true" : "false");
     triggerHaptic(8);
   });
 
@@ -2190,13 +2341,29 @@
       repeat: document.getElementById("tdRepeat").value,
       flagged: tdFlagged,
       subtasks: tdSubtasks,
-      done: prevDone,
+      done: tdDone,
       createdAt: prevCreated
     };
     if (prevGtaskId) todoObj.gtaskId = prevGtaskId;
     localStorage.setItem(`todo:${id}`, JSON.stringify(todoObj));
     scheduleAutoGdriveBackup(); // v2.0.5: todo saved
     syncTodoToGoogle(id); // v2.0.7: push to Google Tasks (silent unless a scoped cached token exists)
+    // v2.1.24: 이 편집에서 처음 ‘완료’로 바뀐 반복 할 일이면 다음 반복 항목을 만든다(예전 목록 동그라미 토글과 같은 규칙)
+    if (tdDone && !prevDone && todoObj.repeat && todoObj.repeat !== "none") {
+      const base = todoObj.due || todayKey;
+      const nextDue = todoObj.repeat === "daily" ? addDaysKey(base, 1)
+        : todoObj.repeat === "weekly" ? addDaysKey(base, 7)
+        : addMonthsKey(base, 1);
+      const newRepeatId = uid("todo");
+      const nextItem = {
+        ...todoObj, due: nextDue, createdAt: Date.now(),
+        subtasks: (todoObj.subtasks || []).map((s) => ({ ...s, done: false }))
+      };
+      delete nextItem.gtaskId;
+      localStorage.setItem(`todo:${newRepeatId}`, JSON.stringify(nextItem));
+      syncTodoToGoogle(newRepeatId);
+      showToast(`다음 반복 일정(${formatKoreanDate(nextDue)})을 만들었어요`);
+    }
     closeSheet("todoSheet");
     renderTodos();
     triggerHaptic(14);
@@ -2259,11 +2426,9 @@
       const del = t.source === "local"
         ? `<button type="button" class="mini-del-btn" data-deltodo="${esc(t.id)}" aria-label="삭제">${ICONS.trash}</button>`
         : "";
+      // v2.1.24: 제목 왼쪽 하늘색 동그라미(.check-ring) 삭제 — 완료 상태는 할 일 편집 시트의 ‘완료’ 토글로 바꾼다
       return `
         <div class="todo-row glass ${t.done ? "done" : ""}">
-          <button type="button" class="check-ring ${t.done ? "checked" : ""} ${t.source === "apple" ? "apple" : ""}" data-toggle="${esc(t.id)}" data-src="${t.source}" aria-label="완료 전환">
-            ${t.done ? ICONS.check : ""}
-          </button>
           <div class="todo-body" data-todobody="${esc(t.id)}" data-src="${t.source}" style="cursor:pointer;">
             <div class="todo-title" style="display:flex;align-items:center;gap:5px;">${flagHtml}<span>${esc(t.title)}</span></div>
             ${noteHtml}
@@ -2273,38 +2438,6 @@
         </div>
       `;
     }).join("");
-
-    list.querySelectorAll("[data-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (btn.dataset.src === "apple") return;
-        const k = `todo:${btn.dataset.toggle}`;
-        try {
-          const item = JSON.parse(localStorage.getItem(k));
-          item.done = !item.done;
-          let newRepeatId = "";
-          if (item.done && item.repeat && item.repeat !== "none") {
-            const base = item.due || todayKey;
-            const nextDue = item.repeat === "daily" ? addDaysKey(base, 1)
-              : item.repeat === "weekly" ? addDaysKey(base, 7)
-              : addMonthsKey(base, 1);
-            newRepeatId = uid("todo");
-            const nextItem = {
-              ...item, done: false, due: nextDue, createdAt: Date.now(),
-              subtasks: (item.subtasks || []).map((s) => ({ ...s, done: false }))
-            };
-            delete nextItem.gtaskId; // v2.0.7: the next repeat is a fresh task in Google Tasks
-            localStorage.setItem(`todo:${newRepeatId}`, JSON.stringify(nextItem));
-            showToast(`다음 반복 일정(${formatKoreanDate(nextDue)})을 만들었어요`);
-          }
-          localStorage.setItem(k, JSON.stringify(item));
-          scheduleAutoGdriveBackup(); // v2.0.5: todo completion toggled
-          syncTodoToGoogle(btn.dataset.toggle); // v2.0.7: done toggle → PATCH
-          if (newRepeatId) syncTodoToGoogle(newRepeatId);
-          triggerHaptic(12);
-          renderTodos();
-        } catch (_) {}
-      });
-    });
 
     list.querySelectorAll("[data-todobody]").forEach((body) => {
       body.addEventListener("click", () => {
@@ -3142,6 +3275,140 @@
     if (id) setTimeout(() => requestFolderDelete(id), 30);
   });
 
+  // ===== v2.1.24: 메모 리치 텍스트 — 연한 형광펜 5색 · 하이퍼링크 =====
+  // 텍스트 블록(blk.text)·토글 본문(blk.body)의 평문 위에 문자 오프셋 범위(marks: 형광펜 / links: 링크)로 저장한다.
+  // 저장 구조는 기존 note:<id> JSON 의 blocks[] 안에 marks·links 로만 추가되어 Google Drive 백업·복원도 그대로 따라간다.
+  const NOTE_HL_COLORS = [
+    { id: "yellow", label: "노랑" },
+    { id: "green", label: "초록" },
+    { id: "blue", label: "파랑" },
+    { id: "pink", label: "분홍" },
+    { id: "purple", label: "보라" }
+  ];
+  const NOTE_HL_MAP = {};
+  NOTE_HL_COLORS.forEach((c) => { NOTE_HL_MAP[c.id] = c; });
+
+  // 허용 스킴(http · https · mailto)만 통과 — javascript: 등은 차단. 스킴이 없으면 https:// 를 붙인다.
+  function safeNoteLinkUrl(raw) {
+    let u = String(raw == null ? "" : raw).trim();
+    if (!u) return "";
+    if (!/^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(u)) u = "https://" + u;
+    try {
+      const p = new URL(u);
+      if (!/^(https?:|mailto:)$/i.test(p.protocol)) return "";
+      return p.href;
+    } catch (_) { return ""; }
+  }
+
+  function noteClampRanges(list, len) {
+    return (Array.isArray(list) ? list : [])
+      .map((r) => ({ ...r, s: Math.max(0, Math.min(Number(r.s) | 0, len)), e: Math.max(0, Math.min(Number(r.e) | 0, len)) }))
+      .filter((r) => r.e > r.s)
+      .sort((a, b) => a.s - b.s || a.e - b.e);
+  }
+  function noteCleanMarks(list, len) {
+    return noteClampRanges((Array.isArray(list) ? list : []).filter((m) => m && NOTE_HL_MAP[m.c]), len || 1e9)
+      .map((m) => ({ t: "hl", c: m.c, s: m.s, e: m.e }));
+  }
+  function noteCleanLinks(list, len) {
+    return noteClampRanges((Array.isArray(list) ? list : []).map((l) => {
+      if (!l) return null;
+      const u = safeNoteLinkUrl(l.u);
+      return u ? { u, s: l.s, e: l.e } : null;
+    }).filter(Boolean), len || 1e9);
+  }
+  function noteRichSegments(text, marks, links) {
+    const len = text.length;
+    const ms = noteClampRanges(marks, len), ls = noteClampRanges(links, len);
+    const cuts = new Set([0, len]);
+    ms.forEach((m) => { cuts.add(m.s); cuts.add(m.e); });
+    ls.forEach((l) => { cuts.add(l.s); cuts.add(l.e); });
+    const pts = Array.from(cuts).sort((a, b) => a - b);
+    const out = [];
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const s = pts[i], e = pts[i + 1];
+      if (e <= s) continue;
+      const hl = ms.find((m) => m.s <= s && m.e >= e);
+      const lk = ls.find((l) => l.s <= s && l.e >= e);
+      out.push({ s, e, text: text.slice(s, e), hl: hl ? hl.c : "", link: lk ? lk.u : "" });
+    }
+    return out;
+  }
+  // 메모 목록 미리보기용 HTML — 형광펜은 <mark>, 링크는 새 탭으로 열리는 <a>
+  function notePreviewRichHtml(text, marks, links) {
+    const t = String(text == null ? "" : text);
+    if (!t) return "";
+    const hasRich = (Array.isArray(marks) && marks.length) || (Array.isArray(links) && links.length);
+    if (!hasRich) return esc(t);
+    return noteRichSegments(t, marks, links).map((sg) => {
+      let h = esc(sg.text);
+      if (sg.hl) h = `<mark class="note-hl note-hl-${sg.hl}">${h}</mark>`;
+      if (sg.link) h = `<a class="note-link" href="${esc(sg.link)}" target="_blank" rel="noopener noreferrer">${h}</a>`;
+      return h;
+    }).join("");
+  }
+  // 편집기 textarea 뒤에 깔리는 미러 레이어 — 배경(형광펜)·밑줄(링크)만 그린다(글자는 투명, pointer-events 없음)
+  function noteMirrorHtml(text, marks, links) {
+    const t = String(text == null ? "" : text);
+    if (!t) return "";
+    return noteRichSegments(t, marks, links).map((sg) => {
+      let h = esc(sg.text);
+      if (sg.hl) h = `<span class="note-hl-mirror note-hl-${sg.hl}">${h}</span>`;
+      if (sg.link) h = `<span class="note-link-mirror">${h}</span>`;
+      return h;
+    }).join("") + "\u200b";
+  }
+  // 편집으로 텍스트가 바뀌었을 때 문자 범위를 함께 이동(공통 접두/접미 diff). pendingColor 가 있으면 새로 입력된 글자에 형광펜 적용.
+  function noteShiftRanges(list, oldLen, newLen, p, s) {
+    const delta = newLen - oldLen;
+    const mapPos = (pos, isEnd) => {
+      if (pos <= p) return pos;
+      if (pos >= oldLen - s) return pos + delta;
+      if (!isEnd) return p;
+      return p + Math.max(0, newLen - s - p);
+    };
+    return (Array.isArray(list) ? list : []).map((r) => {
+      let ns = mapPos(r.s, false), ne = mapPos(r.e, true);
+      ns = Math.max(0, Math.min(ns, newLen));
+      ne = Math.max(0, Math.min(ne, newLen));
+      if (ne <= ns) return null;
+      return { ...r, s: ns, e: ne };
+    }).filter(Boolean);
+  }
+  function noteApplyShiftToBlock(blk, oldText, newText, pendingColor) {
+    if (!blk) return;
+    oldText = String(oldText == null ? "" : oldText);
+    newText = String(newText == null ? "" : newText);
+    const oldLen = oldText.length, newLen = newText.length;
+    if (oldLen === newLen) return;
+    let p = 0;
+    while (p < oldLen && p < newLen && oldText.charCodeAt(p) === newText.charCodeAt(p)) p += 1;
+    let s = 0;
+    while (s < oldLen - p && s < newLen - p && oldText.charCodeAt(oldLen - 1 - s) === newText.charCodeAt(newLen - 1 - s)) s += 1;
+    blk.marks = noteShiftRanges(blk.marks || [], oldLen, newLen, p, s);
+    blk.links = noteShiftRanges(blk.links || [], oldLen, newLen, p, s);
+    const delta = newLen - oldLen;
+    const pureInsert = oldLen - s === p;
+    if (pendingColor && delta > 0 && pureInsert) {
+      const insS = p, insE = p + delta;
+      blk.marks = blk.marks || [];
+      let merged = false;
+      blk.marks.forEach((m) => { if (!merged && m.c === pendingColor && m.e === insS) { m.e = insE; merged = true; } });
+      if (!merged) blk.marks.forEach((m) => { if (!merged && m.c === pendingColor && m.s === insE) { m.s = insS; merged = true; } });
+      if (!merged) blk.marks.push({ t: "hl", c: pendingColor, s: insS, e: insE });
+    }
+  }
+  // 평문을 다듬은 뒤(앞뒤 공백 제거 등)의 문자 범위를 정리
+  function noteSliceRich(marks, links, rawText, cleanedText) {
+    const raw = String(rawText == null ? "" : rawText);
+    const clean = String(cleanedText == null ? "" : cleanedText);
+    let off = raw === clean ? 0 : raw.indexOf(clean);
+    if (off < 0) off = 0;
+    const len = clean.length;
+    const cut = (arr) => (Array.isArray(arr) ? arr : []).map((r) => ({ ...r, s: Math.max(0, Math.min(r.s - off, len)), e: Math.max(0, Math.min(r.e - off, len)) })).filter((r) => r.e > r.s);
+    return { marks: cut(marks), links: cut(links) };
+  }
+
   function noteSearchText(n) {
     const tg = Array.isArray(n.toggles) ? n.toggles : [];
     return [
@@ -3172,19 +3439,75 @@
         if (b.type === "toggle") {
           const title = String(b.title == null ? "" : b.title).trim();
           const body = String(b.body == null ? "" : b.body).trim();
-          if (title || body) out.push({ type: "toggle", title, body });
+          if (title || body) out.push({ type: "toggle", title, body, marks: b.marks, links: b.links });
         } else if (b.type === "text") {
           const text = String(b.text == null ? "" : b.text).replace(/^\n+|\n+$/g, "");
-          if (text.trim()) out.push({ type: "text", text });
+          if (text.trim()) {
+            const rich = noteSliceRich(b.marks, b.links, String(b.text == null ? "" : b.text).replace(/^\n+|\n+$/g, ""), text);
+            out.push({ type: "text", text, marks: rich.marks, links: rich.links });
+          }
         }
       });
       if (out.length) return out;
     }
     const body = n && n.body != null ? String(n.body).trim() : "";
     if (body) out.push({ type: "text", text: body });
-    noteToggleList(n).forEach((t) => out.push({ type: "toggle", title: String(t.title || "").trim(), body: String(t.body || "").trim() }));
+    noteToggleList(n).forEach((t) => out.push({ type: "toggle", title: String(t.title || "").trim(), body: String(t.body || "").trim(), marks: t.marks, links: t.links }));
     return out;
   }
+
+  // ===== v2.1.24: 메모 목록 보기 방식 — 기본 카드 · 네모 썸네일 · 제목만 · 작게 =====
+  const NOTE_VIEW_KEY = "cfg:noteView";
+  const NOTE_VIEWS = [
+    { id: "card", label: "기본", short: "기본" },
+    { id: "thumb", label: "네모 썸네일", short: "네모" },
+    { id: "title", label: "제목만", short: "제목만" },
+    { id: "compact", label: "작게", short: "작게" }
+  ];
+  const NOTE_VIEW_ICONS = {
+    card: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.4"/><path d="M7 9h10M7 12.5h7"/></svg>`,
+    thumb: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></svg>`,
+    title: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>`,
+    compact: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="5.4" rx="2"/><rect x="3.5" y="13.6" width="17" height="5.4" rx="2"/></svg>`
+  };
+  function getNoteView() {
+    try {
+      const v = localStorage.getItem(NOTE_VIEW_KEY);
+      return NOTE_VIEWS.some((o) => o.id === v) ? v : "card";
+    } catch (_) { return "card"; }
+  }
+  function syncNoteViewUI() {
+    const cur = getNoteView();
+    const meta = NOTE_VIEWS.find((o) => o.id === cur) || NOTE_VIEWS[0];
+    const lbl = document.getElementById("noteViewLabel");
+    if (lbl) lbl.textContent = meta.short;
+    const ic = document.getElementById("noteViewIcon");
+    if (ic) ic.innerHTML = NOTE_VIEW_ICONS[cur] || NOTE_VIEW_ICONS.card;
+    document.querySelectorAll("#noteViewMenu .notes-sort-opt").forEach((b) => {
+      const on = b.dataset.noteview === cur;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+  function setNoteViewMenu(open) {
+    const menu = document.getElementById("noteViewMenu");
+    const btn = document.getElementById("noteViewBtn");
+    if (!menu || !btn) return;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.classList.toggle("open", !!open);
+  }
+  function setNoteView(id) {
+    const valid = NOTE_VIEWS.some((o) => o.id === id) ? id : "card";
+    try { localStorage.setItem(NOTE_VIEW_KEY, valid); } catch (_) {}
+    setNoteViewMenu(false);
+    setNoteSortMenu(false);
+    renderNotes();
+    triggerHaptic(10);
+  }
+  document.querySelectorAll("#noteViewMenu .notes-sort-opt").forEach((b) => {
+    b.addEventListener("click", (e) => { e.stopPropagation(); setNoteView(b.dataset.noteview); });
+  });
 
   function renderNotes() {
     const q = document.getElementById("noteSearchInput").value.trim().toLowerCase();
@@ -3197,6 +3520,8 @@
 
     renderNoteFolderBar(allNotes, folders);
     syncNoteSortUI();
+    syncNoteViewUI();
+    const noteView = getNoteView();
 
     const notes = allNotes
       .filter((n) => {
@@ -3208,6 +3533,7 @@
       .sort(noteCompare);
 
     const grid = document.getElementById("notesGrid");
+    grid.className = `notes-grid note-view-${noteView}`;
     if (!notes.length) {
       let emptyMsg;
       if (q) emptyMsg = "검색 결과가 없어요.";
@@ -3224,13 +3550,35 @@
       const timeStr = `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       const folderName = n.folderId ? noteFolderName(n.folderId) : "";
       const folderTag = folderName ? `<span class="note-folder-tag">${ICONS.folder}<span>${esc(folderName)}</span></span>` : "";
+      const pinHtml = n.pinned ? `<span class="note-pin-ic" style="color:var(--accent);display:inline-flex;">${ICONS.pin}</span>` : "";
+      const moreBtn = `<button type="button" class="note-card-more" data-notemore="${esc(n.id)}" aria-label="메모 옵션" aria-haspopup="menu" aria-controls="noteCtxMenu">${ICONS.dots}</button>`;
+      const titleHtml = `<div class="note-title-wrap">
+              <span class="note-tint-dot" style="background:${tint}"></span>
+              <span class="note-title">${esc(noteDisplayTitle(n))}</span>
+            </div>`;
+      // v2.1.24: 제목만 보기 — 제목 + 시각만 한 줄로
+      if (noteView === "title") {
+        return `
+        <div class="note-card glass note-card-titleonly" data-noteid="${esc(n.id)}">
+          <div class="note-head">
+            ${titleHtml}
+            <div class="note-head-actions">
+              <span class="note-time note-time-inline">${timeStr}</span>
+              ${pinHtml}
+              ${moreBtn}
+            </div>
+          </div>
+        </div>
+      `;
+      }
       // v2.0.11: 토글 블록 미리보기 — 탭 한 번으로 카드 안에서 바로 접고 펼친다
       // v2.1.16: 편집기와 같은 블록 순서·줄바꿈 그대로 — 텍스트 블록은 .note-preview, 토글은 미니 토글
+      // v2.1.24: 형광펜(<mark>)·링크(<a>) 미리보기 렌더
       const cardBlocks = noteCardBlocks(n);
       const blocksHtml = cardBlocks.length ? `
         <div class="note-card-blocks">
           ${cardBlocks.map((b, i) => {
-            if (b.type !== "toggle") return `<div class="note-preview">${esc(b.text)}</div>`;
+            if (b.type !== "toggle") return `<div class="note-preview">${notePreviewRichHtml(b.text, b.marks, b.links)}</div>`;
             const tTitle = esc(String(b.title || "").trim() || "토글");
             const tBody = String(b.body || "").trim();
             if (!tBody) {
@@ -3241,20 +3589,17 @@
                 <span class="note-mini-tri" aria-hidden="true"></span>
                 <span class="note-mini-title">${tTitle}</span>
               </button>
-              <div class="note-mini-body"><div class="note-mini-body-inner">${esc(tBody)}</div></div>
+              <div class="note-mini-body"><div class="note-mini-body-inner">${notePreviewRichHtml(tBody, b.marks, b.links)}</div></div>
             </div>`;
           }).join("")}
         </div>` : "";
       return `
         <div class="note-card glass" data-noteid="${esc(n.id)}">
           <div class="note-head">
-            <div class="note-title-wrap">
-              <span class="note-tint-dot" style="background:${tint}"></span>
-              <span class="note-title">${esc(noteDisplayTitle(n))}</span>
-            </div>
+            ${titleHtml}
             <div class="note-head-actions">
-              ${n.pinned ? `<span class="note-pin-ic" style="color:var(--accent);display:inline-flex;">${ICONS.pin}</span>` : ""}
-              <button type="button" class="note-card-more" data-notemore="${esc(n.id)}" aria-label="메모 옵션" aria-haspopup="menu" aria-controls="noteCtxMenu">${ICONS.dots}</button>
+              ${pinHtml}
+              ${moreBtn}
             </div>
           </div>
           ${blocksHtml}
@@ -3279,7 +3624,11 @@
     });
 
     grid.querySelectorAll("[data-noteid]").forEach((card) => {
-      card.addEventListener("click", () => {
+      card.addEventListener("click", (e) => {
+        if (e.target && e.target.closest && e.target.closest("a.note-link")) return; // v2.1.24: 링크는 새 탭으로
+        if (isTapGuardBlocking()) return; // v2.1.24: 카드 위 스크롤 드래그 끝의 클릭은 무시
+        iosHapticPulse();
+        triggerHaptic(8);
         const raw = localStorage.getItem(`note:${card.dataset.noteid}`);
         if (raw) {
           try { openNoteSheet(card.dataset.noteid, JSON.parse(raw)); } catch (_) {}
@@ -3300,6 +3649,23 @@
     });
     refreshHapticOverlays();
   }
+
+  // v2.1.24: 보기 방식 버튼(팝오버)은 위 정의 뒤에 바인딩
+  (function bindNoteViewBtn() {
+    const btn = document.getElementById("noteViewBtn");
+    if (!btn) return;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const menu = document.getElementById("noteViewMenu");
+      setNoteSortMenu(false);
+      setNoteViewMenu(!!(menu && menu.hidden));
+      triggerHaptic(8);
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!e.target || !e.target.closest) return;
+      if (!e.target.closest(".notes-view-wrap")) setNoteViewMenu(false);
+    }, { passive: true });
+  })();
 
   document.getElementById("noteSearchInput").addEventListener("input", renderNotes);
 
@@ -3593,16 +3959,20 @@
   let noteCaretMemo = null; // { blockId, field:"text"|"toggle-title"|"toggle-body", start, end } — 마지막 커서 위치
 
   function noteNewTextBlock(text) {
-    return { id: uid("blk"), type: "text", text: String(text == null ? "" : text) };
+    return { id: uid("blk"), type: "text", text: String(text == null ? "" : text), marks: [], links: [] };
   }
   function noteNewToggleBlock(src) {
     const t = src && typeof src === "object" ? src : {};
+    const body = String(t.body == null ? "" : t.body);
     return {
       id: t.id || uid("tgl"),
       type: "toggle",
       title: String(t.title == null ? "" : t.title),
-      body: String(t.body == null ? "" : t.body),
-      open: t.open !== false
+      body,
+      open: t.open !== false,
+      // v2.1.24: 토글 본문의 형광펜(marks)·링크(links) — body 평문의 문자 오프셋 기준
+      marks: noteCleanMarks(t.marks, body.length),
+      links: noteCleanLinks(t.links, body.length)
     };
   }
   function noteBlockById(id) {
@@ -3616,12 +3986,20 @@
   // 저장된 메모(신형 blocks / 구형 body+toggles) → 편집 블록 배열
   function noteBlocksFromData(data) {
     const out = [];
-    const pushTxt = (id, text) => {
+    const pushTxt = (id, text, marks, links) => {
       const s = String(text == null ? "" : text);
       if (!s) return;
       const prev = out[out.length - 1];
-      if (prev && prev.type === "text") prev.text = prev.text ? `${prev.text}\n${s}` : s;
-      else out.push({ id: id || uid("blk"), type: "text", text: s });
+      const ms = noteCleanMarks(marks, s.length), ls = noteCleanLinks(links, s.length);
+      if (prev && prev.type === "text") {
+        // v2.1.24: 이어 붙는 구형 텍스트 블록의 형광펜·링크 오프셋을 개행 1칸만큼 밀어 함께 합친다
+        const off = prev.text ? prev.text.length + 1 : 0;
+        prev.text = prev.text ? `${prev.text}\n${s}` : s;
+        prev.marks = (prev.marks || []).concat(ms.map((m) => ({ ...m, s: m.s + off, e: m.e + off })));
+        prev.links = (prev.links || []).concat(ls.map((l) => ({ ...l, s: l.s + off, e: l.e + off })));
+      } else {
+        out.push({ id: id || uid("blk"), type: "text", text: s, marks: ms, links: ls });
+      }
     };
     const pushTog = (t) => {
       const tg = noteNewToggleBlock(t);
@@ -3632,7 +4010,7 @@
       data.blocks.forEach((b) => {
         if (!b || typeof b !== "object") return;
         if (b.type === "toggle") pushTog(b);
-        else if (b.type === "text") pushTxt(b.id, b.text);
+        else if (b.type === "text") pushTxt(b.id, b.text, b.marks, b.links);
       });
       if (out.length) return out;
     }
@@ -3650,22 +4028,34 @@
     (blocks || []).forEach((b) => {
       if (!b || typeof b !== "object") return;
       if (b.type === "toggle") {
+        const rawBody = String(b.body == null ? "" : b.body);
         const title = String(b.title == null ? "" : b.title).trim();
-        const body = String(b.body == null ? "" : b.body).trim();
+        const body = rawBody.trim();
         if (!title && !body) return;
-        clean.push({ id: b.id || "", type: "toggle", title, body, open: b.open !== false });
+        // v2.1.24: 앞뒤 공백을 다듬은 만큼 형광펜·링크 오프셋을 맞춘다
+        const rich = noteSliceRich(b.marks, b.links, rawBody, body);
+        clean.push({ id: b.id || "", type: "toggle", title, body, open: b.open !== false, marks: noteCleanMarks(rich.marks, body.length), links: noteCleanLinks(rich.links, body.length) });
       } else if (b.type === "text") {
-        let text = String(b.text == null ? "" : b.text);
+        const rawText = String(b.text == null ? "" : b.text);
+        let text = rawText;
         if (!text.trim()) return;
         text = text.replace(/^\n+/, "").replace(/\n+$/, "");
         if (!text) return;
+        const rich = noteSliceRich(b.marks, b.links, rawText, text);
+        const ms = noteCleanMarks(rich.marks, text.length), ls = noteCleanLinks(rich.links, text.length);
         const prev = clean[clean.length - 1];
-        if (prev && prev.type === "text") prev.text = `${prev.text}\n${text}`;
-        else clean.push({ id: b.id || "", type: "text", text });
+        if (prev && prev.type === "text") {
+          const off = prev.text.length + 1;
+          prev.text = `${prev.text}\n${text}`;
+          prev.marks = (prev.marks || []).concat(ms.map((m) => ({ ...m, s: m.s + off, e: m.e + off })));
+          prev.links = (prev.links || []).concat(ls.map((l) => ({ ...l, s: l.s + off, e: l.e + off })));
+        } else {
+          clean.push({ id: b.id || "", type: "text", text, marks: ms, links: ls });
+        }
       }
     });
     const body = clean.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
-    const toggles = clean.filter((b) => b.type === "toggle").map((b) => ({ id: b.id || "", title: b.title, body: b.body, open: b.open }));
+    const toggles = clean.filter((b) => b.type === "toggle").map((b) => ({ id: b.id || "", title: b.title, body: b.body, open: b.open, marks: b.marks || [], links: b.links || [] }));
     return { blocks: clean, body, toggles };
   }
   // 토글 조작 햅틱 — 사용자 제스처 핸들러 안에서 즉시: Android 진동 + iOS 숨김 switch 펄스
@@ -3732,11 +4122,18 @@
     });
   }
 
+  function noteCloneBlock(b) {
+    return {
+      ...b,
+      marks: Array.isArray(b.marks) ? b.marks.map((m) => ({ ...m })) : [],
+      links: Array.isArray(b.links) ? b.links.map((l) => ({ ...l })) : []
+    };
+  }
   function noteTakeSnap() {
     const t = document.getElementById("ntTitle");
     return {
       title: t ? t.value : "",
-      blocks: editingBlocks.map((b) => ({ ...b }))
+      blocks: editingBlocks.map(noteCloneBlock)
     };
   }
 
@@ -3761,11 +4158,11 @@
     const now = Date.now();
     if (key === noteUndoKey && now - noteUndoAt < 700) {
       noteUndoAt = now;
-      // v2.1.16: 같은 타자 묶음이라도 "현재 상태" 스냅샷은 계속 최신으로 유지 —
-      //   타이핑 직후 토글 추가/삭제 같은 구조 변경을 실행취소하면 한 글자 전이 아니라 직전 전체 상태로 돌아간다.
-      noteLastSnap = noteTakeSnap();
+      // v2.1.24: 같은 타자 묶음 안에서는 매 입력마다 스냅샷을 복제하지 않는다 — 필요할 때(noteUndoPushCurrent/다음 묶음 시작) 최신 상태를 만든다
+      noteLastSnap = null;
       return;
     }
+    if (noteLastSnap === null) noteLastSnap = noteTakeSnap();
     if (noteLastSnap) {
       noteUndoStack.push(noteLastSnap);
       if (noteUndoStack.length > 80) noteUndoStack.shift();
@@ -3778,8 +4175,10 @@
 
   // 구조 변경(토글 추가/삭제 등) 직전에 현재 상태를 스택에 넣는다
   function noteUndoPushCurrent() {
+    // v2.1.24: noteLastSnap === null 은 "같은 타자 묶음이 진행 중"이라는 표시 — 지금 상태를 스냅샷으로 떠 둔다
     noteUndoStack.push(noteLastSnap || noteTakeSnap());
     if (noteUndoStack.length > 80) noteUndoStack.shift();
+    noteLastSnap = null;
     noteUndoKey = null;
     noteUndoAt = 0;
     syncNoteUndoBtn();
@@ -3803,7 +4202,7 @@
     noteUndoKey = null;
     noteUndoAt = 0;
     document.getElementById("ntTitle").value = snap.title;
-    editingBlocks = (Array.isArray(snap.blocks) ? snap.blocks : []).map((b) => ({ ...b }));
+    editingBlocks = (Array.isArray(snap.blocks) ? snap.blocks : []).map(noteCloneBlock);
     if (!editingBlocks.length) editingBlocks.push(noteNewTextBlock(""));
     noteCaretMemo = null;
     renderNoteBlocks();
@@ -3831,8 +4230,8 @@
       folderId: selectedNoteFolderId || null,
       toggles: s.toggles.map((x) => ({ id: x.id || "", title: String(x.title || ""), body: String(x.body || ""), open: x.open !== false })),
       blocks: s.blocks.map((b) => (b.type === "toggle"
-        ? { id: b.id || "", type: "toggle", title: String(b.title || ""), body: String(b.body || ""), open: b.open !== false }
-        : { id: b.id || "", type: "text", text: String(b.text || "") }))
+        ? { id: b.id || "", type: "toggle", title: String(b.title || ""), body: String(b.body || ""), open: b.open !== false, marks: b.marks || [], links: b.links || [] }
+        : { id: b.id || "", type: "text", text: String(b.text || ""), marks: b.marks || [], links: b.links || [] }))
     };
   }
   function noteDraftKey(d) { return JSON.stringify(d); }
@@ -3854,19 +4253,22 @@
     const blocks = (Array.isArray(draft.blocks) ? draft.blocks : [])
       .map((b) => {
         if (b && b.type === "toggle") {
+          const rawBody = String(b.body || "");
           const title = String(b.title || "").trim();
-          const body = String(b.body || "").trim();
+          const body = rawBody.trim();
           if (!title && !body) return null;
-          return { id: b.id || uid("tgl"), type: "toggle", title, body, open: b.open !== false };
+          // v2.1.24: 형광펜·링크는 저장 전에 허용 색·스킴만 남겨 정리하고 본문 길이에 맞춘다
+          const rich = noteSliceRich(b.marks, b.links, rawBody, body);
+          return { id: b.id || uid("tgl"), type: "toggle", title, body, open: b.open !== false, marks: noteCleanMarks(rich.marks, body.length), links: noteCleanLinks(rich.links, body.length) };
         }
         const text = String((b && b.text) || "");
         if (!text) return null;
-        return { id: (b && b.id) || uid("blk"), type: "text", text };
+        return { id: (b && b.id) || uid("blk"), type: "text", text, marks: noteCleanMarks(b && b.marks, text.length), links: noteCleanLinks(b && b.links, text.length) };
       })
       .filter(Boolean);
     const toggles = blocks
       .filter((b) => b.type === "toggle")
-      .map((b) => ({ id: b.id, title: b.title, body: b.body, open: b.open }));
+      .map((b) => ({ id: b.id, title: b.title, body: b.body, open: b.open, marks: b.marks || [], links: b.links || [] }));
     localStorage.setItem(`note:${id}`, JSON.stringify({
       title: String(draft.title || "").trim(),
       body: String(draft.body || "").trim(),
@@ -4142,15 +4544,23 @@
   function noteListApplyResult(el, res, preSnap) {
     noteUndoStack.push(preSnap || noteTakeSnap());
     if (noteUndoStack.length > 80) noteUndoStack.shift();
+    const blk = noteBlockById(el.dataset.blockId);
+    const prop = el.classList.contains("note-toggle-body") ? "body" : "text";
+    const oldText = blk ? String(blk[prop] == null ? "" : blk[prop]) : "";
     el.value = res.text;
     try { el.setSelectionRange(res.caret, res.caret); } catch (_) {}
-    const blk = noteBlockById(el.dataset.blockId);
     if (blk) {
-      if (el.classList.contains("note-toggle-body")) blk.body = el.value;
-      else blk.text = el.value;
+      blk[prop] = el.value;
+      // v2.1.24: 목록 마커 삽입·제거로 글자가 밀린 만큼 형광펜·링크 범위도 함께 이동
+      const pending = noteHlPending && noteHlPending.blockId === el.dataset.blockId && noteHlPending.field === prop ? noteHlPending.color : "";
+      noteApplyShiftToBlock(blk, oldText, el.value, pending);
     }
     updateNoteCaretMemo(el);
+    el._notePrevVal = el.value;
     autoGrowTextarea(el);
+    el._notePrevVal = el.value;
+    scheduleNoteMirrorUpdate(el);
+    noteKeepFieldVisible(el);
     noteUndoCommit();
     scheduleNoteAutosave();
   }
@@ -4161,6 +4571,14 @@
     el.addEventListener("compositionend", () => {
       el._noteComposing = false;
       el._noteCompositionEndAt = Date.now();
+      // v2.1.24: 조합이 끝난 뒤 한 번만 줄 높이·미러·실행취소를 갱신 — 한글 입력 중 커서 버벅임 방지
+      const bId = el.dataset.blockId;
+      const key = `${el.classList.contains("note-toggle-body") ? "tgl-body" : "txt"}-${bId}`;
+      noteUndoOnInput(key);
+      autoGrowTextarea(el);
+      scheduleNoteMirrorUpdate(el);
+      updateNoteCaretMemo(el);
+      scheduleNoteAutosave();
     });
     el.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -4210,15 +4628,101 @@
     triggerHaptic(8);
   }
 
+  // v2.1.24: 줄 높이 자동 조정 — 높이를 0으로 접어 잴 때 스크롤 영역(scrollTop)이 맨 위로 클램프되던 문제를 막는다.
+  //   · 글자가 늘어날 때는 현재 높이를 유지한 채 scrollHeight 로만 키운다(접지 않음 → scrollTop 변화 없음).
+  //   · 글자가 줄었거나 첫 렌더일 때만 잠깐 접어 재고, 곧바로 scrollTop 을 원래 위치로 되돌린다.
   function autoGrowTextarea(el) {
     if (!el) return;
-    el.style.height = "auto";
-    // v2.1.16: 가짜 최소 높이 없음 — 내용 줄 수에 정확히 딱 맞게 줄어든다(1줄이면 1줄 높이)
-    el.style.height = `${el.scrollHeight || 0}px`;
+    const sc = document.getElementById("notePageScroll");
+    const keepTop = sc ? sc.scrollTop : 0;
+    const oldH = el.offsetHeight || 0;
+    const valLen = String(el.value || "").length;
+    const prevLen = el._notePrevLen == null ? -1 : el._notePrevLen;
+    let target = el.scrollHeight || 0;
+    if (prevLen < 0 || valLen < prevLen || oldH === 0) {
+      el.style.height = "0px";
+      target = el.scrollHeight || 0;
+    }
+    el._notePrevLen = valLen;
+    if (Math.abs(target - oldH) > 0.5 || el.style.height === "0px") el.style.height = `${target}px`;
+    if (sc && sc.scrollTop !== keepTop) sc.scrollTop = keepTop;
+  }
+
+  // 커서가 있는 입력칸이 키보드 위 가시 영역 안에 오도록 스크롤 보정
+  function noteKeepFieldVisible(el) {
+    const sc = document.getElementById("notePageScroll");
+    if (!sc || !el) return;
+    const sr = sc.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    const pad = 18;
+    if (er.bottom > sr.bottom - pad) sc.scrollTop += er.bottom - (sr.bottom - pad);
+    else if (er.top < sr.top + 8) sc.scrollTop -= (sr.top + 8) - er.top;
   }
 
   function growAllNoteTextareas() {
     document.querySelectorAll("#ntBlocks .note-body-input, #ntBlocks .note-toggle-body").forEach((ta) => autoGrowTextarea(ta));
+  }
+
+  // ===== v2.1.24: 형광펜 · 링크 입력 상태 =====
+  // 현재 커서 자리에 형광펜 색을 켜 두면 그 뒤에 입력되는 글자에도 같은 색이 이어서 칠해진다.
+  let noteHlPending = null; // { blockId, field, color }
+  function notePendingColorFor(el) {
+    if (!noteHlPending || !el || !el.dataset) return "";
+    const prop = el.classList.contains("note-toggle-body") ? "body" : "text";
+    return noteHlPending.blockId === el.dataset.blockId && noteHlPending.field === prop ? noteHlPending.color : "";
+  }
+
+  // textarea 뒤 미러 레이어에 형광펜 배경·링크 밑줄을 그린다(글자는 textarea 가 위에 그대로 보인다)
+  function noteUpdateMirror(el) {
+    if (!el) return;
+    const wrap = el.closest ? el.closest(".note-input-wrap") : null;
+    const mirror = wrap ? wrap.querySelector(".note-rich-bg") : null;
+    if (!mirror) return;
+    const blk = noteBlockById(el.dataset.blockId);
+    if (!blk) return;
+    const marks = Array.isArray(blk.marks) ? blk.marks : [];
+    const links = Array.isArray(blk.links) ? blk.links : [];
+    const has = (marks.length || links.length) && String(el.value || "").length > 0;
+    if (!has) {
+      if (mirror._html) { mirror._html = ""; mirror.innerHTML = ""; }
+      mirror.style.display = "none";
+      return;
+    }
+    mirror.style.display = "block";
+    const html = noteMirrorHtml(el.value, marks, links);
+    if (mirror._html !== html) { mirror._html = html; mirror.innerHTML = html; }
+  }
+  function scheduleNoteMirrorUpdate(el) {
+    if (!el || el._mirrorRaf) return;
+    el._mirrorRaf = requestAnimationFrame(() => {
+      el._mirrorRaf = 0;
+      noteUpdateMirror(el);
+    });
+  }
+
+  // 입력 공통 처리 — 모델 평문 갱신 + 형광펜/링크 오프셋 이동 + (조합 중이 아니면) 실행취소·자동저장
+  function noteFieldInput(el, blockId, prop) {
+    const blk = noteBlockById(blockId);
+    const prevVal = el._notePrevVal != null ? el._notePrevVal : el.value;
+    if (blk) {
+      const oldText = String(blk[prop] == null ? "" : blk[prop]);
+      const newText = el.value;
+      blk[prop] = newText;
+      if (prop === "body" && blk.type === "toggle" && blk.open === false) blk.open = true;
+      noteApplyShiftToBlock(blk, oldText, newText, notePendingColorFor(el));
+    }
+    if (!el._noteComposing) {
+      noteUndoOnInput(`${prop === "body" ? "tgl-body" : "txt"}-${blockId}`);
+      scheduleNoteAutosave();
+    }
+    autoGrowTextarea(el);
+    updateNoteCaretMemo(el);
+    if (!el._noteComposing) scheduleNoteMirrorUpdate(el);
+    // 엔터(줄바꿈)로 줄이 늘었으면 새 줄이 키보드 아래로 숨지 않게 스크롤을 보정한다
+    if (!el._noteComposing && el.value.length > prevVal.length && el.value.split("\n").length > prevVal.split("\n").length) {
+      noteKeepFieldVisible(el);
+    }
+    el._notePrevVal = el.value;
   }
 
   // ----- v2.1.16: 텍스트 블록 textarea — 입력·커서 기억·빈 줄 Backspace 병합/삭제 -----
@@ -4231,14 +4735,7 @@
     el.addEventListener("keyup", remember);
     el.addEventListener("select", remember);
     el.addEventListener("blur", remember);
-    el.addEventListener("input", () => {
-      const b = noteBlockById(blockId);
-      if (b && b.type === "text") b.text = el.value;
-      noteUndoOnInput(`txt-${blockId}`);
-      autoGrowTextarea(el);
-      updateNoteCaretMemo(el);
-      scheduleNoteAutosave(); // v2.1.3: 메모 자동저장
-    });
+    el.addEventListener("input", () => { noteFieldInput(el, blockId, "text"); });
     el.addEventListener("keydown", (e) => { noteHandleBlockBackspace(el, e); });
   }
 
@@ -4257,7 +4754,10 @@
       let focus = null;
       if (prev && next && prev.type === "text" && next.type === "text") {
         const at = prev.text.length;
+        const off = at + 1;
         prev.text = prev.text + "\n" + next.text;
+        prev.marks = (prev.marks || []).concat((next.marks || []).map((m) => ({ ...m, s: m.s + off, e: m.e + off })));
+        prev.links = (prev.links || []).concat((next.links || []).map((l) => ({ ...l, s: l.s + off, e: l.e + off })));
         editingBlocks.splice(idx, 1);
         focus = { blockId: prev.id, field: "text", caret: at };
       } else if (prev) {
@@ -4276,7 +4776,10 @@
     } else {
       // 내용이 있는 토글: 내용을 잃지 않고 일반 텍스트 블록으로 풀어 그 자리에 남김
       const caret = Math.max(0, Math.min(Number(unwrapCaret) || 0, text.length));
-      editingBlocks.splice(idx, 1, { id: tb.id, type: "text", text });
+      const off = title && body ? title.length + 1 : 0;
+      const marks = (tb.marks || []).map((m) => ({ ...m, s: m.s + off, e: m.e + off }));
+      const links = (tb.links || []).map((l) => ({ ...l, s: l.s + off, e: l.e + off }));
+      editingBlocks.splice(idx, 1, { id: tb.id, type: "text", text, marks, links });
       renderNoteBlocks({ focus: { blockId: tb.id, field: "text", caret } });
     }
     noteUndoCommit();
@@ -4288,28 +4791,13 @@
   function noteBindToggleBody(el) {
     const blockId = el.dataset.blockId;
     const remember = () => { updateNoteCaretMemo(el); };
-    el.addEventListener("compositionstart", () => { el._noteComposing = true; });
-    el.addEventListener("compositionend", () => {
-      el._noteComposing = false;
-      el._noteCompositionEndAt = Date.now();
-    });
     el.addEventListener("focus", remember);
     el.addEventListener("pointerdown", remember, { passive: true });
     el.addEventListener("click", remember);
     el.addEventListener("keyup", remember);
     el.addEventListener("select", remember);
     el.addEventListener("blur", remember);
-    el.addEventListener("input", () => {
-      const b = noteBlockById(blockId);
-      if (b && b.type === "toggle") {
-        b.body = el.value;
-        if (b.open === false) b.open = true;
-      }
-      noteUndoOnInput(`tgl-body-${blockId}`);
-      autoGrowTextarea(el);
-      updateNoteCaretMemo(el);
-      scheduleNoteAutosave(); // v2.1.3: 토글 내용도 자동저장
-    });
+    el.addEventListener("input", () => { noteFieldInput(el, blockId, "body"); });
     el.addEventListener("keydown", (e) => {
       // v2.1.19: 토글 본문 맨 앞에서 Backspace → 빈 토글은 삭제, 내용이 있으면 일반 텍스트 블록으로 풀고 제목 끝에 커서
       if (e.key !== "Backspace" || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -4334,6 +4822,9 @@
     el.addEventListener("compositionend", () => {
       el._noteComposing = false;
       el._noteCompositionEndAt = Date.now();
+      noteUndoOnInput(`tgl-title-${blockId}`);
+      updateNoteCaretMemo(el);
+      scheduleNoteAutosave();
     });
     el.addEventListener("focus", remember);
     el.addEventListener("pointerdown", remember, { passive: true });
@@ -4344,9 +4835,11 @@
     el.addEventListener("input", () => {
       const b = noteBlockById(blockId);
       if (b && b.type === "toggle") b.title = el.value;
-      noteUndoOnInput(`tgl-title-${blockId}`);
+      if (!el._noteComposing) {
+        noteUndoOnInput(`tgl-title-${blockId}`);
+        scheduleNoteAutosave(); // v2.1.3: 토글 내용도 자동저장
+      }
       updateNoteCaretMemo(el);
-      scheduleNoteAutosave(); // v2.1.3: 토글 내용도 자동저장
     });
     el.addEventListener("keydown", (e) => {
       // v2.1.18: 토글 제목 맨 앞에서 Backspace → 빈 토글은 삭제, 내용이 있으면 일반 텍스트 블록으로 풀기
@@ -4410,12 +4903,16 @@
       // 위 텍스트 블록과 병합 — 두 블록 사이의 줄바꿈 제거
       const at = prev.text.length;
       prev.text = prev.text + b.text;
+      prev.marks = (prev.marks || []).concat((b.marks || []).map((m) => ({ ...m, s: m.s + at, e: m.e + at })));
+      prev.links = (prev.links || []).concat((b.links || []).map((l) => ({ ...l, s: l.s + at, e: l.e + at })));
       editingBlocks.splice(i, 1);
       renderNoteBlocks({ focus: { blockId: prev.id, field: "text", caret: at } });
     } else {
       // 위가 토글 — 펼치고 토글 본문 끝에 이어 붙인다
       const at = prev.body.length;
       prev.body = prev.body + b.text;
+      prev.marks = (prev.marks || []).concat((b.marks || []).map((m) => ({ ...m, s: m.s + at, e: m.e + at })));
+      prev.links = (prev.links || []).concat((b.links || []).map((l) => ({ ...l, s: l.s + at, e: l.e + at })));
       prev.open = true;
       editingBlocks.splice(i, 1);
       renderNoteBlocks({ focus: { blockId: prev.id, field: "toggle-body", caret: at } });
@@ -4445,7 +4942,10 @@
           </div>
           <div class="note-toggle-body-wrap">
             <div class="note-toggle-body-inner">
-              <textarea class="note-toggle-body" data-block-id="${esc(b.id)}" data-note-field="toggle-body" data-tglfield="body" placeholder="내용 입력" rows="1" aria-label="토글 내용">${esc(b.body || "")}</textarea>
+              <div class="note-input-wrap">
+                <div class="note-rich-bg" aria-hidden="true"></div>
+                <textarea class="note-toggle-body" data-block-id="${esc(b.id)}" data-note-field="toggle-body" data-tglfield="body" placeholder="내용 입력" rows="1" aria-label="토글 내용">${esc(b.body || "")}</textarea>
+              </div>
             </div>
           </div>
         </div>`;
@@ -4453,7 +4953,10 @@
       const ph = i === 0 && i === firstTextIdx ? ' placeholder="내용"' : "";
       return `
         <div class="note-block note-block-text" data-block-id="${esc(b.id)}">
-          <textarea class="note-body-input" data-block-id="${esc(b.id)}" data-note-field="text"${ph} rows="1" aria-label="내용" autocomplete="off" autocorrect="off">${esc(b.text || "")}</textarea>
+          <div class="note-input-wrap">
+            <div class="note-rich-bg" aria-hidden="true"></div>
+            <textarea class="note-body-input" data-block-id="${esc(b.id)}" data-note-field="text"${ph} rows="1" aria-label="내용" autocomplete="off" autocorrect="off">${esc(b.text || "")}</textarea>
+          </div>
         </div>`;
     }).join("");
 
@@ -4483,15 +4986,19 @@
     wrap.querySelectorAll("textarea.note-body-input").forEach((ta) => {
       bindNoteListField(ta);
       bindNoteListTarget(ta);
+      ta._notePrevLen = null;
       noteBindTextBlock(ta);
       autoGrowTextarea(ta);
+      noteUpdateMirror(ta);
     });
     // 토글 본문 textarea — 구분점·숫자 목록 기능 그대로
     wrap.querySelectorAll("textarea.note-toggle-body").forEach((ta) => {
       bindNoteListField(ta);
       bindNoteListTarget(ta);
+      ta._notePrevLen = null;
       noteBindToggleBody(ta);
       autoGrowTextarea(ta);
+      noteUpdateMirror(ta);
     });
     // 토글 제목 input
     wrap.querySelectorAll(".note-toggle-title").forEach((inp) => { noteBindToggleTitle(inp); });
@@ -4646,6 +5153,9 @@
     closeNoteToolPopNow();
     noteKbReset();
     noteListLastField = null;
+    noteHlPending = null;
+    setNoteHlPop(false);
+    noteLinkCtx = null;
     noteResetUndo();
     const sheet = document.getElementById("noteSheet");
     sheet._hideToken = (sheet._hideToken || 0) + 1;
@@ -4729,6 +5239,62 @@
     // v2.1.15: 키보드 포맷 바 아이콘 (구분점 • / 숫자 1. 은 글자 마크로 그린다)
     setIc("ntKbdHideIc", ICONS.keyboardDown);
     setIc("ntToolFolderIcon", ICONS.folder);
+    // v2.1.24: 들여쓰기/내어쓰기 · 형광펜 · 링크 아이콘
+    setIc("ntKbdOutdentIc", ICONS.outdent);
+    setIc("ntKbdIndentIc", ICONS.indent);
+    setIc("ntKbdHlIc", ICONS.highlight);
+    setIc("ntKbdLinkIc", ICONS.link);
+    setIc("ntToolOutdentIcon", ICONS.outdent);
+    setIc("ntToolIndentIcon", ICONS.indent);
+    setIc("ntToolHlIcon", ICONS.highlight);
+    setIc("ntToolLinkIcon", ICONS.link);
+
+    // v2.1.24: 서식 버튼은 pointerdown 에서 기본 동작(포커스 이동)을 막아 선택·커서·키보드를 유지한 채 실행한다
+    function bindNoBlurBtn(id, fn) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      let lastRun = 0;
+      btn.addEventListener("pointerdown", (e) => { e.preventDefault(); lastRun = Date.now(); fn(); }, { passive: false });
+      btn.addEventListener("mousedown", (e) => { e.preventDefault(); }, { passive: false });
+      btn.addEventListener("click", (e) => { if (Date.now() - lastRun < 500) return; fn(); });
+    }
+    const toggleHlPop = () => {
+      const pop = document.getElementById("noteHlPop");
+      const willOpen = !!(pop && pop.hidden);
+      setNoteOptionsOpen(false);
+      setNoteToolPop(null);
+      setNoteHlPop(willOpen);
+      triggerHaptic(8);
+    };
+    bindNoBlurBtn("ntKbdHlBtn", toggleHlPop);
+    bindNoBlurBtn("ntToolHlBtn", toggleHlPop);
+    bindNoBlurBtn("ntKbdLinkBtn", () => { setNoteHlPop(false); openNoteLinkDialog(); });
+    bindNoBlurBtn("ntToolLinkBtn", () => { setNoteHlPop(false); openNoteLinkDialog(); });
+    bindNoBlurBtn("ntKbdOutdentBtn", () => { setNoteHlPop(false); applyNoteIndentFromMenu("out"); });
+    bindNoBlurBtn("ntToolOutdentBtn", () => { setNoteHlPop(false); applyNoteIndentFromMenu("out"); });
+    bindNoBlurBtn("ntKbdIndentBtn", () => { setNoteHlPop(false); applyNoteIndentFromMenu("in"); });
+    bindNoBlurBtn("ntToolIndentBtn", () => { setNoteHlPop(false); applyNoteIndentFromMenu("in"); });
+    document.querySelectorAll("#noteHlPop [data-notehl]").forEach((b) => {
+      b.addEventListener("pointerdown", (e) => e.preventDefault(), { passive: false });
+      b.addEventListener("click", () => { noteApplyHighlight(b.dataset.notehl); setNoteHlPop(false); });
+    });
+    const hlOff = document.getElementById("noteHlOffBtn");
+    if (hlOff) {
+      hlOff.addEventListener("pointerdown", (e) => e.preventDefault(), { passive: false });
+      hlOff.addEventListener("click", () => { noteApplyHighlight(null); setNoteHlPop(false); });
+    }
+    const hlBd = document.getElementById("noteHlPopBackdrop");
+    if (hlBd) hlBd.addEventListener("click", () => setNoteHlPop(false));
+    const linkOk = document.getElementById("noteLinkOkBtn");
+    if (linkOk) linkOk.addEventListener("click", () => applyNoteLinkDialog(false));
+    const linkCancel = document.getElementById("noteLinkCancelBtn");
+    if (linkCancel) linkCancel.addEventListener("click", closeNoteLinkDialog);
+    const linkRemove = document.getElementById("noteLinkRemoveBtn");
+    if (linkRemove) linkRemove.addEventListener("click", () => applyNoteLinkDialog(true));
+    const linkUrl = document.getElementById("noteLinkUrl");
+    if (linkUrl) linkUrl.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyNoteLinkDialog(false); } });
+    const linkTextInp = document.getElementById("noteLinkText");
+    if (linkTextInp) linkTextInp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); applyNoteLinkDialog(false); } });
     // v2.1.14: + 추가 팝오버 / 목록 팝오버 버튼
     const addMenuBtn = document.getElementById("ntAddMenuBtn");
     if (addMenuBtn) addMenuBtn.addEventListener("click", () => {
@@ -4802,6 +5368,206 @@
     });
   })();
 
+  // ===== v2.1.24: 메모 들여쓰기/내어쓰기 · 형광펜(5색) · 하이퍼링크 =====
+  const NOTE_INDENT_UNIT = "    ";
+
+  // 현재 줄(또는 블록)을 좌우로 들여쓰기/내어쓰기 — 목록 마커(• , 1. ) 앞에 공백이 붙어 들여쓴 목록이 된다
+  function noteApplyIndent(text, caret, dir) {
+    caret = Math.max(0, Math.min(Number(caret) || 0, text.length));
+    const ls = noteListLineStart(text, caret);
+    const line = text.slice(ls, noteListLineEnd(text, caret));
+    if (dir === "in") {
+      const out = text.slice(0, ls) + NOTE_INDENT_UNIT + text.slice(ls);
+      return { text: out, caret: caret + NOTE_INDENT_UNIT.length };
+    }
+    const m = /^( {1,4}|\t)/.exec(line);
+    if (!m) return { text, caret };
+    const cut = m[0].length;
+    return { text: text.slice(0, ls) + text.slice(ls + cut), caret: Math.max(ls, caret - cut) };
+  }
+  function applyNoteIndentFromMenu(dir) {
+    const el = noteListTargetField();
+    if (!el) return;
+    const before = el.value;
+    const caret = typeof el.selectionStart === "number" ? el.selectionStart : before.length;
+    const res = noteApplyIndent(before, caret, dir);
+    if (res.text !== before) noteListApplyResult(el, res);
+    try { el.focus({ preventScroll: true }); } catch (_) { try { el.focus(); } catch (_) {} }
+    try { el.setSelectionRange(res.caret, res.caret); } catch (_) {}
+    triggerHaptic(8);
+  }
+
+  // 지금 서식을 적용할 대상 필드와 선택 범위 — 포커스가 살아 있으면 그 선택, 아니면 마지막 커서 기억
+  function noteSelectionForFormat() {
+    const ae = document.activeElement;
+    if (isNoteListField(ae) && ae.dataset && ae.dataset.blockId) {
+      const len = String(ae.value || "").length;
+      const s = typeof ae.selectionStart === "number" ? ae.selectionStart : len;
+      const e = typeof ae.selectionEnd === "number" ? ae.selectionEnd : s;
+      return { el: ae, blockId: ae.dataset.blockId, field: ae.classList.contains("note-toggle-body") ? "body" : "text", start: Math.min(s, e), end: Math.max(s, e) };
+    }
+    const el = noteListTargetField();
+    if (!el) return null;
+    const len = String(el.value || "").length;
+    let s = len, e = len;
+    if (noteCaretMemo && noteCaretMemo.blockId === el.dataset.blockId) {
+      s = Math.max(0, Math.min(noteCaretMemo.start, len));
+      e = Math.max(0, Math.min(noteCaretMemo.end, len));
+      if (e < s) { const t = s; s = e; e = t; }
+    }
+    return { el, blockId: el.dataset.blockId, field: el.classList.contains("note-toggle-body") ? "body" : "text", start: s, end: e };
+  }
+
+  // 형광펜 적용 · 해제 — 선택 범위가 있으면 그 범위에, 없으면 이 자리부터 입력할 글자에 칠해지도록 대기
+  function noteApplyHighlight(color) {
+    const tgt = noteSelectionForFormat();
+    if (!tgt) { showToast("메모 본문을 먼저 눌러 주세요"); return; }
+    const blk = noteBlockById(tgt.blockId);
+    if (!blk) return;
+    const prop = tgt.field;
+    const text = String(blk[prop] == null ? "" : blk[prop]);
+    const s = Math.max(0, Math.min(tgt.start, text.length));
+    const e = Math.max(0, Math.min(tgt.end, text.length));
+    noteUndoPushCurrent();
+    const cutOverlap = (list, rs, re) => {
+      const next = [];
+      (list || []).forEach((m) => {
+        if (m.e <= rs || m.s >= re) { next.push(m); return; }
+        if (m.s < rs) next.push({ ...m, e: rs });
+        if (m.e > re) next.push({ ...m, s: re });
+      });
+      return next;
+    };
+    if (!color) {
+      if (e > s) blk.marks = cutOverlap(blk.marks, s, e);
+      else { blk.marks = []; noteHlPending = null; }
+    } else if (e > s) {
+      blk.marks = noteCleanMarks(cutOverlap(blk.marks, s, e).concat([{ t: "hl", c: color, s, e }]), text.length);
+      noteHlPending = null;
+    } else {
+      const same = noteHlPending && noteHlPending.blockId === tgt.blockId && noteHlPending.field === tgt.field && noteHlPending.color === color;
+      noteHlPending = same ? null : { blockId: tgt.blockId, field: tgt.field, color };
+    }
+    const el = noteFieldEl(tgt.blockId, noteFieldKind(tgt.el));
+    if (el) {
+      noteUpdateMirror(el);
+      try { el.focus({ preventScroll: true }); } catch (_) {}
+      try { el.setSelectionRange(s, e); } catch (_) {}
+      updateNoteCaretMemo(el);
+    }
+    noteUndoCommit();
+    scheduleNoteAutosave();
+    triggerHaptic(10);
+  }
+
+  let noteLinkCtx = null;
+  function openNoteLinkDialog() {
+    const tgt = noteSelectionForFormat();
+    if (!tgt) { showToast("메모 본문을 먼저 눌러 주세요"); return; }
+    const blk = noteBlockById(tgt.blockId);
+    if (!blk) return;
+    const text = String(blk[tgt.field] == null ? "" : blk[tgt.field]);
+    const links = blk.links || [];
+    const existing = tgt.end > tgt.start
+      ? links.find((l) => l.s <= tgt.start && l.e >= tgt.end)
+      : links.find((l) => l.s <= tgt.start && tgt.start <= l.e);
+    let existingRef = null;
+    if (existing) existingRef = existing;
+    noteLinkCtx = { ...tgt, existing: existingRef };
+    setNoteHlPop(false);
+    const disp = document.getElementById("noteLinkText");
+    const url = document.getElementById("noteLinkUrl");
+    if (existingRef) { disp.value = text.slice(existingRef.s, existingRef.e); url.value = existingRef.u; }
+    else { disp.value = text.slice(tgt.start, tgt.end); url.value = ""; }
+    document.getElementById("noteLinkRemoveBtn").hidden = !existingRef;
+    const modal = document.getElementById("noteLinkModal");
+    modal._hideToken = (modal._hideToken || 0) + 1;
+    clearTimeout(modal._closeTimer);
+    modal.classList.remove("closing");
+    modal.classList.add("open");
+    refreshHapticOverlays();
+    triggerHaptic(8);
+    setTimeout(() => { try { url.focus(); } catch (_) {} }, 160);
+  }
+  function closeNoteLinkDialog() {
+    hideBackdrop(document.getElementById("noteLinkModal"));
+    noteLinkCtx = null;
+  }
+  function applyNoteLinkDialog(remove) {
+    const ctx = noteLinkCtx;
+    if (!ctx) { closeNoteLinkDialog(); return; }
+    const blk = noteBlockById(ctx.blockId);
+    if (!blk) { closeNoteLinkDialog(); return; }
+    const prop = ctx.field;
+    const text = String(blk[prop] == null ? "" : blk[prop]);
+    const fieldKind = noteFieldKind(ctx.el) || (prop === "body" ? "toggle-body" : "text");
+    const el = noteFieldEl(ctx.blockId, fieldKind);
+    if (remove) {
+      const rs = ctx.existing ? ctx.existing.s : ctx.start, re = ctx.existing ? ctx.existing.e : Math.max(ctx.end, ctx.start + 1);
+      noteUndoPushCurrent();
+      blk.links = (blk.links || []).filter((l) => !(l.s < re && l.e > rs));
+      if (el) { noteUpdateMirror(el); try { el.focus({ preventScroll: true }); } catch (_) {} }
+      noteUndoCommit();
+      scheduleNoteAutosave();
+      closeNoteLinkDialog();
+      triggerHaptic(12);
+      showToast("링크를 해제했어요");
+      return;
+    }
+    const url = safeNoteLinkUrl(document.getElementById("noteLinkUrl").value);
+    if (!url) { showToast("https:// 로 시작하는 주소를 입력해 주세요"); return; }
+    let disp = document.getElementById("noteLinkText").value.trim();
+    if (!disp) disp = url.replace(/^mailto:/i, "");
+    noteUndoPushCurrent();
+    let repS, repE;
+    if (ctx.existing) {
+      const ex = ctx.existing;
+      blk.links = (blk.links || []).filter((l) => !(l.s === ex.s && l.e === ex.e && l.u === ex.u));
+      repS = ex.s; repE = ex.e;
+    } else { repS = ctx.start; repE = ctx.end; }
+    const newText = text.slice(0, repS) + disp + text.slice(repE);
+    noteApplyShiftToBlock(blk, text, newText, "");
+    blk[prop] = newText;
+    blk.links = noteCleanLinks((blk.links || []).concat([{ u: url, s: repS, e: repS + disp.length }]), newText.length);
+    if (el) {
+      el.value = newText;
+      el._notePrevVal = newText;
+      el._notePrevLen = null;
+      autoGrowTextarea(el);
+      noteUpdateMirror(el);
+      try { el.focus({ preventScroll: true }); } catch (_) {}
+      try { el.setSelectionRange(repS + disp.length, repS + disp.length); } catch (_) {}
+      updateNoteCaretMemo(el);
+    }
+    noteUndoCommit();
+    scheduleNoteAutosave();
+    closeNoteLinkDialog();
+    triggerHaptic(12);
+    showToast("링크를 넣었어요");
+  }
+
+  // 형광펜 팝오버 열기/닫기 — 키보드가 열려 있으면 포맷 바 아래, 아니면 하단 도구 바 위에 뜬다
+  function setNoteHlPop(open) {
+    const pop = document.getElementById("noteHlPop");
+    const bd = document.getElementById("noteHlPopBackdrop");
+    if (!pop || !bd) return;
+    const sheet = document.getElementById("noteSheet");
+    const kb = !!(sheet && sheet.classList.contains("note-kb-open"));
+    pop.hidden = !open;
+    bd.hidden = !open;
+    pop.classList.toggle("at-top", kb);
+    pop.classList.toggle("at-bottom", !kb);
+    ["ntKbdHlBtn", "ntToolHlBtn"].forEach((id) => { const b = document.getElementById(id); if (b) b.setAttribute("aria-expanded", open ? "true" : "false"); });
+    if (open) {
+      pop.classList.remove("open");
+      void pop.offsetWidth;
+      pop.classList.add("open");
+      refreshHapticOverlays();
+    } else {
+      pop.classList.remove("open");
+    }
+  }
+
   // ===== v2.1.15: 키보드가 올라와도 토글 · 구분점 · 숫자를 원탭으로 — 상단(.note-page-nav 바로 아래) 슬림 포맷 바 =====
   // · 하단 fixed 바는 iOS 키보드·액세서리 바(^ v ✓) 뒤로 밀리므로, 포맷 바를 .note-page-nav 바로 아래 flex 자식으로 둔다(스크롤 추적 없음 → 지터 0).
   // · 키보드가 올라오면 #noteSheet 에 .note-kb-open 을 켜고, .note-page 를 visualViewport 영역(top/height)에 맞춘다.
@@ -4840,6 +5606,7 @@
       const kb = sheetOpen && (kbFocus || vvKeyboardOpen());
       if (!kb) {
         sheet.classList.remove("note-kb-open");
+        sheet._vvTop = sheet._vvLeft = sheet._vvWidth = sheet._vvHeight = undefined;
         ["--note-vv-top", "--note-vv-left", "--note-vv-width", "--note-vv-height"].forEach((p) => sheet.style.removeProperty(p));
         return;
       }
@@ -4849,10 +5616,15 @@
         if (noteOptionsOpen) setNoteOptionsOpen(false);
       }
       if (vv) {
-        sheet.style.setProperty("--note-vv-top", `${Math.max(0, Math.round(vv.offsetTop || 0))}px`);
-        sheet.style.setProperty("--note-vv-left", `${Math.max(0, Math.round(vv.offsetLeft || 0))}px`);
-        sheet.style.setProperty("--note-vv-width", `${Math.round(vv.width || window.innerWidth || 390)}px`);
-        sheet.style.setProperty("--note-vv-height", `${Math.round(vv.height || window.innerHeight || 844)}px`);
+        // v2.1.24: 값이 바뀐 변수만 쓴다 — 키보드 열린 채 스크롤할 때 같은 값을 매 프레임 덮어쓰지 않아 입력이 덜 버벅인다
+        const vTop = `${Math.max(0, Math.round(vv.offsetTop || 0))}px`;
+        const vLeft = `${Math.max(0, Math.round(vv.offsetLeft || 0))}px`;
+        const vWidth = `${Math.round(vv.width || window.innerWidth || 390)}px`;
+        const vHeight = `${Math.round(vv.height || window.innerHeight || 844)}px`;
+        if (sheet._vvTop !== vTop) { sheet._vvTop = vTop; sheet.style.setProperty("--note-vv-top", vTop); }
+        if (sheet._vvLeft !== vLeft) { sheet._vvLeft = vLeft; sheet.style.setProperty("--note-vv-left", vLeft); }
+        if (sheet._vvWidth !== vWidth) { sheet._vvWidth = vWidth; sheet.style.setProperty("--note-vv-width", vWidth); }
+        if (sheet._vvHeight !== vHeight) { sheet._vvHeight = vHeight; sheet.style.setProperty("--note-vv-height", vHeight); }
       }
     }
     function scheduleKbSync() {
@@ -4942,6 +5714,7 @@
       clearTimeout(blurTimer);
       sheet.classList.remove("note-kb-open");
       ["--note-vv-top", "--note-vv-left", "--note-vv-width", "--note-vv-height"].forEach((p) => sheet.style.removeProperty(p));
+      setNoteHlPop(false);
     };
     refreshHapticOverlays();
   })();
@@ -7663,6 +8436,21 @@
     { bg: "rgba(124,92,255,0.13)", badge: "#7c5cff", dot: "#7c5cff" }
   ];
 
+  // v2.1.24: 주(타임라인) 일정 사이 시간 간격 계산
+  function hmToMinutes(hm) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
+    if (!m) return null;
+    const h = Number(m[1]), mi = Number(m[2]);
+    if (h > 24 || mi > 59 || (h === 24 && mi > 0)) return null;
+    return h * 60 + mi;
+  }
+  function formatGapMinutes(mins) {
+    const h = Math.floor(mins / 60), m = mins % 60;
+    if (h && m) return `${h}시간 ${m}분`;
+    if (h) return `${h}시간`;
+    return `${m}분`;
+  }
+
   function renderWeekView() {
     const all = getAllEvents();
     const [sy, sm, sd] = selectedDateKey.split("-").map(Number);
@@ -7716,11 +8504,13 @@
     }
 
     const nowHM = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
-    tl.innerHTML = dayEvs.map((ev, idx) => {
+    // v2.1.24: 일정과 일정 사이 빈 시간 간격을 시각화 — 실제 간격(분)에 비례하되 너무 길지 않게 높이를 제한한 'N시간 간격' 배지
+    const rowsHtml = [];
+    dayEvs.forEach((ev, idx) => {
       const p = PASTEL_PALETTE[idx % PASTEL_PALETTE.length];
       const tRange = ev.all_day ? "하루 종일" : (ev.startTime && ev.endTime ? `${ev.startTime} - ${ev.endTime}` : (ev.startTime || "시간 미정"));
       const isNow = selectedDateKey === todayKey && !ev.all_day && ev.startTime && ev.endTime && nowHM >= ev.startTime && nowHM <= ev.endTime;
-      return `<div class="tl-row">
+      rowsHtml.push(`<div class="tl-row" data-tlparity="${idx % 2 === 0 ? "odd" : "even"}">
         <div class="tl-axis">
           <span class="tl-time">${esc(ev.all_day ? "종일" : (ev.startTime || "--:--"))}</span>
           ${isNow ? `<span class="tl-now-pill">지금</span>` : ""}
@@ -7732,8 +8522,22 @@
             <div class="tl-card-time">${esc(tRange)}${ev.location ? " · " + esc(ev.location) : ""}${ev.repeat && EVENT_REPEAT_LABEL[ev.repeat] ? " · " + EVENT_REPEAT_LABEL[ev.repeat] : ""}</div>
           </div>
         </div>
-      </div>`;
-    }).join("");
+      </div>`);
+      const next = dayEvs[idx + 1];
+      if (next && !ev.all_day && !next.all_day) {
+        const endMin = hmToMinutes(ev.endTime || ev.startTime);
+        const nextMin = hmToMinutes(next.startTime);
+        if (endMin != null && nextMin != null && nextMin > endMin) {
+          const gapMin = nextMin - endMin;
+          const gapH = Math.max(34, Math.min(96, Math.round(30 + Math.min(gapMin, 480) * 0.22)));
+          rowsHtml.push(`<div class="tl-gap" style="--gap-h:${gapH}px">
+            <div class="tl-gap-axis"><span class="tl-gap-line" aria-hidden="true"></span></div>
+            <div class="tl-gap-body"><span class="tl-gap-pill">${esc(formatGapMinutes(gapMin))} 간격</span></div>
+          </div>`);
+        }
+      }
+    });
+    tl.innerHTML = rowsHtml.join("");
 
     tl.querySelectorAll("[data-tlev]").forEach((card) => {
       card.addEventListener("click", () => {

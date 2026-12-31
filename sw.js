@@ -1,10 +1,10 @@
-// 일정 PWA service worker — schedule-pwa-v45
-// build: 2026-12-30 (v2.1.23 · 버전 배지 회색화 · ‘+ 일정 추가’ 제거 · 메모 카드 ⋯ 메뉴 · 테마 카드 부제 제거·다듬기 · 로즈 그린→수박)
+// 일정 PWA service worker — schedule-pwa-v46
+// build: 2026-12-31 (v2.1.24 · 메모 카드 스크롤 수정 · 상단 회색 제거 · 주 타임라인 간격 표시 · 메모 보기 4종 · 들여쓰기 · 엔터 스크롤 수정 · 링크 · 형광펜 5색 · 폰트별 커서/버벅임 개선 · 비순환 시간 피커 · 할 일 동그라미 제거)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
 // · Fonts: cache-first — SUIT(기본)는 install precache, 손글씨 7종은 runtime cache(처음 쓸 때 한 번만 다운로드)
 // · Icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v45';
+const CACHE = 'schedule-pwa-v46';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v5-192.png',
@@ -39,7 +39,7 @@ function isNavigation(request, url) {
     (request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(url.pathname));
 }
 
-// 버전 쿼리(?v=45)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
+// 버전 쿼리(?v=46)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
 function cacheKeyFor(url) {
   return new URL(url.pathname, self.location.origin).href;
 }

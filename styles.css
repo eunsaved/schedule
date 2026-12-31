@@ -6749,12 +6749,13 @@ html:not([data-theme="retro"]) .tl-card {
   border-radius: 22px;
 }
 /* 주(타임라인) 보기 — 인라인 파스텔 대신 투톤 블루 두 색 교차 */
-html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(odd) .tl-card { background: var(--tw-sky) !important; }
-html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(odd) .tl-card .tl-card-title { color: var(--tw-on-sky); }
-html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(odd) .tl-card .tl-card-time { color: var(--tw-on-sky); opacity: 0.82; }
-html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(even) .tl-card { background: var(--tw-deep) !important; }
-html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(even) .tl-card .tl-card-title { color: var(--tw-on-deep); }
-html:not([data-theme="retro"]) .timeline-list .tl-row:nth-child(even) .tl-card .tl-card-time { color: var(--tw-on-deep-soft); }
+/* v2.1.24: 간격 배지(.tl-gap)가 사이에 끼어도 홀/짝 색이 유지되도록 data-tlparity 로 교차 */
+html:not([data-theme="retro"]) .timeline-list .tl-row[data-tlparity="odd"] .tl-card { background: var(--tw-sky) !important; }
+html:not([data-theme="retro"]) .timeline-list .tl-row[data-tlparity="odd"] .tl-card .tl-card-title { color: var(--tw-on-sky); }
+html:not([data-theme="retro"]) .timeline-list .tl-row[data-tlparity="odd"] .tl-card .tl-card-time { color: var(--tw-on-sky); opacity: 0.82; }
+html:not([data-theme="retro"]) .timeline-list .tl-row[data-tlparity="even"] .tl-card { background: var(--tw-deep) !important; }
+html:not([data-theme="retro"]) .timeline-list .tl-row[data-tlparity="even"] .tl-card .tl-card-title { color: var(--tw-on-deep); }
+html:not([data-theme="retro"]) .timeline-list .tl-row[data-tlparity="even"] .tl-card .tl-card-time { color: var(--tw-on-deep-soft); }
 html:not([data-theme="retro"]) .timeline-list .tl-dots { color: var(--tw-deep) !important; }
 html:not([data-theme="retro"]) .tl-now-pill { background: var(--tw-deep); color: var(--tw-on-deep); box-shadow: none; }
 html:not([data-theme="retro"]) .tl-dots { background-image: none; background: currentColor; width: 2px; opacity: 0.22; }
@@ -8721,3 +8722,370 @@ html[data-theme="retro"] .confirm-cancel-btn:active { filter: brightness(0.90); 
 .confirm-actions .confirm-cancel-btn { min-height: 46px; font-size: 14.5px; }
 /* iOS 네이티브 switch 햅틱 오버레이가 버튼 글자를 위에서 덮는다(레이어 순서 명시) */
 .confirm-danger-btn, .confirm-cancel-btn { position: relative; }
+
+/* =====================================================================
+   v2.1.24 — 일정 v2.1.24 신규 스타일
+   ① 메모 목록: 카드 스크롤(touch-action) · 보기 방식 4종 · 형광펜/링크 미리보기
+   ② 메모 편집기: 미러 레이어 형광펜·링크 · 커서/줄높이 폰트별 보정 · 서식 팝오버
+   ③ 주 타임라인 시간 간격 배지
+   ④ 시트 백드롭: 상단까지 회색으로 덮지 않게 플랫 테마는 흰 베일로
+   ⑤ 비순환 시간 휠 피커
+   ===================================================================== */
+
+/* ---------- ① 메모 카드: 카드 어디서든 세로 스크롤이 바로 인식되게 ---------- */
+.note-card,
+.note-card .note-card-blocks,
+.note-card .note-preview,
+.note-card .note-mini-toggle,
+.note-card .note-mini-toggle-head,
+.note-card .note-mini-body {
+  touch-action: pan-y;
+}
+.note-card .note-card-blocks,
+.note-card .note-preview,
+.note-card .note-mini-body { pointer-events: auto; }
+.note-card button { touch-action: manipulation; }
+
+/* ---------- ① 메모 보기 방식 버튼 · 모드별 레이아웃 ---------- */
+.notes-view-wrap { position: relative; flex-shrink: 0; }
+.notes-view-btn .notes-sort-ic { display: inline-flex; }
+.notes-view-btn .notes-sort-ic svg { width: 14px; height: 14px; }
+.notes-grid.note-view-thumb { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 560px) {
+  .notes-grid.note-view-thumb { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.note-view-thumb .note-card {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  padding: 13px 13px 11px;
+  overflow: hidden;
+}
+.note-view-thumb .note-head { margin-bottom: 5px; }
+.note-view-thumb .note-title { font-size: 14px; }
+.note-view-thumb .note-card-blocks { flex: 1 1 auto; overflow: hidden; }
+.note-view-thumb .note-preview { font-size: 12.5px; line-height: 1.45; -webkit-line-clamp: 4; }
+.note-view-thumb .note-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 16px; }
+.note-view-thumb .note-time { margin-top: 4px; font-size: 10.5px; }
+.notes-grid.note-view-title { gap: 8px; }
+.note-view-title .note-card { padding: 12px 14px; cursor: pointer; }
+.note-view-title .note-head { margin-bottom: 0; }
+.note-view-title .note-title { font-size: 14.5px; }
+.note-time-inline { margin: 0 4px 0 0; font-size: 11px; color: var(--tw-muted, var(--text-muted)); white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.notes-grid.note-view-compact { gap: 8px; }
+.note-view-compact .note-card { padding: 10px 12px 9px; border-radius: 18px; }
+.note-view-compact .note-head { margin-bottom: 2px; }
+.note-view-compact .note-title { font-size: 13.5px; }
+.note-view-compact .note-preview {
+  font-size: 12px; line-height: 1.45; -webkit-line-clamp: 1; min-height: 0;
+  white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis;
+}
+.note-view-compact .note-mini-toggle { display: none; }
+.note-view-compact .note-time { margin-top: 4px; font-size: 10.5px; }
+.note-view-compact .note-card-more { width: 28px; height: 28px; margin: -5px -6px -5px 0; }
+
+/* ---------- ① 형광펜 5색 · 링크 (미리보기 · 편집기 공용) ---------- */
+.note-hl-yellow { --note-hl-bg: #FFEF9C; }
+.note-hl-green { --note-hl-bg: #C9F2C5; }
+.note-hl-blue { --note-hl-bg: #C4E5FF; }
+.note-hl-pink { --note-hl-bg: #FFD2E0; }
+.note-hl-purple { --note-hl-bg: #E0D3FF; }
+mark.note-hl {
+  background: var(--note-hl-bg);
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+a.note-link {
+  color: var(--tw-deep, #2f7cf6);
+  text-decoration: underline;
+  text-decoration-thickness: 1.6px;
+  text-underline-offset: 2px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.note-mini-body-inner .note-preview { margin: 0; }
+
+/* ---------- ② 메모 편집기: 미러 레이어(형광펜 배경 · 링크 밑줄) ---------- */
+.note-input-wrap { position: relative; width: 100%; min-width: 0; }
+.note-input-wrap > textarea { position: relative; z-index: 1; background: transparent; }
+.note-rich-bg {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 0;
+  display: none;
+  pointer-events: none;
+  color: transparent;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  font-family: var(--font);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: var(--note-body-lh, 1.42);
+  overflow: hidden;
+}
+.note-block-text .note-rich-bg { padding: 2px 0; font-size: 16.5px; }
+.note-toggle-body-inner .note-rich-bg { padding: 2px 6px 6px 24px; font-size: 15px; }
+.note-hl-mirror {
+  background: var(--note-hl-bg);
+  color: transparent;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.note-link-mirror {
+  color: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--tw-deep, #4124B2);
+  text-decoration-thickness: 1.8px;
+  text-underline-offset: 3px;
+}
+
+/* ---------- ② 폰트별 커서·줄 높이 보정 (font-size-adjust 로 커진 글자에 캐럿 높이를 맞춘다) ---------- */
+.note-body-input { line-height: var(--note-body-lh, 1.42); }
+.note-toggle-body { line-height: var(--note-body-lh, 1.42); }
+.note-title-input { line-height: 1.22; }
+html[data-font="polfairness"] { --note-body-lh: 1.56; }
+html[data-font="mongtori"] { --note-body-lh: 1.60; }
+html[data-font="sejonggeulggot"] { --note-body-lh: 1.42; }
+html[data-font="omyu"] { --note-body-lh: 1.42; }
+html[data-font="parkdahyun"] { --note-body-lh: 1.56; }
+html[data-font="corncorn"] { --note-body-lh: 1.56; }
+html[data-font="rixwatermelon"] { --note-body-lh: 1.42; }
+
+/* 키보드 포맷 바 · 하단 도구 바: 서식 버튼이 늘어도 가로 스크롤로 모두 닿게 */
+.note-kbd-pill { overflow-x: auto; max-width: calc(100vw - 76px); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.note-kbd-pill::-webkit-scrollbar { display: none; }
+.note-kbd-btn { flex: 0 0 auto; }
+.note-kbd-icbtn { width: 36px; padding: 0; justify-content: center; }
+.note-kbd-icbtn .note-kbd-ic { width: 18px; height: 18px; }
+.note-kbd-icbtn .note-kbd-ic svg { width: 18px; height: 18px; }
+.note-tool-pill { overflow-x: auto; max-width: calc(100vw - 84px); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.note-tool-pill::-webkit-scrollbar { display: none; }
+.note-tool-pill > button { flex: 0 0 auto; }
+
+/* 형광펜 색 팝오버 */
+#noteHlPopBackdrop { position: fixed; inset: 0; z-index: 85; background: transparent; }
+#noteHlPopBackdrop[hidden] { display: none; }
+.note-hl-pop {
+  position: fixed; left: 50%; z-index: 86;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 24px;
+  background: var(--tw-paper, #fff);
+  box-shadow: 0 16px 38px rgba(17, 24, 39, 0.20), 0 2px 6px rgba(17, 24, 39, 0.08);
+  opacity: 0;
+  transform: translateX(-50%) translate3d(0, 6px, 0) scale(0.96);
+  transition: opacity var(--dur-fast) ease, transform var(--dur-base) var(--ease-out-quint);
+  pointer-events: none;
+}
+.note-hl-pop[hidden] { display: none; }
+.note-hl-pop.open { opacity: 1; transform: translateX(-50%) translate3d(0, 0, 0) scale(1); pointer-events: auto; }
+.note-hl-pop.at-top { top: calc(env(safe-area-inset-top, 0px) + 132px); }
+.note-hl-pop.at-bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); }
+.note-hl-swatches { display: flex; gap: 8px; }
+.note-hl-swatch {
+  width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: var(--note-hl-bg);
+  box-shadow: inset 0 0 0 2px rgba(17, 24, 39, 0.10);
+  cursor: pointer;
+  transition: transform 0.16s var(--spring);
+}
+.note-hl-swatch:active { transform: scale(0.88); }
+.note-hl-off {
+  height: 36px; padding: 0 12px;
+  border: 0; border-radius: 999px;
+  background: var(--tw-mist, #F2F4F8);
+  color: var(--tw-ink, #111827);
+  font-family: var(--font); font-size: 12.5px; font-weight: 800; white-space: nowrap;
+  cursor: pointer;
+}
+.note-hl-off:active { transform: scale(0.95); }
+
+/* 링크 대화상자 */
+#noteLinkModal { z-index: 80; align-items: center; padding: 16px 14px; }
+.note-link-card { width: 100%; max-width: 360px; padding: 20px 18px 16px; text-align: left; }
+.note-link-card .confirm-title { text-align: left; margin-bottom: 14px; }
+.note-link-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.note-link-field > span { font-size: 12px; font-weight: 800; color: var(--tw-muted, #64748B); }
+.note-link-field input {
+  height: 46px; padding: 0 12px;
+  border: 0; border-radius: 14px;
+  background: var(--tw-mist, #F2F4F8);
+  color: var(--tw-ink, #111827);
+  font-family: var(--font); font-size: 14.5px; font-weight: 700; letter-spacing: -0.03em;
+}
+.note-link-field input::placeholder { color: var(--tw-muted, #94a3b8); font-weight: 600; }
+.note-link-remove {
+  display: block; width: 100%; height: 42px; margin: 0 0 10px;
+  border: 0; border-radius: 999px;
+  background: var(--tw-danger-bg, #FCE4E8);
+  color: var(--tw-danger, #C81E3A);
+  font-family: var(--font); font-size: 13px; font-weight: 800;
+  cursor: pointer;
+}
+.note-link-remove[hidden] { display: none; }
+.note-link-card .confirm-actions .primary-btn,
+.note-link-card .confirm-actions .secondary-btn { min-height: 46px; font-size: 14.5px; }
+
+/* ---------- ③ 주 타임라인: 일정 사이 빈 시간 간격 ---------- */
+.tl-gap {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 10px;
+  align-items: stretch;
+  height: var(--gap-h, 44px);
+  margin: -4px 0;
+}
+.tl-gap-axis { display: flex; justify-content: center; align-items: stretch; }
+.tl-gap-line {
+  width: 0;
+  border-left: 2px dotted var(--tw-deep, var(--text-muted));
+  opacity: 0.32;
+  border-radius: 2px;
+}
+.tl-gap-body { display: flex; align-items: center; padding-left: 2px; }
+.tl-gap-pill {
+  display: inline-flex; align-items: center;
+  height: 26px; padding: 0 11px;
+  border-radius: 999px;
+  background: var(--tw-paper, var(--glass-bg));
+  color: var(--tw-muted, var(--text-muted));
+  font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1.5px var(--tw-mist-2, var(--glass-border-subtle));
+}
+html[data-theme="retro"] .tl-gap-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #dfe4ea 100%);
+  color: #385487;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0, 0, 0, 0.18);
+  border: 1px solid #a4acb6;
+}
+html[data-theme="retro"] .tl-gap-line { border-left-color: #6d84a0; opacity: 0.6; }
+
+/* ---------- ④ 시트 백드롭: 화면 위(상태바 포함)가 회색으로 덮이지 않게 ---------- */
+/* 플랫 테마 5종: 어두운 딤 대신 흰 베일 — 시트가 열려도 상단은 깨끗한 흰색 유지 */
+html:not([data-theme="retro"]) .sheet-backdrop {
+  background: rgba(255, 255, 255, 0.92);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="retro"]) .sheet-backdrop { background: rgba(10, 10, 26, 0.72); }
+}
+html:not([data-theme="retro"]) .sheet,
+html:not([data-theme="retro"]) .confirm-card {
+  box-shadow: 0 18px 48px rgba(17, 24, 39, 0.20);
+}
+
+/* ---------- ⑤ 비순환 시간 휠 피커 ---------- */
+input.form-value-input.time-pick-input {
+  -webkit-appearance: none; appearance: none;
+  flex: 0 0 100px; width: 100px; min-width: 100px;
+  height: 36px; padding: 0 10px;
+  border: 0; border-radius: 10px;
+  background: rgba(15, 23, 42, 0.055);
+  box-shadow: inset 0 0 0 0.5px rgba(15, 23, 42, 0.05);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 14px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+html:not([data-theme="retro"]) input.form-value-input.time-pick-input {
+  background: var(--tw-paper); box-shadow: none; border-radius: 12px;
+  color: var(--tw-ink); font-weight: 800;
+}
+html[data-theme="retro"] input.form-value-input.time-pick-input {
+  height: 32px; padding: 0 8px; border-radius: 6px;
+  border: 1px solid #a4acb6; background: #ffffff;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14);
+  color: #1c2430; font-size: 13.5px; font-weight: 700; text-shadow: none;
+}
+#timePickerSheet { z-index: 82; align-items: flex-end; padding: 16px 12px calc(env(safe-area-inset-bottom, 0px) + 16px); }
+.timepick-card {
+  width: 100%; max-width: 360px; margin: 0 auto;
+  padding: 12px 14px 14px;
+  border-radius: 26px;
+  background: var(--tw-paper, #fff);
+  color: var(--tw-ink, var(--text-primary));
+  border: 0;
+  box-shadow: 0 18px 48px rgba(17, 24, 39, 0.24);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  animation: sheetUp var(--dur-sheet) var(--ease-smooth);
+}
+.sheet-backdrop.open.closing .timepick-card { animation: modalOut var(--dur-exit) var(--ease-in-soft) forwards; }
+.timepick-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.timepick-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.04em; color: var(--tw-ink, var(--text-primary)); }
+.timepick-btn {
+  height: 36px; padding: 0 13px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--tw-muted, var(--text-muted));
+  font-family: var(--font); font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.timepick-btn.save { background: var(--tw-deep, var(--accent)); color: var(--tw-on-deep, #fff); }
+.timepick-btn:active { transform: scale(0.95); }
+.timepick-cols { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.timepick-col-wrap { position: relative; width: 96px; }
+.timepick-band {
+  position: absolute; left: 0; right: 0; top: 88px; height: 44px; z-index: 0;
+  border-radius: 14px;
+  background: var(--tw-mist, #F2F4F8);
+  pointer-events: none;
+}
+.timepick-col {
+  position: relative; z-index: 1;
+  height: 220px;
+  overflow-y: auto;
+  padding: 88px 0;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+.timepick-col::-webkit-scrollbar { display: none; }
+.timepick-item {
+  height: 44px; line-height: 44px;
+  scroll-snap-align: center;
+  text-align: center;
+  font-size: 21px; font-weight: 700;
+  color: var(--tw-muted, var(--text-muted));
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: color 0.12s ease, opacity 0.12s ease, transform 0.12s ease;
+}
+.timepick-item.selected { color: var(--tw-ink, var(--text-primary)); opacity: 1; font-weight: 900; transform: scale(1.1); }
+.timepick-colon { font-size: 22px; font-weight: 900; color: var(--tw-ink, var(--text-primary)); padding-bottom: 4px; }
+.timepick-note { margin: 6px 0 0; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--tw-muted, var(--text-muted)); }
+html[data-theme="retro"] .timepick-card {
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f7f9fb 0%, #dfe4ea 100%);
+  border: 1px solid #6e7884;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="retro"] .timepick-band { background: #cfd6df; border-radius: 6px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.12); }
+html[data-theme="retro"] .timepick-btn.save {
+  border-radius: 6px; border: 1px solid #124079;
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%);
+  color: #fff; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+html[data-theme="retro"] .timepick-title,
+html[data-theme="retro"] .timepick-colon,
+html[data-theme="retro"] .timepick-item.selected { color: #1c2430; }
+html[data-theme="retro"] .timepick-item { color: #5a6878; }
+
+/* 레트로 메모 편집기의 형광펜 미러 밑줄 색 */
+html[data-theme="retro"] .note-link-mirror { text-decoration-color: #1c6ad0; }
+/* v2.1.24 보정: 하단 도구 바가 한 줄에 다 들어가도록 폴더·색상 퀵 버튼은 아이콘만 (⋯ 설정에 이름 있는 항목이 그대로 있음) */
+.note-tool-pill .note-tool-btn { padding: 0 8px; }
+.note-tool-pill .note-tool-icon-btn { width: 34px; padding: 0; }
+#ntFolderQuickBtn .note-tool-label,
+#ntColorQuickBtn .note-tool-label { display: none; }
+#ntFolderQuickBtn, #ntColorQuickBtn { width: 34px; padding: 0; justify-content: center; }
+.note-tool-pill { max-width: calc(100vw - 82px); }
+
+/* 시간 피커가 시트(일정 편집) 위에 떠 있을 때 뒤 시트가 비쳐 보이지 않게 — 플랫 테마만 (레트로는 기존 딤 유지) */
+html:not([data-theme="retro"]) #timePickerSheet.sheet-backdrop { background: rgba(255, 255, 255, 0.94); }
+@media (prefers-color-scheme: dark) { html:not([data-theme="retro"]) #timePickerSheet.sheet-backdrop { background: rgba(10, 10, 26, 0.86); } }
