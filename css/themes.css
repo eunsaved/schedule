@@ -1,0 +1,1889 @@
+/* =====================================================================
+   v2.1.2 — ‘기본’(mono) 테마 + 테마 3종(수조 · 기본 · 레트로) 3열 그리드
+   · ‘기본’은 수조(liquid)와 100% 같은 풀 컬러 덩어리 구조(테두리 0, 그라데이션/블러/그림자 제거)
+     — 3색만 교체: 흰 배경 #FFFFFF · 검정 #111827 · 옅은 회색 #E5E7EB (+ 보조 중립 면 #F3F4F6)
+   · 적용 범위: html[data-theme="mono"] — 수조·레트로 테마에는 영향 없음
+   ===================================================================== */
+html[data-theme="mono"] {
+  --tw-deep: #111827;        /* 딥 인디고 역할 → 검정 */
+  --tw-deep-press: #030712;
+  --tw-on-deep: #FFFFFF;
+  --tw-on-deep-soft: #D1D5DB;
+  --tw-sky: #E5E7EB;         /* 스카이 역할 → 옅은 회색 (위 글자는 검정 고대비) */
+  --tw-sky-press: #D1D5DB;
+  --tw-on-sky: #111827;
+  --tw-shadow-rgb: 17, 24, 39;
+  --tw-paper: #FFFFFF;
+  --tw-mist: #F3F4F6;        /* 보조 중립 면 */
+  --tw-mist-2: #E5E7EB;
+  --tw-ink: #111827;
+  --tw-ink-2: #4B5563;
+  --tw-muted: #6B7280;
+  --tw-danger: #C81E3A;
+  --tw-danger-bg: #FCE4E8;
+  --top-veil: #FFFFFF;
+  --top-veil-mid: rgba(255, 255, 255, 0);
+  --sheet-overlay: rgba(17, 24, 39, 0.32);
+  /* 일정 분류 색 — 검정 · 짙은 회색 · 옅은 회색 톤 */
+  --cat-personal: #111827;
+  --cat-official: #6B7280;
+  --cat-leisure: #374151;
+  --cat-holiday: #9CA3AF;
+  --cat-local: #4B5563;
+  --prio-high: #111827;
+  --prio-mid: #6B7280;
+  --prio-low: #9CA3AF;
+}
+/* 기본(mono) — 일요일 강조도 핑크 대신 짙은 회색 (토요일은 검정) */
+html[data-theme="mono"] .day-cell.sun:not(.today):not(.selected) .day-num,
+html[data-theme="mono"] .week-day-tile.sun:not(.selected) .wd-num,
+html[data-theme="mono"] .week-day-tile.sun:not(.selected) .wd-label { color: #4B5563; }
+/* 기본(mono) — 그림자도 보라 대신 중립 검정 */
+html[data-theme="mono"] .toast {
+  box-shadow: 0 10px 26px rgba(17, 24, 39, 0.28);
+}
+
+/* ---------- 테마 선택 UI: 6장 카드 3×2 — v2.1.23: 부제 글귀 제거, 스와치 + 이름만 가운데 정렬로 균형 ---------- */
+.theme-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 12px 14px;
+}
+.theme-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  padding: 8px 8px 10px;
+}
+html:not([data-theme="retro"]) .theme-card {
+  padding: 8px 8px 10px;
+}
+.theme-card .theme-swatch {
+  height: 42px;
+  margin-bottom: 8px;
+}
+.theme-card-name {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+/* 스와치 모티프 — 테마와 무관하게 각 테마의 실제 색을 보여 준다 */
+.theme-swatch-sujo {
+  background:
+    radial-gradient(circle at 21px 31px, #94D5E9 0 6.5px, transparent 7px),
+    radial-gradient(circle at 37px 31px, #4124B2 0 6.5px, transparent 7px),
+    linear-gradient(#4124B2, #4124B2) 12px 10px / 25px 7px no-repeat,
+    #FFFFFF;
+}
+.theme-swatch-mono {
+  background:
+    radial-gradient(circle at 21px 31px, #E5E7EB 0 6.5px, transparent 7px),
+    radial-gradient(circle at 37px 31px, #111827 0 6.5px, transparent 7px),
+    linear-gradient(#111827, #111827) 12px 10px / 25px 7px no-repeat,
+    #FFFFFF;
+}
+
+/* =====================================================================
+   v2.1.3 — 베리(berry) 핑크 테마 · 테마 2×2 그리드 · 하단 블러 veil ·
+   D-Day 가로 스크롤/폴더 칩 탭 가드 보완
+   ===================================================================== */
+
+/* ---------- 신규 ‘베리’(berry) 테마 — 핑크 두 색 #F4569B(진한) · #FECBEA(연한) + 흰 배경 ----------
+   ‘기본’(mono)과 같은 구조: html:not([data-theme="retro"]) 공통 클린 플랫 규칙 위에 변수만 교체.
+   html[data-theme] 규칙이라 다크 미디어쿼리보다 뒤에서 이기고, 항상 흰 배경을 유지한다. */
+html[data-theme="berry"] {
+  --tw-deep: #F4569B;        /* 진한 핑크 — 주 강조 풀 컬러 채움 (흰 글자) */
+  --tw-deep-press: #E23A85;
+  --tw-on-deep: #FFFFFF;
+  --tw-on-deep-soft: #FFE1EF;
+  --tw-sky: #FECBEA;         /* 연한 핑크 — 보조 강조 풀 컬러 채움 (짙은 베리 글자) */
+  --tw-sky-press: #F7B6DD;
+  --tw-on-sky: #7A1246;
+  --tw-shadow-rgb: 244, 86, 155;
+  --tw-paper: #FFFFFF;
+  --tw-mist: #FDEFF6;        /* 보조 중립 면 — 아주 옅은 핑크 틴트 */
+  --tw-mist-2: #FECBEA;
+  --tw-ink: #2B0F1E;
+  --tw-ink-2: #6B3B50;
+  --tw-muted: #9A6B80;
+  --tw-danger: #C81E3A;
+  --tw-danger-bg: #FCE4E8;
+  --top-veil: #FFFFFF;
+  --top-veil-mid: rgba(255, 255, 255, 0);
+  --sheet-overlay: rgba(43, 15, 30, 0.32);
+  /* 일정 분류 · 우선순위 — 핑크 계열 톤 */
+  --cat-personal: #F4569B;
+  --cat-official: #D62F7A;
+  --cat-leisure: #FF8FBF;
+  --cat-holiday: #E85C9D;
+  --cat-local: #B31E63;
+  --prio-high: #C42A72;
+  --prio-mid: #F4569B;
+  --prio-low: #F7B6DD;
+}
+html[data-theme="berry"] .day-cell.sun:not(.today):not(.selected) .day-num,
+html[data-theme="berry"] .week-day-tile.sun:not(.selected) .wd-num,
+html[data-theme="berry"] .week-day-tile.sun:not(.selected) .wd-label { color: #C42A72; }
+html[data-theme="berry"] .toast {
+  box-shadow: 0 10px 26px rgba(122, 18, 70, 0.28);
+}
+
+/* ---------- 테마 스와치: 베리 ---------- */
+.theme-swatch-berry {
+  background:
+    radial-gradient(circle at 21px 31px, #FECBEA 0 6.5px, transparent 7px),
+    radial-gradient(circle at 37px 31px, #F4569B 0 6.5px, transparent 7px),
+    linear-gradient(#F4569B, #F4569B) 12px 10px / 25px 7px no-repeat,
+    #FFFFFF;
+}
+
+/* ---------- 하단 독 아래 남는 공간: 블러 + 배경 veil (상단 블러의 거울) ----------
+   스크롤 콘텐츠가 독 아래(safe-area 포함)에서 선명하게 비치지 않도록 fixed 레이어로 덮는다.
+   · 독(wrap z-index 30)보다 아래, 본문(z-index 1)보다 위 → z-index 29, pointer-events: none */
+.bottom-blur { display: none; }
+html:not([data-theme="retro"]) .bottom-blur {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom, 0px) + 34px);
+  z-index: 29;
+  pointer-events: none;
+  background: linear-gradient(to top,
+    var(--tw-paper) 0%,
+    var(--tw-paper) calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(255, 255, 255, 0.42) calc(env(safe-area-inset-bottom, 0px) + 11px),
+    rgba(255, 255, 255, 0) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-mask-image: linear-gradient(to top,
+    #000 0%,
+    #000 calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(0, 0, 0, 0.62) calc(env(safe-area-inset-bottom, 0px) + 11px),
+    rgba(0, 0, 0, 0.16) calc(env(safe-area-inset-bottom, 0px) + 22px),
+    transparent calc(env(safe-area-inset-bottom, 0px) + 34px));
+  mask-image: linear-gradient(to top,
+    #000 0%,
+    #000 calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(0, 0, 0, 0.62) calc(env(safe-area-inset-bottom, 0px) + 11px),
+    rgba(0, 0, 0, 0.16) calc(env(safe-area-inset-bottom, 0px) + 22px),
+    transparent calc(env(safe-area-inset-bottom, 0px) + 34px));
+}
+/* 레트로(iOS 6): iOS 6 회색 톤을 해치지 않게 같은 계열 회색 veil + 가벼운 블러만 */
+html[data-theme="retro"] .bottom-blur {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  z-index: 29;
+  pointer-events: none;
+  background: linear-gradient(to top,
+    #cbd2da 0%,
+    #cbd2da calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(205, 212, 220, 0.72) calc(env(safe-area-inset-bottom, 0px) + 9px),
+    rgba(205, 212, 220, 0) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(110%);
+  backdrop-filter: blur(10px) saturate(110%);
+  -webkit-mask-image: linear-gradient(to top,
+    #000 0%,
+    #000 calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(0, 0, 0, 0.58) calc(env(safe-area-inset-bottom, 0px) + 9px),
+    transparent calc(env(safe-area-inset-bottom, 0px) + 22px));
+  mask-image: linear-gradient(to top,
+    #000 0%,
+    #000 calc(env(safe-area-inset-bottom, 0px) + 1px),
+    rgba(0, 0, 0, 0.58) calc(env(safe-area-inset-bottom, 0px) + 9px),
+    transparent calc(env(safe-area-inset-bottom, 0px) + 22px));
+}
+
+/* ---------- v2.1.3: D-Day 가로 스크롤 보장 + 메모 폴더 칩 햅틱 오버레이 보완 ----------
+   · .dday-card 는 더 이상 전체를 덮는 native switch 오버레이가 없다 → 손가락으로 끌면 그대로 가로 스크롤.
+   · .dday-strip / .dday-card 모두 x·y 팬 허용, flex-wrap 금지, 부모 clip 없음. */
+.dday-wrap { overflow: visible; }
+.dday-strip {
+  flex-wrap: nowrap;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.dday-card {
+  touch-action: pan-x pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 폴더 칩: 가로 칩 바를 쓸어도 탭이 오선택되지 않게 x·y 팬 허용 + 탭 가드와 동일한 오버레이 규칙 */
+.folder-chip { touch-action: pan-x pan-y; }
+.folder-chip .haptic-overlay,
+.folder-chip .haptic-overlay input { touch-action: pan-x pan-y; }
+.folder-chip .folder-more { position: relative; z-index: 7; }
+
+/* =====================================================================
+   v2.1.4 — 계정 · 백업 시트 간결 개편 (4개 테마: 기본 · 수조 · 베리 · 레트로)
+   · 내 데이터 4칸 컴팩트 그리드 · Google 카드(만료됨 배지 · 백업/복원 2열 ·
+     토글 3개 리스트 그룹 · 슬림 보조 '지금 동기화' · 상태 영역) · 파일 백업 2열
+   ===================================================================== */
+#syncSheet .sheet { overflow-y: auto; }
+html:not([data-theme="retro"]) #syncSheet .sheet { padding-top: 14px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+html:not([data-theme="retro"]) #syncSheet .sheet-handle { margin-bottom: 10px; }
+#syncSheet .backup-box {
+  padding: 12px 12px;
+  margin-bottom: 10px;
+  border-radius: 20px;
+  line-height: 1.35;
+}
+#syncSheet .backup-box .backup-card-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.3;
+}
+html:not([data-theme="retro"]) #syncSheet .sheet-head { margin-bottom: 10px; }
+html:not([data-theme="retro"]) #syncSheet .backup-card-title { color: var(--tw-ink); }
+html:not([data-theme="retro"]) #syncSheet .backup-box {
+  background: var(--tw-mist);
+  border: 0;
+  color: var(--tw-ink-2);
+}
+
+/* ---------- 1) 내 데이터 4칸 그리드 ---------- */
+#syncSheet .data-sum-card .backup-card-title { margin: 0 2px 8px; }
+html:not([data-theme="retro"]) #syncSheet .data-sum-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+html:not([data-theme="retro"]) #syncSheet .data-sum-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px 9px;
+  border-radius: 14px;
+  background: var(--tw-paper);
+}
+html:not([data-theme="retro"]) #syncSheet .data-sum-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--tw-muted);
+  white-space: nowrap;
+}
+html:not([data-theme="retro"]) #syncSheet .data-sum-num {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+  color: var(--tw-ink);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+html[data-theme="retro"] #syncSheet .data-sum-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+html[data-theme="retro"] #syncSheet .data-sum-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 6px 4px 7px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #eef2f6 0%, #e2e8ef 100%);
+  border: 1px solid #b3bcc7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html[data-theme="retro"] #syncSheet .data-sum-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #5a6878;
+  white-space: nowrap;
+}
+html[data-theme="retro"] #syncSheet .data-sum-num {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  color: #1c2430;
+  text-shadow: 0 1px 0 #fff;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ---------- 2) Google 카드 ---------- */
+#syncSheet #googleConnNote { display: none; }
+#syncSheet .gdrive-card .box-head { margin-bottom: 0; }
+
+/* 연결 상태 배지: 미연결(중립) · 연결됨(초록) · 만료됨(주의) */
+html:not([data-theme="retro"]) #syncSheet .conn-pill { font-weight: 800; letter-spacing: -0.03em; }
+html:not([data-theme="retro"]) #syncSheet .conn-pill.off { background: var(--tw-mist-2); color: var(--tw-muted); }
+html:not([data-theme="retro"]) #syncSheet .conn-pill.off .conn-dot { background: var(--tw-muted); box-shadow: none; }
+html:not([data-theme="retro"]) #syncSheet .conn-pill.on { background: #DCFCE7; color: #166534; }
+html:not([data-theme="retro"]) #syncSheet .conn-pill.on .conn-dot { background: #16A34A; box-shadow: none; }
+html:not([data-theme="retro"]) #syncSheet .conn-pill.warn { background: #FEF3C7; color: #92400E; }
+html:not([data-theme="retro"]) #syncSheet .conn-pill.warn .conn-dot { background: #D97706; box-shadow: none; }
+html[data-theme="retro"] #syncSheet .conn-pill {
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  font-weight: 800;
+  padding: 4px 9px 4px 8px;
+  text-shadow: none;
+}
+html[data-theme="retro"] #syncSheet .conn-pill.off { background: rgba(120, 128, 140, 0.16); color: #566372; }
+html[data-theme="retro"] #syncSheet .conn-pill.off .conn-dot { background: #8e98a5; box-shadow: none; }
+html[data-theme="retro"] #syncSheet .conn-pill.on { background: rgba(22, 163, 74, 0.16); color: #146c33; }
+html[data-theme="retro"] #syncSheet .conn-pill.on .conn-dot { background: #16a34a; box-shadow: none; }
+html[data-theme="retro"] #syncSheet .conn-pill.warn { background: rgba(245, 158, 11, 0.20); color: #8a4a06; }
+html[data-theme="retro"] #syncSheet .conn-pill.warn .conn-dot { background: #d97706; box-shadow: none; }
+
+/* 백업 / 복원 2열 슬림 버튼 */
+#syncSheet .gdrive-action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+  margin-top: 10px;
+}
+#syncSheet .gdrive-action-row .primary-btn,
+#syncSheet .gdrive-action-row .secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  min-height: 42px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-action-row .primary-btn {
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-action-row .primary-btn:active { background: var(--tw-deep-press); }
+html:not([data-theme="retro"]) #syncSheet .gdrive-action-row .secondary-btn {
+  background: var(--tw-sky);
+  color: var(--tw-on-sky);
+  border: 0;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-action-row .secondary-btn:active { background: var(--tw-sky-press); }
+html[data-theme="retro"] #syncSheet .gdrive-action-row .primary-btn,
+html[data-theme="retro"] #syncSheet .gdrive-action-row .secondary-btn {
+  border-radius: 7px;
+  min-height: 42px;
+}
+
+/* 토글 3개 — 하나의 둥근 리스트 그룹 (1px 얇은 구분선) */
+html:not([data-theme="retro"]) #syncSheet .gdrive-toggle-list {
+  margin-top: 10px;
+  background: var(--tw-paper);
+  border-radius: 16px;
+  overflow: hidden;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-toggle-list .gdrive-auto-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-toggle-list .gdrive-auto-row + .gdrive-auto-row::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 0;
+  height: 1px;
+  background: var(--tw-mist-2);
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-toggle-list .gdrive-auto-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.04em;
+  color: var(--tw-ink);
+}
+html[data-theme="retro"] #syncSheet .gdrive-toggle-list {
+  margin-top: 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f8 100%);
+  border: 1px solid #a1a9b3;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+html[data-theme="retro"] #syncSheet .gdrive-toggle-list .gdrive-auto-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  margin: 0;
+  padding: 7px 11px;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-theme="retro"] #syncSheet .gdrive-toggle-list .gdrive-auto-row + .gdrive-auto-row::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: #c9d0d8;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html[data-theme="retro"] #syncSheet .gdrive-toggle-list .gdrive-auto-title {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.04em;
+  color: #1c2430;
+  text-shadow: 0 1px 0 #fff;
+}
+
+/* 지금 동기화 — 백업/복원보다 한 단계 낮은 슬림 보조 버튼 */
+#syncSheet #googlePullSyncBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 38px;
+  min-height: 38px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+#syncSheet #googlePullSyncBtn svg { width: 13px; height: 13px; flex-shrink: 0; }
+html:not([data-theme="retro"]) #syncSheet #googlePullSyncBtn {
+  background: var(--tw-paper);
+  color: var(--tw-on-sky);
+  border: 0;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) #syncSheet #googlePullSyncBtn:active { background: var(--tw-mist-2); }
+html:not([data-theme="retro"]) #syncSheet #googlePullSyncBtn:disabled { opacity: 0.55; }
+html[data-theme="retro"] #syncSheet #googlePullSyncBtn {
+  height: 38px;
+  min-height: 38px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #fbfcfd 0%, #eceff3 49%, #dde2e8 51%, #ccd3db 100%);
+  border: 1px solid #8a94a0;
+  color: #1f2a38;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.20);
+}
+html[data-theme="retro"] #syncSheet #googlePullSyncBtn:disabled { opacity: 0.55; }
+
+/* 하단 상태 영역 — 마지막 백업 · 만료 안내 · 짧은 상태 · 조용한 연결 해제 */
+#syncSheet .gdrive-status-area { display: block; text-align: center; }
+#syncSheet .gdrive-status-area > * { margin-top: 8px; }
+#syncSheet #gdriveLastBackup {
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+#syncSheet #gdriveExpireHint {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  word-break: keep-all;
+}
+html:not([data-theme="retro"]) #syncSheet #gdriveExpireHint { color: #B45309; }
+html[data-theme="retro"] #syncSheet #gdriveExpireHint { color: #8a4a06; }
+#syncSheet #gdriveStatus {
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+#syncSheet #googleScopeHint {
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+#syncSheet #gdriveUnlinkBtn {
+  margin: 2px auto 0;
+  padding: 6px 10px 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+html:not([data-theme="retro"]) #syncSheet #gdriveUnlinkBtn { color: var(--tw-muted); }
+html[data-theme="retro"] #syncSheet #gdriveUnlinkBtn { color: #5a6878; }
+
+/* ---------- 3) 파일 백업 카드 (2열 컴팩트) ---------- */
+#syncSheet .file-backup-card { margin-bottom: 0; }
+#syncSheet .file-backup-row { gap: 7px; margin-top: 8px; }
+#syncSheet .file-backup-row .secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+html:not([data-theme="retro"]) #syncSheet .file-backup-row .secondary-btn {
+  background: var(--tw-paper);
+  color: var(--tw-on-sky);
+  border: 0;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) #syncSheet .file-backup-row .secondary-btn:active { background: var(--tw-mist-2); }
+html[data-theme="retro"] #syncSheet .file-backup-row .secondary-btn {
+  border-radius: 7px;
+  min-height: 40px;
+}
+
+/* ---------- v2.1.12: '이전 버전 찾기' 슬림 보조 버튼 + 이전 버전 목록 + 복원 버튼 ---------- */
+#syncSheet #gdriveHistoryBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 38px;
+  min-height: 38px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+#syncSheet #gdriveHistoryBtn svg { width: 13px; height: 13px; flex-shrink: 0; }
+html:not([data-theme="retro"]) #syncSheet #gdriveHistoryBtn {
+  background: var(--tw-paper);
+  color: var(--tw-on-sky);
+  border: 0;
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) #syncSheet #gdriveHistoryBtn:active { background: var(--tw-mist-2); }
+html:not([data-theme="retro"]) #syncSheet #gdriveHistoryBtn:disabled { opacity: 0.55; }
+html[data-theme="retro"] #syncSheet #gdriveHistoryBtn {
+  height: 38px;
+  min-height: 38px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #fbfcfd 0%, #eceff3 49%, #dde2e8 51%, #ccd3db 100%);
+  border: 1px solid #8a94a0;
+  color: #1f2a38;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.20);
+}
+html[data-theme="retro"] #syncSheet #gdriveHistoryBtn:disabled { opacity: 0.55; }
+
+#syncSheet .gdrive-history { margin-top: 8px; text-align: left; }
+#syncSheet .gdrive-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 6px;
+}
+#syncSheet .gdrive-history-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.3;
+}
+#syncSheet .gdrive-history-close {
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  border-radius: 999px;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-title { color: var(--tw-ink); }
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-close { color: var(--tw-muted); }
+html[data-theme="retro"] #syncSheet .gdrive-history-title { color: #1c2430; text-shadow: 0 1px 0 #fff; }
+html[data-theme="retro"] #syncSheet .gdrive-history-close { color: #566372; }
+
+#syncSheet .gdrive-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 236px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#syncSheet .gdrive-rev-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 14px;
+  text-align: left;
+  line-height: 1.3;
+  cursor: pointer;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-item {
+  background: var(--tw-paper);
+  color: var(--tw-ink);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-item:active { background: var(--tw-mist-2); }
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-item.selected {
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
+}
+#syncSheet .gdrive-rev-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#syncSheet .gdrive-rev-time {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+#syncSheet .gdrive-rev-tag {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-tag {
+  background: var(--tw-sky);
+  color: var(--tw-on-sky);
+}
+#syncSheet .gdrive-rev-counts {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-counts { color: var(--tw-muted); }
+html:not([data-theme="retro"]) #syncSheet .gdrive-rev-item.selected .gdrive-rev-counts { color: var(--tw-on-deep-soft); }
+
+#syncSheet .gdrive-history-empty {
+  padding: 14px 10px;
+  border-radius: 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  text-align: center;
+  word-break: keep-all;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-empty {
+  background: var(--tw-paper);
+  color: var(--tw-muted);
+}
+#syncSheet .gdrive-history-note {
+  padding: 0 2px 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-note { color: var(--tw-muted); }
+
+#syncSheet .gdrive-history-restore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-restore {
+  background: var(--tw-deep);
+  color: var(--tw-on-deep);
+  box-shadow: none;
+}
+html:not([data-theme="retro"]) #syncSheet .gdrive-history-restore:active { background: var(--tw-deep-press); }
+
+html[data-theme="retro"] #syncSheet .gdrive-rev-item {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f8 100%);
+  border: 1px solid #a1a9b3;
+  border-radius: 8px;
+  color: #1c2430;
+  text-shadow: 0 1px 0 #fff;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+html[data-theme="retro"] #syncSheet .gdrive-rev-item.selected {
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%);
+  border-color: #1659ab;
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+html[data-theme="retro"] #syncSheet .gdrive-rev-counts { color: #5a6878; }
+html[data-theme="retro"] #syncSheet .gdrive-rev-item.selected .gdrive-rev-counts { color: rgba(255, 255, 255, 0.88); }
+html[data-theme="retro"] #syncSheet .gdrive-rev-tag {
+  background: #e2e8ef;
+  border: 1px solid #a1a9b3;
+  border-radius: 5px;
+  color: #1f2a38;
+  text-shadow: none;
+}
+html[data-theme="retro"] #syncSheet .gdrive-rev-item.selected .gdrive-rev-tag {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #1a64bc;
+}
+html[data-theme="retro"] #syncSheet .gdrive-history-empty {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6f8 100%);
+  border: 1px solid #a1a9b3;
+  border-radius: 8px;
+  color: #566372;
+}
+html[data-theme="retro"] #syncSheet .gdrive-history-note { color: #566372; }
+html[data-theme="retro"] #syncSheet .gdrive-history-restore {
+  border-radius: 7px;
+  min-height: 40px;
+}
+
+/* =====================================================================
+   v2.1.6 — 새 테마 ‘민트 초코’(mintchoco) + 테마 5장 균형 그리드 +
+   메모 전체 화면 편집기 왼쪽 가장자리 슬라이드 뒤로가기
+   ===================================================================== */
+
+/* ---------- 신규 ‘민트 초코’(mintchoco) 테마 — 민트 #6CCCB1 · 초코 #473007 · 크림 #F6F8ED + 흰 배경 ----------
+   ‘기본’(mono)·‘베리’(berry)와 같은 클린 플랫 구조: html:not([data-theme="retro"]) 공통 규칙 위에 변수만 교체.
+   html[data-theme] 규칙이라 다크 미디어쿼리보다 뒤에서 이기고, 라이트에서는 항상 흰 배경·흰 글자 조합을 유지한다.
+   (다크 모드는 아래 @media 블록에서 딥 초코 배경 + 민트 포인트로 따로 정의) */
+html[data-theme="mintchoco"] {
+  --tw-deep: #473007;        /* 딥 초코 — 주 강조 풀 컬러 채움 (흰 글자) */
+  --tw-deep-press: #352303;
+  --tw-on-deep: #FFFFFF;
+  --tw-on-deep-soft: #EFE6CF; /* 초코 위 보조 글자 — 크림 */
+  --tw-sky: #6CCCB1;         /* 민트 — 보조 강조 풀 컬러 채움 (딥 초코 글자, 대비 ≈ 6.4:1) */
+  --tw-sky-press: #56B69B;
+  --tw-on-sky: #473007;
+  --tw-shadow-rgb: 71, 48, 7;
+  --tw-paper: #FFFFFF;
+  --tw-mist: #F6F8ED;        /* 크림 — 보조 중립 면 */
+  --tw-mist-2: #E2EEE3;      /* 아주 옅은 민트-크림 틴트 */
+  --tw-ink: #2B1B05;
+  --tw-ink-2: #5B4526;
+  --tw-muted: #7E6B4F;
+  --tw-danger: #C81E3A;
+  --tw-danger-bg: #FCE4E8;
+  --top-veil: #FFFFFF;
+  --top-veil-mid: rgba(255, 255, 255, 0);
+  --sheet-overlay: rgba(43, 25, 4, 0.32);
+  /* 일정 분류 · 우선순위 — 초코 · 민트 계열 톤 */
+  --cat-personal: #473007;
+  --cat-official: #237A62;
+  --cat-leisure: #6CCCB1;
+  --cat-holiday: #8A6A3A;
+  --cat-local: #5B4526;
+  --prio-high: #473007;
+  --prio-mid: #237A62;
+  --prio-low: #A9D9CB;
+}
+/* 민트 초코 — 일요일은 딥 민트, 토요일은 초코(--tw-deep) */
+html[data-theme="mintchoco"] .day-cell.sun:not(.today):not(.selected) .day-num,
+html[data-theme="mintchoco"] .week-day-tile.sun:not(.selected) .wd-num,
+html[data-theme="mintchoco"] .week-day-tile.sun:not(.selected) .wd-label { color: #237A62; }
+html[data-theme="mintchoco"] .toast {
+  box-shadow: 0 10px 26px rgba(71, 48, 7, 0.28);
+}
+html[data-theme="mintchoco"] .sheet { box-shadow: 0 18px 48px rgba(43, 25, 4, 0.22); }
+
+/* 민트 초코 — 전체 화면 메모 편집기 · ⋯ 옵션 팝오버도 초코/민트/크림 토큰으로 (레트로 스큐어모픽은 그대로) */
+html[data-theme="mintchoco"] #noteSheet .note-page,
+html[data-theme="mintchoco"] #noteSheet .note-topbar,
+html[data-theme="mintchoco"] .note-toolbar { background: var(--tw-paper); color: var(--tw-ink); }
+html[data-theme="mintchoco"] .note-round-btn { background: var(--tw-mist); color: var(--tw-ink); }
+html[data-theme="mintchoco"] .note-round-btn:active { background: var(--tw-mist-2); }
+html[data-theme="mintchoco"] .note-done-btn { background: var(--tw-deep); color: var(--tw-on-deep); }
+html[data-theme="mintchoco"] .note-done-btn:active { background: var(--tw-deep-press); }
+html[data-theme="mintchoco"] .note-date-line { color: var(--tw-muted); }
+html[data-theme="mintchoco"] .note-title-input,
+html[data-theme="mintchoco"] .note-body-input,
+html[data-theme="mintchoco"] .note-toggle-title { color: var(--tw-ink); }
+html[data-theme="mintchoco"] .note-toggle-body { color: var(--tw-ink-2); }
+html[data-theme="mintchoco"] .note-title-input::placeholder,
+html[data-theme="mintchoco"] .note-body-input::placeholder,
+html[data-theme="mintchoco"] .note-toggle-title::placeholder,
+html[data-theme="mintchoco"] .note-toggle-body::placeholder { color: var(--tw-muted); opacity: 0.78; }
+html[data-theme="mintchoco"] .note-toggle-chev { background: transparent; color: var(--tw-deep); }
+html[data-theme="mintchoco"] .note-mini-tri { color: var(--tw-ink); }
+html[data-theme="mintchoco"] .note-tool-pill { background: var(--tw-mist); }
+html[data-theme="mintchoco"] .note-tool-btn { color: var(--tw-deep); }
+html[data-theme="mintchoco"] .note-tool-btn:active { background: var(--tw-sky); color: var(--tw-on-sky); }
+html[data-theme="mintchoco"] .note-tool-pop { background: var(--tw-paper); }
+html[data-theme="mintchoco"] .note-tool-pop-item { color: var(--tw-ink); }
+html[data-theme="mintchoco"] .note-tool-pop-item:active { background: var(--tw-mist); }
+html[data-theme="mintchoco"] .note-options { background: var(--tw-paper); }
+html[data-theme="mintchoco"] .note-meta-label { color: var(--tw-ink); }
+html[data-theme="mintchoco"] .note-meta-row + .note-meta-row::before { background: var(--tw-mist-2); }
+
+/* 민트 초코 — 다크 모드: 딥 초코 배경 + 민트 주 포인트 · 밀크 초코 보조 포인트 */
+@media (prefers-color-scheme: dark) {
+  html[data-theme="mintchoco"] {
+    --tw-deep: #6CCCB1;
+    --tw-deep-press: #57B79D;
+    --tw-on-deep: #1C1504;
+    --tw-on-deep-soft: #3D2C0B;
+    --tw-sky: #E9DFC4;
+    --tw-sky-press: #D8CBA9;
+    --tw-on-sky: #473007;
+    --tw-paper: #17120A;
+    --tw-mist: #221A0D;
+    --tw-mist-2: #32260F;
+    --tw-ink: #F6F8ED;
+    --tw-ink-2: #D9D0BA;
+    --tw-muted: #A69A80;
+    --tw-danger: #FF8A9C;
+    --tw-danger-bg: #3A1626;
+    --top-veil: #17120A;
+    --top-veil-mid: rgba(23, 18, 10, 0);
+    --sheet-overlay: rgba(0, 0, 0, 0.58);
+    --cat-personal: #6CCCB1;
+    --cat-official: #E9DFC4;
+    --cat-leisure: #57B79D;
+    --cat-holiday: #C9A86A;
+    --cat-local: #8CCFB9;
+    --prio-high: #6CCCB1;
+    --prio-mid: #E9DFC4;
+    --prio-low: #A69A80;
+  }
+  html[data-theme="mintchoco"] .day-cell.sun:not(.today):not(.selected) .day-num,
+  html[data-theme="mintchoco"] .week-day-tile.sun:not(.selected) .wd-num,
+  html[data-theme="mintchoco"] .week-day-tile.sun:not(.selected) .wd-label { color: #6CCCB1; }
+}
+
+/* ---------- 테마 스와치: 민트 초코 ---------- */
+.theme-swatch-mintchoco {
+  background:
+    radial-gradient(circle at 21px 31px, #6CCCB1 0 6.5px, transparent 7px),
+    radial-gradient(circle at 37px 31px, #473007 0 6.5px, transparent 7px),
+    linear-gradient(#473007, #473007) 12px 10px / 25px 7px no-repeat,
+    #F6F8ED;
+}
+
+/* ---------- 테마 선택 그리드: 카드 5장 — 1행 3장(기본·수조·베리) + 2행 2장(민트 초코·레트로) ----------
+   6열 그리드에서 1~3번째는 2열씩(3장), 4~5번째는 3열씩(2장) 차지해 마지막 ‘레트로’가 어정쩡하게 남지 않는다. */
+.theme-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.theme-grid > .theme-card { grid-column: span 2; }
+.theme-grid > .theme-card:nth-child(4),
+.theme-grid > .theme-card:nth-child(5) { grid-column: span 3; }
+
+/* ---------- 메모 전체 화면 편집기: 왼쪽 가장자리 슬라이드 뒤로가기 (v2.1.6) ----------
+   · 손가락을 따라가는 동안은 JS가 .note-page 에 inline transform: translate3d(dx,0,0) 만 갱신한다(GPU 합성 전용).
+   · 이동 중에만 .swipe-dragging 으로 will-change: transform 을 켠다(상시 will-change 금지).
+   · 닫힘: .swipe-closing 이 notePageOut 키프레임을 끄고 inline transition(--dur-exit + --ease-smooth)으로
+     화면 오른쪽 밖까지 이어서 미끄러진 뒤, hideBackdrop() 정리(220ms)에서 스타일을 원복한다. */
+#noteSheet .note-page.swipe-dragging { will-change: transform; }
+#noteSheet.open.swipe-closing .note-page { animation: none; }
+
+/* =====================================================================
+   v2.1.5 — prefers-reduced-motion 최종 폴백
+   위 블록에서 이름을 지정해 끈 모션 외에 남은 모든 전환·애니메이션·부드러운 스크롤까지 확실히 멈춘다.
+   (duration을 0.01ms로 줄여 animationend에 의존하는 클래스 정리 로직도 그대로 동작한다)
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =====================================================================
+   v2.1.15 — 새 테마 ‘로즈 그린’(rosegreen) : 로즈 블러시 #FE8991 · 헌터 그린 #00471F + 흰 배경
+   + 테마 6장 3×2 균형 그리드
+   ===================================================================== */
+
+/* ---------- 신규 ‘로즈 그린’(rosegreen) 테마 — 핑크 #FE8991(로즈 블러시) · 초록 #00471F(헌터 그린) + 흰 배경 ----------
+   ‘베리’(berry) · ‘민트 초코’(mintchoco)와 같은 클린 플랫 구조: html:not([data-theme="retro"]) 공통 규칙 위에 변수만 교체.
+   · 헌터 그린(#00471F)은 아주 깊고 선명한 초록 → 주 강조 풀 컬러 채움(흰 글씨 대비 10.9:1) · 본문 잉크로도 사용
+   · 로즈 블러시(#FE8991)는 흰 글씨가 흐려지므로(2.3:1) 반드시 헌터 그린 글씨(#00471F, 4.8:1)를 올린다 */
+html[data-theme="rosegreen"] {
+  --tw-deep: #00471F;        /* 헌터 그린 — 주 강조 풀 컬러 채움 (흰 글자, 대비 10.9:1) */
+  --tw-deep-press: #003416;
+  --tw-on-deep: #FFFFFF;
+  --tw-on-deep-soft: #FFD9DC; /* 헌터 그린 위 보조 글자 — 아주 옅은 로즈 */
+  --tw-sky: #FE8991;         /* 로즈 블러시 — 보조 강조 풀 컬러 채움 (헌터 그린 글자, 대비 4.8:1) */
+  --tw-sky-press: #F2727D;
+  --tw-on-sky: #00471F;
+  --tw-shadow-rgb: 0, 71, 31;
+  --tw-paper: #FFFFFF;
+  --tw-mist: #FEF0F1;        /* 보조 중립 면 — 아주 옅은 로즈 틴트 */
+  --tw-mist-2: #FBD9DD;
+  --tw-ink: #0A2B1A;
+  --tw-ink-2: #3C5947;
+  --tw-muted: #566B60;
+  --tw-danger: #C81E3A;
+  --tw-danger-bg: #FCE4E8;
+  --top-veil: #FFFFFF;
+  --top-veil-mid: rgba(255, 255, 255, 0);
+  --sheet-overlay: rgba(0, 40, 18, 0.32);
+  /* 일정 분류 · 우선순위 — 헌터 그린 · 로즈 계열 톤 */
+  --cat-personal: #00471F;
+  --cat-official: #C93444;
+  --cat-leisure: #FE8991;
+  --cat-holiday: #D96B78;
+  --cat-local: #1F6B3D;
+  --prio-high: #00471F;
+  --prio-mid: #C93444;
+  --prio-low: #F7AEB3;
+}
+/* 로즈 그린 — 일요일은 짙은 로즈(#C93444, 흰 배경 대비 5.2:1), 토요일은 헌터 그린(--tw-deep) */
+html[data-theme="rosegreen"] .day-cell.sun:not(.today):not(.selected) .day-num,
+html[data-theme="rosegreen"] .week-day-tile.sun:not(.selected) .wd-num,
+html[data-theme="rosegreen"] .week-day-tile.sun:not(.selected) .wd-label { color: #C93444; }
+html[data-theme="rosegreen"] .toast {
+  box-shadow: 0 10px 26px rgba(0, 71, 31, 0.30);
+}
+html[data-theme="rosegreen"] .sheet { box-shadow: 0 18px 48px rgba(0, 40, 18, 0.22); }
+
+/* 로즈 그린 — 전체 화면 메모 편집기 · 키보드 포맷 바 · ⋯ 옵션 팝오버도 로즈/헌터 그린 토큰으로 (레트로 스큐어모픽은 그대로) */
+html[data-theme="rosegreen"] #noteSheet .note-page,
+html[data-theme="rosegreen"] #noteSheet .note-topbar,
+html[data-theme="rosegreen"] .note-toolbar,
+html[data-theme="rosegreen"] .note-kbd-bar { background: var(--tw-paper); color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-round-btn { background: var(--tw-mist); color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-round-btn:active { background: var(--tw-mist-2); }
+html[data-theme="rosegreen"] .note-done-btn { background: var(--tw-deep); color: var(--tw-on-deep); }
+html[data-theme="rosegreen"] .note-done-btn:active { background: var(--tw-deep-press); }
+html[data-theme="rosegreen"] .note-date-line { color: var(--tw-muted); }
+html[data-theme="rosegreen"] .note-title-input,
+html[data-theme="rosegreen"] .note-body-input,
+html[data-theme="rosegreen"] .note-toggle-title { color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-toggle-body { color: var(--tw-ink-2); }
+html[data-theme="rosegreen"] .note-title-input::placeholder,
+html[data-theme="rosegreen"] .note-body-input::placeholder,
+html[data-theme="rosegreen"] .note-toggle-title::placeholder,
+html[data-theme="rosegreen"] .note-toggle-body::placeholder { color: var(--tw-muted); opacity: 0.72; }
+html[data-theme="rosegreen"] .note-toggle-chev { background: transparent; color: var(--tw-deep); }
+html[data-theme="rosegreen"] .note-mini-tri { color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-tool-pill { background: var(--tw-mist); }
+html[data-theme="rosegreen"] .note-tool-btn { color: var(--tw-deep); }
+html[data-theme="rosegreen"] .note-tool-btn:active { background: var(--tw-sky); color: var(--tw-on-sky); }
+html[data-theme="rosegreen"] .note-tool-pop { background: var(--tw-paper); }
+html[data-theme="rosegreen"] .note-tool-pop-item { color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-tool-pop-item:active { background: var(--tw-mist); }
+html[data-theme="rosegreen"] .note-options { background: var(--tw-paper); }
+html[data-theme="rosegreen"] .note-meta-label { color: var(--tw-ink); }
+html[data-theme="rosegreen"] .note-meta-row + .note-meta-row::before { background: var(--tw-mist-2); }
+/* 로즈 그린 — 키보드 슬림 포맷 바: 옅은 로즈 알약 + 헌터 그린 글씨, 누름은 로즈 블러시 채움 + 헌터 그린 글씨 */
+html[data-theme="rosegreen"] .note-kbd-pill { background: var(--tw-mist); }
+html[data-theme="rosegreen"] .note-kbd-btn { color: var(--tw-deep); }
+html[data-theme="rosegreen"] .note-kbd-btn:active { background: var(--tw-sky); color: var(--tw-on-sky); }
+html[data-theme="rosegreen"] .note-kbd-hide { background: var(--tw-mist); color: var(--tw-deep); }
+html[data-theme="rosegreen"] .note-kbd-hide:active { background: var(--tw-sky); color: var(--tw-on-sky); }
+
+/* ---------- 테마 스와치: 로즈 그린 ---------- */
+.theme-swatch-rosegreen {
+  background:
+    radial-gradient(circle at 21px 31px, #FE8991 0 6.5px, transparent 7px),
+    radial-gradient(circle at 37px 31px, #00471F 0 6.5px, transparent 7px),
+    linear-gradient(#00471F, #00471F) 12px 10px / 25px 7px no-repeat,
+    #FFFFFF;
+}
+
+/* ---------- 테마 선택 그리드: 카드 6장 — 3열 × 2행(기본·수조·베리 / 민트 초코·로즈 그린·레트로) ---------- */
+.theme-grid > .theme-card:nth-child(4),
+.theme-grid > .theme-card:nth-child(5) { grid-column: span 2; }
+
+/* =====================================================================
+   v2.1.17 — 통합 설정 시트(외관·계정/백업/동기화·데이터·앱 정보)
+   + 설정 폰트 8종(SUIT 기본 + 손글씨 7종)
+   ===================================================================== */
+
+/* ---------- 통합 설정 시트 셸: 헤더(설정 · 닫기)는 스크롤 영역 '밖' 고정, 본문(.settings-body)만 스크롤 ----------
+   v2.1.21: 헤더를 스크롤 컨테이너 안에 sticky 로 두면, 스크롤된 목록 항목(햅틱 오버레이 z-index 5 포함)이
+   헤더(z-index 4) 위로 올라와 × 버튼 탭을 가로챌 수 있었다(보이지 않는 '그리운 몽토리체'가 눌림).
+   헤더와 본문을 형제 flex 자식으로 분리해 본문 내용이 헤더 아래로 물리적으로 올라올 수 없게 한다. */
+#syncSheet .sheet.settings-sheet,
+html:not([data-theme="retro"]) #syncSheet .sheet.settings-sheet {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* 본문(.settings-body)만 세로 스크롤한다 */
+  padding: 14px 18px 0;
+}
+#syncSheet .settings-sheet > .sheet-handle,
+#syncSheet .settings-sheet > .sheet-head { flex: 0 0 auto; }
+#syncSheet .settings-sheet .sheet-handle { margin-bottom: 10px; }
+#syncSheet .settings-sheet .sheet-head {
+  position: relative;
+  z-index: 40; /* 본문의 어떤 오버레이(z-index 5)보다도 위 */
+  margin: 0 -18px 12px;
+  padding: 4px 18px 10px;
+  background: var(--glass-bg-strong);
+  border-radius: 30px 30px 0 0;
+}
+/* v2.1.21: 스크롤 본문 — 시트의 좌우 패딩(18px)을 상쇄해 내용 폭은 그대로 두고, 스크롤 영역만 가장자리까지 */
+#syncSheet .settings-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  margin: 0 -18px;
+  padding: 0 18px calc(env(safe-area-inset-bottom, 0px) + 18px);
+}
+html:not([data-theme="retro"]) #syncSheet .settings-body {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+}
+/* v2.1.21: 설정 본문 안의 목록형 컨트롤은 햅틱 오버레이 없이 세로 스크롤을 그대로 통과시킨다 */
+#syncSheet .settings-body .theme-grid,
+#syncSheet .settings-body .theme-card,
+#syncSheet .settings-body button.settings-row { touch-action: pan-y; }
+html:not([data-theme="retro"]) #syncSheet .settings-sheet .sheet-head {
+  background: var(--tw-paper);
+  border-radius: 30px 30px 0 0;
+}
+html[data-theme="retro"] #syncSheet .settings-sheet .sheet-head {
+  margin: -14px -18px 12px;
+  padding: 8px 10px;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(180deg, #b0bccd 0%, #889bb3 50%, #788ca7 51%, #6d84a2 100%);
+  border-bottom: 1px solid #2d3642;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+html[data-theme="retro"] #syncSheet .settings-sheet .sheet-head .sheet-title {
+  font-size: 17px;
+}
+#syncSheet .settings-sheet .sheet-title { font-size: 19px; }
+
+/* ---------- 섹션 ---------- */
+.settings-section { margin-bottom: 16px; }
+.settings-section:last-child { margin-bottom: 0; }
+.settings-section-title {
+  margin: 0 4px 7px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+html[data-theme="retro"] .settings-section-title {
+  color: #4c5b7a;
+  text-shadow: 0 1px 0 #fff;
+}
+.settings-section > .backup-box:last-child,
+.settings-section > .settings-group:last-child { margin-bottom: 0; }
+
+/* 설정 카드(테마·폰트)는 기존 backup-box 표면을 그대로 쓴다 */
+#syncSheet .settings-card { padding-bottom: 12px; }
+#syncSheet .settings-card > .backup-card-title { margin: 0 2px 8px; }
+#syncSheet .settings-card .theme-grid { padding: 2px 0 2px; }
+
+/* ---------- 폰트 목록 ---------- */
+.font-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+  touch-action: pan-y;
+}
+.font-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  touch-action: pan-y; /* v2.1.21: 행 위에서 시작한 세로 드래그도 목록을 스크롤 */
+  border-radius: 14px;
+  background: var(--tw-paper, var(--glass-bg-strong));
+  color: var(--text-primary);
+  font-family: var(--font);
+  cursor: pointer;
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease-out-quint), background var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.font-option:active { transform: scale(0.985); }
+.font-option.selected {
+  background: var(--tw-sky, var(--accent-soft));
+  color: var(--tw-on-sky, var(--text-primary));
+  box-shadow: inset 0 0 0 1.5px var(--tw-deep, var(--accent));
+}
+.font-option-name {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 각 항목 이름은 그 폰트 자체로 미리 보여 준다 */
+.font-face-suit { font-family: "SUIT Variable", "SUIT", sans-serif; font-weight: 600; }
+.font-face-polfairness { font-family: "Griun PolFairness", "SUIT Variable", sans-serif; }
+.font-face-mongtori { font-family: "Griun Mongtori", "SUIT Variable", sans-serif; }
+.font-face-sejonggeulggot { font-family: "SejongGeulggot", "SUIT Variable", sans-serif; }
+.font-face-omyu { font-family: "Omyu Pretty", "SUIT Variable", sans-serif; }
+.font-face-parkdahyun { font-family: "Ownglyph PDH", "SUIT Variable", sans-serif; }
+.font-face-corncorn { font-family: "Ownglyph corncorn", "SUIT Variable", sans-serif; }
+.font-face-rixwatermelon { font-family: "Rix X ladywatermelon", "SUIT Variable", sans-serif; }
+.font-option-check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tw-mist-2, rgba(120, 128, 140, 0.16));
+  color: transparent;
+}
+.font-option-check .ic { width: 13px; height: 13px; display: block; }
+.font-option.selected .font-option-check {
+  background: var(--tw-deep, var(--accent));
+  color: var(--tw-on-deep, #fff);
+}
+html[data-theme="retro"] .font-option {
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #f2f4f7 49%, #e2e6eb 51%, #d5dbe2 100%);
+  border: 1px solid #a1a9b3;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0, 0, 0, 0.10);
+  color: #1c2430;
+}
+html[data-theme="retro"] .font-option.selected {
+  border: 2px solid #1c6ad0;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 2px rgba(28, 106, 208, 0.22), 0 2px 5px rgba(28, 106, 208, 0.28);
+  color: #1c2430;
+}
+html[data-theme="retro"] .font-option-check {
+  background: linear-gradient(180deg, #eef2f6 0%, #e2e8ef 100%);
+  border: 1px solid #b3bcc7;
+  color: transparent;
+}
+html[data-theme="retro"] .font-option.selected .font-option-check {
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 52%, #1a64bc 100%);
+  border-color: #164f96;
+  color: #fff;
+}
+
+/* ---------- 폰트 적용: html[data-font] → 앱 전체 --font ----------
+   SUIT(기본)는 data-font 속성이 없다 — 기존 좁은 자간(-0.04em~-0.055em)을 그대로 유지한다.
+   손글씨 7종은 SUIT용 좁은 자간을 그대로 쓰면 글자가 붙어 답답하므로 자간을 자연 폭으로 풀어 준다. */
+html[data-font="polfairness"] {
+  --font: "Griun PolFairness", "SUIT Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-track: 0em;
+}
+html[data-font="mongtori"] {
+  --font: "Griun Mongtori", "SUIT Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-track: 0em;
+}
+html[data-font="sejonggeulggot"] {
+  --font: "SejongGeulggot", "SUIT Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-track: 0em;
+}
+html[data-font="omyu"] {
+  --font: "Omyu Pretty", "SUIT Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-track: 0em;
+}
+html[data-font="parkdahyun"] {
+  --font: "Ownglyph PDH", "SUIT Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-track: 0em;
+}
+html[data-font="corncorn"] {
+  --font: "Ownglyph corncorn", "SUIT Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-track: 0em;
+}
+html[data-font="rixwatermelon"] {
+  --font: "Rix X ladywatermelon", "SUIT Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-track: 0em;
+}
+html[data-font="polfairness"] body, html[data-font="polfairness"] body *,
+html[data-font="mongtori"] body, html[data-font="mongtori"] body *,
+html[data-font="sejonggeulggot"] body, html[data-font="sejonggeulggot"] body *,
+html[data-font="omyu"] body, html[data-font="omyu"] body *,
+html[data-font="parkdahyun"] body, html[data-font="parkdahyun"] body *,
+html[data-font="corncorn"] body, html[data-font="corncorn"] body *,
+html[data-font="rixwatermelon"] body, html[data-font="rixwatermelon"] body * {
+  letter-spacing: var(--font-track);
+}
+/* x-height 가 SUIT(0.461)보다 작은 손글씨 폰트는 실제 글자 크기를 가볍게 보정한다(과한 확대는 고정 크기 배지·칩을 조이므로 +10% 내외만).
+   (경찰공평체 0.364→0.40 · 몽토리체 0.382→0.43 · 콘콘체 0.336→0.37 · 박다현체 0.400→0.44 — font-size-adjust 미지원 브라우저에서는 그대로 표시)
+   세종글꽃체(0.450)·Rix X 수박양(실측 0.423)은 SUIT와 비슷해 보정하지 않는다. */
+html[data-font="polfairness"] body { font-size-adjust: ex-height 0.40; }
+html[data-font="mongtori"] body { font-size-adjust: ex-height 0.43; }
+html[data-font="corncorn"] body { font-size-adjust: ex-height 0.37; }
+html[data-font="parkdahyun"] body { font-size-adjust: ex-height 0.44; }
+/* 폰트 목록의 각 견본 이름은 선택된 폰트와 무관하게 자기 폰트로 보여야 하므로 자간만 자연 폭으로 */
+html[data-font] .font-option-name { letter-spacing: 0; }
+
+/* =====================================================================
+   v2.1.22 — 삭제 확인 창 ‘취소’ 버튼 = 테마 포인트 컬러 · 버튼 햅틱 보강
+   · 왼쪽 ‘삭제’(#confirmDeleteOkBtn, .confirm-danger-btn) = 기존 삭제 스타일 유지
+     (클린 플랫 5종: --tw-deep 채움 + --tw-on-deep 글자 / 레트로: 레드 글로시)
+   · 오른쪽 ‘취소’(#confirmDeleteCancelBtn, .confirm-cancel-btn) = 테마의 다른 포인트 컬러
+     - 기본(mono)     #E5E7EB 위 #111827  (대비 14.3:1)
+     - 수조(liquid)   #94D5E9 위 #4124B2  (대비 6.1:1)
+     - 베리(berry)    #FECBEA 위 #7A1246  (대비 7.5:1)
+     - 민트 초코      #6CCCB1 위 #473007  (대비 6.4:1)
+     - 로즈 그린      #FE8991 위 #00471F  (대비 4.8:1)
+     - 레트로(iOS 6)  포인트 블루 글로시(#2070CF 중심, 대비 4.9:1) 위 #FFFFFF (아래 규칙)
+   ===================================================================== */
+html:not([data-theme="retro"]) .confirm-cancel-btn {
+  background: var(--tw-sky);
+  color: var(--tw-on-sky);
+  border: 0;
+  font-weight: 800;
+  box-shadow: none;
+  text-shadow: none;
+}
+html:not([data-theme="retro"]) .confirm-cancel-btn:active { background: var(--tw-sky-press); color: var(--tw-on-sky); }
+html[data-theme="retro"] .confirm-cancel-btn {
+  border-radius: 7px;
+  background: linear-gradient(180deg, #4f9af2 0%, #2070cf 50%, #155cae 51%, #114f98 100%);
+  border: 1px solid #0f4488;
+  color: #ffffff;
+  font-weight: 800;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.40);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.30);
+  transition: filter 0.12s ease;
+}
+html[data-theme="retro"] .confirm-cancel-btn:active { filter: brightness(0.90); transform: none; }
+/* 확인 창 버튼 두 개는 같은 높이·같은 글자 크기의 덩어리 버튼으로 나란히 */
+.confirm-actions .confirm-danger-btn,
+.confirm-actions .confirm-cancel-btn { min-height: 46px; font-size: 14.5px; }
+/* iOS 네이티브 switch 햅틱 오버레이가 버튼 글자를 위에서 덮는다(레이어 순서 명시) */
+.confirm-danger-btn, .confirm-cancel-btn { position: relative; }
+
+/* =====================================================================
+   v2.1.24 — 일정 v2.1.24 신규 스타일
+   ① 메모 목록: 카드 스크롤(touch-action) · 보기 방식 4종 · 형광펜/링크 미리보기
+   ② 메모 편집기: 미러 레이어 형광펜·링크 · 커서/줄높이 폰트별 보정 · 서식 팝오버
+   ③ 주 타임라인 시간 간격 배지
+   ④ 시트 백드롭: 상단까지 회색으로 덮지 않게 플랫 테마는 흰 베일로
+   ⑤ 비순환 시간 휠 피커
+   ===================================================================== */
+
+/* ---------- ① 메모 카드: 카드 어디서든 세로 스크롤이 바로 인식되게 ---------- */
+.note-card,
+.note-card .note-card-blocks,
+.note-card .note-preview,
+.note-card .note-mini-toggle,
+.note-card .note-mini-toggle-head,
+.note-card .note-mini-body {
+  touch-action: pan-y;
+}
+.note-card .note-card-blocks,
+.note-card .note-preview,
+.note-card .note-mini-body { pointer-events: auto; }
+.note-card button { touch-action: manipulation; }
+
+/* ---------- ① 메모 보기 방식 버튼 · 모드별 레이아웃 ---------- */
+.notes-view-wrap { position: relative; flex-shrink: 0; }
+.notes-view-btn .notes-sort-ic { display: inline-flex; }
+.notes-view-btn .notes-sort-ic svg { width: 14px; height: 14px; }
+.notes-grid.note-view-thumb { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 560px) {
+  .notes-grid.note-view-thumb { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.note-view-thumb .note-card {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  padding: 13px 13px 11px;
+  overflow: hidden;
+}
+.note-view-thumb .note-head { margin-bottom: 5px; }
+.note-view-thumb .note-title { font-size: 14px; }
+.note-view-thumb .note-card-blocks { flex: 1 1 auto; overflow: hidden; }
+.note-view-thumb .note-preview { font-size: 12.5px; line-height: 1.45; -webkit-line-clamp: 4; }
+.note-view-thumb .note-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 16px; }
+.note-view-thumb .note-time { margin-top: 4px; font-size: 10.5px; }
+.notes-grid.note-view-title { gap: 8px; }
+.note-view-title .note-card { padding: 12px 14px; cursor: pointer; }
+.note-view-title .note-head { margin-bottom: 0; }
+.note-view-title .note-title { font-size: 14.5px; }
+.note-time-inline { margin: 0 4px 0 0; font-size: 11px; color: var(--tw-muted, var(--text-muted)); white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.notes-grid.note-view-compact { gap: 8px; }
+.note-view-compact .note-card { padding: 10px 12px 9px; border-radius: 18px; }
+.note-view-compact .note-head { margin-bottom: 2px; }
+.note-view-compact .note-title { font-size: 13.5px; }
+.note-view-compact .note-preview {
+  font-size: 12px; line-height: 1.45; -webkit-line-clamp: 1; min-height: 0;
+  white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis;
+}
+.note-view-compact .note-mini-toggle { display: none; }
+.note-view-compact .note-time { margin-top: 4px; font-size: 10.5px; }
+.note-view-compact .note-card-more { width: 28px; height: 28px; margin: -5px -6px -5px 0; }
+
+/* ---------- ① 형광펜 5색 · 링크 (미리보기 · 편집기 공용) ---------- */
+.note-hl-yellow { --note-hl-bg: #FFEF9C; }
+.note-hl-green { --note-hl-bg: #C9F2C5; }
+.note-hl-blue { --note-hl-bg: #C4E5FF; }
+.note-hl-pink { --note-hl-bg: #FFD2E0; }
+.note-hl-purple { --note-hl-bg: #E0D3FF; }
+mark.note-hl {
+  background: var(--note-hl-bg);
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+a.note-link {
+  color: var(--tw-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 1.6px;
+  text-underline-offset: 2px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.note-mini-body-inner .note-preview { margin: 0; }
+
+/* ---------- ② 메모 편집기: 미러 레이어(형광펜 배경 · 링크 밑줄) ---------- */
+.note-input-wrap { position: relative; width: 100%; min-width: 0; }
+.note-input-wrap > textarea { position: relative; z-index: 1; background: transparent; }
+.note-rich-bg {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 0;
+  display: none;
+  pointer-events: none;
+  color: transparent;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  font-family: var(--font);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: var(--note-body-lh, 1.42);
+  overflow: hidden;
+}
+.note-block-text .note-rich-bg { padding: 2px 0; font-size: 16.5px; }
+.note-toggle-body-inner .note-rich-bg { padding: 2px 6px 6px 24px; font-size: 15px; }
+.note-hl-mirror {
+  background: var(--note-hl-bg);
+  color: transparent;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.note-link-mirror {
+  color: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--tw-deep);
+  text-decoration-thickness: 1.8px;
+  text-underline-offset: 3px;
+}
+
+/* ---------- ② 폰트별 커서·줄 높이 보정 (font-size-adjust 로 커진 글자에 캐럿 높이를 맞춘다) ---------- */
+.note-body-input { line-height: var(--note-body-lh, 1.42); }
+.note-toggle-body { line-height: var(--note-body-lh, 1.42); }
+.note-title-input { line-height: 1.22; }
+html[data-font="polfairness"] { --note-body-lh: 1.56; }
+html[data-font="mongtori"] { --note-body-lh: 1.60; }
+html[data-font="sejonggeulggot"] { --note-body-lh: 1.42; }
+html[data-font="omyu"] { --note-body-lh: 1.42; }
+html[data-font="parkdahyun"] { --note-body-lh: 1.56; }
+html[data-font="corncorn"] { --note-body-lh: 1.56; }
+html[data-font="rixwatermelon"] { --note-body-lh: 1.42; }
+
+/* 키보드 포맷 바 · 하단 도구 바: 서식 버튼이 늘어도 가로 스크롤로 모두 닿게 */
+.note-kbd-pill { overflow-x: auto; max-width: calc(100vw - 76px); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.note-kbd-pill::-webkit-scrollbar { display: none; }
+.note-kbd-btn { flex: 0 0 auto; }
+.note-kbd-icbtn { width: 36px; padding: 0; justify-content: center; }
+.note-kbd-icbtn .note-kbd-ic { width: 18px; height: 18px; }
+.note-kbd-icbtn .note-kbd-ic svg { width: 18px; height: 18px; }
+.note-tool-pill { overflow-x: auto; max-width: calc(100vw - 84px); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.note-tool-pill::-webkit-scrollbar { display: none; }
+.note-tool-pill > button { flex: 0 0 auto; }
+
+/* 형광펜 색 팝오버 */
+#noteHlPopBackdrop { position: fixed; inset: 0; z-index: 85; background: transparent; }
+#noteHlPopBackdrop[hidden] { display: none; }
+.note-hl-pop {
+  position: fixed; left: 50%; z-index: 86;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 24px;
+  background: var(--tw-paper, #fff);
+  box-shadow: 0 16px 38px rgba(17, 24, 39, 0.20), 0 2px 6px rgba(17, 24, 39, 0.08);
+  opacity: 0;
+  transform: translateX(-50%) translate3d(0, 6px, 0) scale(0.96);
+  transition: opacity var(--dur-fast) ease, transform var(--dur-base) var(--ease-out-quint);
+  pointer-events: none;
+}
+.note-hl-pop[hidden] { display: none; }
+.note-hl-pop.open { opacity: 1; transform: translateX(-50%) translate3d(0, 0, 0) scale(1); pointer-events: auto; }
+.note-hl-pop.at-top { top: calc(env(safe-area-inset-top, 0px) + 132px); }
+.note-hl-pop.at-bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); }
+.note-hl-swatches { display: flex; gap: 8px; }
+.note-hl-swatch {
+  width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: var(--note-hl-bg);
+  box-shadow: inset 0 0 0 2px rgba(17, 24, 39, 0.10);
+  cursor: pointer;
+  transition: transform 0.16s var(--spring);
+}
+.note-hl-swatch:active { transform: scale(0.88); }
+.note-hl-off {
+  height: 36px; padding: 0 12px;
+  border: 0; border-radius: 999px;
+  background: var(--tw-mist, #F2F4F8);
+  color: var(--tw-ink, #111827);
+  font-family: var(--font); font-size: 12.5px; font-weight: 800; white-space: nowrap;
+  cursor: pointer;
+}
+.note-hl-off:active { transform: scale(0.95); }
+
+/* 링크 대화상자 */
+#noteLinkModal { z-index: 80; align-items: center; padding: 16px 14px; }
+.note-link-card { width: 100%; max-width: 360px; padding: 20px 18px 16px; text-align: left; }
+.note-link-card .confirm-title { text-align: left; margin-bottom: 14px; }
+.note-link-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.note-link-field > span { font-size: 12px; font-weight: 800; color: var(--tw-muted, #64748B); }
+.note-link-field input {
+  height: 46px; padding: 0 12px;
+  border: 0; border-radius: 14px;
+  background: var(--tw-mist, #F2F4F8);
+  color: var(--tw-ink, #111827);
+  font-family: var(--font); font-size: 14.5px; font-weight: 700; letter-spacing: -0.03em;
+}
+.note-link-field input::placeholder { color: var(--tw-muted, #94a3b8); font-weight: 600; }
+.note-link-remove {
+  display: block; width: 100%; height: 42px; margin: 0 0 10px;
+  border: 0; border-radius: 999px;
+  background: var(--tw-danger-bg, #FCE4E8);
+  color: var(--tw-danger, #C81E3A);
+  font-family: var(--font); font-size: 13px; font-weight: 800;
+  cursor: pointer;
+}
+.note-link-remove[hidden] { display: none; }
+.note-link-card .confirm-actions .primary-btn,
+.note-link-card .confirm-actions .secondary-btn { min-height: 46px; font-size: 14.5px; }
+
+/* ---------- ③ 주 타임라인: 일정 사이 빈 시간 간격 ---------- */
+.tl-gap {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 10px;
+  align-items: stretch;
+  height: var(--gap-h, 44px);
+  margin: -4px 0;
+}
+.tl-gap-axis { display: flex; justify-content: center; align-items: stretch; }
+.tl-gap-line {
+  width: 0;
+  border-left: 2px dotted var(--tw-deep, var(--text-muted));
+  opacity: 0.32;
+  border-radius: 2px;
+}
+.tl-gap-body { display: flex; align-items: center; padding-left: 2px; }
+.tl-gap-pill {
+  display: inline-flex; align-items: center;
+  height: 26px; padding: 0 11px;
+  border-radius: 999px;
+  background: var(--tw-paper, var(--glass-bg));
+  color: var(--tw-muted, var(--text-muted));
+  font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1.5px var(--tw-mist-2, var(--glass-border-subtle));
+}
+html[data-theme="retro"] .tl-gap-pill {
+  background: linear-gradient(180deg, #ffffff 0%, #dfe4ea 100%);
+  color: #385487;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0, 0, 0, 0.18);
+  border: 1px solid #a4acb6;
+}
+html[data-theme="retro"] .tl-gap-line { border-left-color: #6d84a0; opacity: 0.6; }
+
+/* ---------- ④ 시트 백드롭: 화면 위(상태바 포함)가 회색으로 덮이지 않게 ---------- */
+/* 플랫 테마 5종: 어두운 딤 대신 흰 베일 — 시트가 열려도 상단은 깨끗한 흰색 유지 */
+html:not([data-theme="retro"]) .sheet-backdrop {
+  background: rgba(255, 255, 255, 0.92);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="retro"]) .sheet-backdrop { background: rgba(10, 10, 26, 0.72); }
+}
+html:not([data-theme="retro"]) .sheet,
+html:not([data-theme="retro"]) .confirm-card {
+  box-shadow: 0 18px 48px rgba(17, 24, 39, 0.20);
+}
+
+/* ---------- ⑤ 비순환 시간 휠 피커 ---------- */
+input.form-value-input.time-pick-input {
+  -webkit-appearance: none; appearance: none;
+  flex: 0 0 100px; width: 100px; min-width: 100px;
+  height: 36px; padding: 0 10px;
+  border: 0; border-radius: 10px;
+  background: rgba(15, 23, 42, 0.055);
+  box-shadow: inset 0 0 0 0.5px rgba(15, 23, 42, 0.05);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 14px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+html:not([data-theme="retro"]) input.form-value-input.time-pick-input {
+  background: var(--tw-paper); box-shadow: none; border-radius: 12px;
+  color: var(--tw-ink); font-weight: 800;
+}
+html[data-theme="retro"] input.form-value-input.time-pick-input {
+  height: 32px; padding: 0 8px; border-radius: 6px;
+  border: 1px solid #a4acb6; background: #ffffff;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.14);
+  color: #1c2430; font-size: 13.5px; font-weight: 700; text-shadow: none;
+}
+#timePickerSheet { z-index: 82; align-items: flex-end; padding: 16px 12px calc(env(safe-area-inset-bottom, 0px) + 16px); }
+.timepick-card {
+  width: 100%; max-width: 360px; margin: 0 auto;
+  padding: 12px 14px 14px;
+  border-radius: 26px;
+  background: var(--tw-paper, #fff);
+  color: var(--tw-ink, var(--text-primary));
+  border: 0;
+  box-shadow: 0 18px 48px rgba(17, 24, 39, 0.24);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  animation: sheetUp var(--dur-sheet) var(--ease-smooth);
+}
+.sheet-backdrop.open.closing .timepick-card { animation: modalOut var(--dur-exit) var(--ease-in-soft) forwards; }
+.timepick-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.timepick-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.04em; color: var(--tw-ink, var(--text-primary)); }
+.timepick-btn {
+  height: 36px; padding: 0 13px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--tw-muted, var(--text-muted));
+  font-family: var(--font); font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.timepick-btn.save { background: var(--tw-deep, var(--accent)); color: var(--tw-on-deep, #fff); }
+.timepick-btn:active { transform: scale(0.95); }
+.timepick-cols { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.timepick-col-wrap { position: relative; width: 96px; }
+.timepick-band {
+  position: absolute; left: 0; right: 0; top: 88px; height: 44px; z-index: 0;
+  border-radius: 14px;
+  background: var(--tw-mist, #F2F4F8);
+  pointer-events: none;
+}
+.timepick-col {
+  position: relative; z-index: 1;
+  height: 220px;
+  overflow-y: auto;
+  padding: 88px 0;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+.timepick-col::-webkit-scrollbar { display: none; }
+.timepick-item {
+  height: 44px; line-height: 44px;
+  scroll-snap-align: center;
+  text-align: center;
+  font-size: 21px; font-weight: 700;
+  color: var(--tw-muted, var(--text-muted));
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: color 0.12s ease, opacity 0.12s ease, transform 0.12s ease;
+}
+.timepick-item.selected { color: var(--tw-ink, var(--text-primary)); opacity: 1; font-weight: 900; transform: scale(1.1); }
+.timepick-colon { font-size: 22px; font-weight: 900; color: var(--tw-ink, var(--text-primary)); padding-bottom: 4px; }
+.timepick-note { margin: 6px 0 0; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--tw-muted, var(--text-muted)); }
+html[data-theme="retro"] .timepick-card {
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f7f9fb 0%, #dfe4ea 100%);
+  border: 1px solid #6e7884;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="retro"] .timepick-band { background: #cfd6df; border-radius: 6px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.12); }
+html[data-theme="retro"] .timepick-btn.save {
+  border-radius: 6px; border: 1px solid #124079;
+  background: linear-gradient(180deg, #5ba4f5 0%, #2678d9 50%, #1a64bc 51%, #1659ab 100%);
+  color: #fff; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+html[data-theme="retro"] .timepick-title,
+html[data-theme="retro"] .timepick-colon,
+html[data-theme="retro"] .timepick-item.selected { color: #1c2430; }
+html[data-theme="retro"] .timepick-item { color: #5a6878; }
+
+/* 레트로 메모 편집기의 형광펜 미러 밑줄 색 */
+html[data-theme="retro"] .note-link-mirror { text-decoration-color: #1c6ad0; }
+/* v2.1.24 보정: 하단 도구 바가 한 줄에 다 들어가도록 폴더 퀵 버튼은 아이콘만 (⋯ 설정에 이름 있는 항목이 그대로 있음) */
+/* v2.1.25: 색상 포인트 버튼 제거로 폴더 버튼 하나만 남는다 */
+.note-tool-pill .note-tool-btn { padding: 0 8px; }
+.note-tool-pill .note-tool-icon-btn { width: 34px; padding: 0; }
+#ntFolderQuickBtn .note-tool-label { display: none; }
+#ntFolderQuickBtn { width: 34px; padding: 0; justify-content: center; }
+.note-tool-pill { max-width: calc(100vw - 82px); }
+
+/* 시간 피커가 시트(일정 편집) 위에 떠 있을 때 뒤 시트가 비쳐 보이지 않게 — 플랫 테마만 (레트로는 기존 딤 유지) */
+html:not([data-theme="retro"]) #timePickerSheet.sheet-backdrop { background: rgba(255, 255, 255, 0.94); }
+@media (prefers-color-scheme: dark) { html:not([data-theme="retro"]) #timePickerSheet.sheet-backdrop { background: rgba(10, 10, 26, 0.86); } }
+
+/* =====================================================================
+   v2.1.25 — ① 할 일 우선순위 텍스트 표시(!!! / !! / ! / 없음)
+              ② 메모 색상 포인트 제거 보정
+              ③ 모션 패스(motion pass) — 유동적이고 물 흐르는 부드러운 움직임만 보강
+   · 레이아웃·여백·폰트·색상·테두리 반경·아이콘·버튼 구조는 바꾸지 않는다.
+   · transform · opacity · grid-template-rows 만 사용 (GPU 친화적), prefers-reduced-motion 존중.
+   · 테마 색상값은 한 곳도 바꾸지 않는다(아래 --prio-mark 는 새 텍스트 배지 전용 변수).
+   ===================================================================== */
+
+/* ---------- ① 할 일 우선순위: 동그라미(.prio-dot) → 텍스트 기호 ---------- */
+.prio-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* 각 테마의 기존 고대비 토큰(--tw-deep)을 그대로 사용 — 테마 색값 변경 없음 */
+html:not([data-theme="retro"]) .prio-mark { color: var(--prio-mark, var(--tw-deep)); }
+/* 베리: --tw-deep(#F4569B)는 흰 배경에서 대비 3.2:1로 약해, 베리 테마가 이미 가진 --prio-high(#C42A72, 5.3:1) 값을 쓴다 */
+html[data-theme="berry"] { --prio-mark: #C42A72; }
+html:not([data-theme="retro"]) .prio-mark-none { color: var(--tw-muted); font-weight: 700; letter-spacing: -0.02em; }
+html[data-theme="retro"] .prio-mark { color: #1659ab; }
+html[data-theme="retro"] .prio-mark-none { color: #6c7788; font-weight: 700; letter-spacing: -0.02em; }
+
+/* 상단 빠른 추가 바 — 동그라미 없이 기호만, 버튼 폭은 고정해 글자가 바뀔 때 입력창이 흔들리지 않게 */
+.prio-cycle-btn { justify-content: center; min-width: 48px; padding: 0 10px; }
+.prio-cycle-btn .prio-mark { font-size: 13px; }
+.prio-cycle-btn .prio-mark-none { font-size: 12px; }
+@keyframes prioSwapIn {
+  0% { opacity: 0; transform: translate3d(0, 5px, 0) scale(0.92); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.prio-swap { animation: prioSwapIn 240ms var(--ease-fluid); }
+
+/* 할 일 목록 카드 — 우선순위 배지(!!! / !! / ! / 없음), 흰 배지 바탕으로 대비 확보 */
+.todo-meta .prio-mark {
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+html:not([data-theme="retro"]) .todo-meta .prio-mark { background: var(--tw-paper); }
+html:not([data-theme="retro"]) .todo-meta .prio-mark-none { font-size: 11px; }
+html[data-theme="retro"] .todo-meta .prio-mark {
+  background: var(--glass-bg-soft, #eef1f5);
+  border: 1px solid var(--glass-border-subtle, #c8cfd8);
+}
+html[data-theme="retro"] .todo-meta .prio-mark-none { font-size: 11px; }
+
+/* ---------- ③ 글로벌 모션 토큰 ---------- */
+:root {
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);            /* 물 흐르는 기본 감속 */
+  --ease-fluid-long: cubic-bezier(0.16, 1, 0.3, 1);        /* 길게 미끄러져 안착 (시트·뷰) */
+  --ease-spring-soft: cubic-bezier(0.32, 1.25, 0.42, 1);   /* 옅은 마이크로 스프링 — 과한 바운스 없음 */
+  --ease-spring-pop: cubic-bezier(0.34, 1.4, 0.5, 1);      /* 작은 팝(핀·아이콘) */
+  --dur-mid: 260ms;
+  --dur-rise: 380ms;
+}
+
+/* ---------- ③-a 탭 · 세그먼트: 유동적 글라이드 ---------- */
+.dock-lens { transition: transform 440ms var(--ease-spring-soft); }
+.dock-btn.active { transition: transform 420ms var(--ease-spring-soft), color var(--dur-fast) ease; }
+@keyframes dockIconPop {
+  0% { transform: scale(1); }
+  42% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+.dock-btn.active .ic { animation: dockIconPop 380ms var(--ease-fluid); }
+.seg-thumb { transition: transform 380ms var(--ease-spring-soft); }
+@keyframes segActivePop {
+  0% { transform: scale(0.93); }
+  100% { transform: scale(1); }
+}
+.seg-btn.active, .cal-view-btn.active { animation: segActivePop 300ms var(--ease-spring-soft); }
+
+/* ---------- ③-b 뷰·리스트 등장 흐름: 아주 얕은 물결 스태거 ---------- */
+@keyframes fluidRise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.motion-rise > * { animation: fluidRise var(--dur-rise) var(--ease-fluid) both; }
+.motion-rise > *:nth-child(1) { animation-delay: 0ms; }
+.motion-rise > *:nth-child(2) { animation-delay: 32ms; }
+.motion-rise > *:nth-child(3) { animation-delay: 64ms; }
+.motion-rise > *:nth-child(4) { animation-delay: 96ms; }
+.motion-rise > *:nth-child(5) { animation-delay: 128ms; }
+.motion-rise > *:nth-child(6) { animation-delay: 160ms; }
+.motion-rise > *:nth-child(7) { animation-delay: 192ms; }
+.motion-rise > *:nth-child(n+8) { animation-delay: 224ms; }
+.motion-rise > *:nth-child(n+14) { animation: none; }
+
+/* ---------- ③-c 시트 · 팝오버 · 확인 창 (Vaul 스타일) ---------- */
+@keyframes sheetFluidIn {
+  from { opacity: 0; transform: translate3d(0, 34px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.sheet, .timepick-card { animation: sheetFluidIn 460ms var(--ease-fluid-long); }
+@keyframes modalFluidIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+.confirm-card { animation: modalFluidIn 320ms var(--ease-spring-soft); }
+.sheet-backdrop.open { animation: fadeIn 280ms var(--ease-fluid); }
+.sheet-backdrop.open.closing { animation: fadeOut 200ms var(--ease-in-soft) forwards; }
+.sheet-backdrop.open.closing .sheet,
+.sheet-backdrop.open.closing .timepick-card { animation: sheetDown 200ms var(--ease-in-soft) forwards; }
+.sheet-backdrop.open.closing .confirm-card { animation: modalOut 200ms var(--ease-in-soft) forwards; }
+.note-tool-pop { transition: opacity var(--dur-mid) var(--ease-fluid), transform 340ms var(--ease-spring-soft); }
+.note-hl-pop { transition: opacity var(--dur-fast) ease, transform 320ms var(--ease-spring-soft); }
+.note-options { animation: noteOptIn 320ms var(--ease-spring-soft); }
+.note-ctx.open { animation: noteCtxIn 340ms var(--ease-spring-soft) both; }
+
+/* ---------- ③-d 스위치 · 체크 (Tiny Motions #02, #13) ---------- */
+.toggle, .ios-switch { transition: background 280ms var(--ease-fluid), box-shadow 280ms ease, transform 220ms var(--ease-spring-soft); }
+.toggle::after, .ios-switch::after { transition: transform 340ms cubic-bezier(0.32, 1.25, 0.42, 1); }
+.toggle:active, .ios-switch:active { transform: scale(0.97); }
+@keyframes checkPop {
+  0% { transform: scale(0.86); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.subtask-check { transition: transform 220ms var(--ease-spring-soft); }
+.subtask-check:active { transform: scale(0.86); }
+.subtask-check:checked { animation: checkPop 300ms var(--ease-spring-soft); }
+
+/* ---------- ③-e 토글 블록 · 접이 영역 (Tiny Motions #28) ---------- */
+.note-toggle-tri { transition: transform 360ms cubic-bezier(0.34, 1.12, 0.42, 1); }
+.note-toggle-body-wrap { transition: grid-template-rows 400ms var(--ease-fluid-long), opacity 280ms var(--ease-fluid); }
+.note-mini-tri { transition: transform 360ms cubic-bezier(0.34, 1.12, 0.42, 1), color var(--dur-fast) ease, opacity var(--dur-fast) ease; }
+.note-mini-body { transition: grid-template-rows 400ms var(--ease-fluid-long), opacity 280ms var(--ease-fluid); }
+
+/* ---------- ③-f 버튼 · 마이크로 아이콘 (Tiny Motions #06, #20, #22, #24) ---------- */
+@keyframes iconSpinDecel {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.spin-fx { animation: iconSpinDecel 760ms var(--ease-fluid-long) both; transform-origin: 50% 50%; }
+.mini-del-btn svg, .trash-purge-btn svg, .trash-empty-btn svg, .sheet-delete-btn svg {
+  transition: transform 260ms var(--ease-spring-soft);
+  transform-origin: 50% 62%;
+}
+.mini-del-btn:active svg, .trash-purge-btn:active svg, .trash-empty-btn:active svg, .sheet-delete-btn:active svg {
+  transform: rotate(-10deg) scale(0.92);
+}
+@keyframes pinPop {
+  0% { transform: scale(1) rotate(0deg); }
+  45% { transform: scale(1.18) rotate(-8deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.dday-pin-toggle.on svg { animation: pinPop 380ms var(--ease-spring-soft); }
+.fab, .add-circle-btn, .dday-pin-toggle, .note-round-btn {
+  transition: transform 380ms cubic-bezier(0.32, 1.5, 0.42, 1), opacity 200ms ease, background-color 200ms ease, color 200ms ease;
+}
+@keyframes rowLeave {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.96); }
+}
+.row-leaving { animation: rowLeave 190ms cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
+
+/* ---------- ③-g 토스트 (Sonner 스타일 #35) ---------- */
+.toast { transform: translate3d(0, -20px, 0) scale(0.92); transition: transform 420ms var(--ease-spring-soft), opacity 260ms var(--ease-fluid); }
+.toast.leaving { transform: translate3d(0, -12px, 0) scale(0.94); transition: transform 200ms var(--ease-in-soft), opacity 180ms linear; }
+
+/* ---------- ③-h 테마 전환 (#19): 새 배경색 베일이 부드럽게 걷히는 크로스페이드 (색값 변경 없음) ---------- */
+@keyframes themeVeilFade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+html.theme-fade body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--bg-base);
+  pointer-events: none;
+  animation: themeVeilFade 240ms var(--ease-fluid) forwards;
+}
+
+/* ---------- ③-i prefers-reduced-motion: 새 모션도 모두 정지 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .motion-rise > *, .dock-btn.active .ic, .seg-btn.active, .cal-view-btn.active,
+  .prio-swap, .subtask-check:checked, .dday-pin-toggle.on svg, .row-leaving,
+  .spin-fx, html.theme-fade body::after {
+    animation: none !important;
+  }
+  html.theme-fade body::after { content: none !important; opacity: 0 !important; }
+  .dock-lens, .seg-thumb, .sheet, .timepick-card, .confirm-card { transition: none; }
+}

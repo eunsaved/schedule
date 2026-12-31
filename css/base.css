@@ -1,0 +1,494 @@
+@font-face {
+  font-family: "SUIT Variable";
+  src: url("../fonts/SUIT-Variable.woff2") format("woff2-variations"), url("../fonts/SUIT-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+/* v2.1.20: 설정 폰트 — 사용자 제공 TTF → fontTools 로 WOFF2 변환.
+   기본 SUIT 외 손글씨 7종(오뮤 다예쁨체·온글잎 박다현체 + 신규 5종: 그리운 경찰공평체·그리운 몽토리체·세종글꽃체·온글잎 콘콘체·Rix X 수박양).
+   온글잎 류류체는 v2.1.20에서 삭제. */
+@font-face {
+  font-family: "Griun PolFairness";
+  src: url("../fonts/griun-polfairness.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Griun Mongtori";
+  src: url("../fonts/griun-mongtori.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "SejongGeulggot";
+  src: url("../fonts/sejong-geulggot.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Omyu Pretty";
+  src: url("../fonts/omyu-pretty.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ownglyph PDH";
+  src: url("../fonts/ongleaf-parkdahyun.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ownglyph corncorn";
+  src: url("../fonts/ongleaf-corncorn.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Rix X ladywatermelon";
+  src: url("../fonts/rix-ladywatermelon.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/*
+  Design System — 일정 (Liquid Glass UI v4.0 · liquidglass.onemorethink.dev)
+  - Light glass: 82% milky frosted white, no heavy hairline border — shadow alone sets card off the page, vivid behind-content saturation (165%).
+  - Dark glass: 62% neutral smoked grey rgb(40,40,44), crisp ~1px white rim (40%) with faint dark outer edge hairline.
+  - Tab Bar: hybrid frosted floating glass with top-lit traveling lens pill, pointer-origin light bloom, active magnification, and rubbery edge-drag stretch.
+  - Controls: subtle button press swell, damped spring settle, clean ambient optical backdrop.
+*/
+
+:root {
+  --font: "SUIT Variable", "SUIT", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+
+  /* Light mode — clean pearl glass on a calm cool-grey canvas (v2.0.9: pastel rainbow mesh removed) */
+  --bg-base: #f1f2f5;
+  --mesh-1: rgba(142, 176, 224, 0.18);
+  --mesh-2: rgba(180, 188, 210, 0.11);
+  --mesh-3: rgba(160, 188, 198, 0.09);
+  --mesh-4: rgba(192, 196, 208, 0.07);
+
+  --glass-bg: rgba(255, 255, 255, 0.84);
+  --glass-bg-strong: rgba(255, 255, 255, 0.90);
+  --glass-bg-soft: rgba(255, 255, 255, 0.56);
+  /* Light glass drops heavy outline — shadow alone lifts it off the page */
+  --glass-border: rgba(255, 255, 255, 0.0);
+  --glass-border-subtle: rgba(15, 23, 42, 0.065);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -0.5px 0 rgba(255, 255, 255, 0.40);
+  --glass-shadow: 0 6px 20px rgba(24, 34, 58, 0.055), 0 1px 3px rgba(24, 34, 58, 0.035);
+  --glass-shadow-lg: 0 16px 40px rgba(24, 34, 58, 0.10), 0 2px 8px rgba(24, 34, 58, 0.045);
+
+  --text-primary: #111622;
+  --text-secondary: #4e596e;
+  --text-muted: #7c8699;
+
+  --accent: #007aff;
+  --accent-soft: rgba(0, 122, 255, 0.11);
+  --accent-glow: rgba(0, 122, 255, 0.28);
+
+  --cat-personal: #007aff;
+  --cat-official: #ff3b5c;
+  --cat-leisure: #12b886;
+  --cat-holiday: #e6496b;
+  --cat-local: #6f52ff;
+
+  --prio-high: #ff3b5c;
+  --prio-mid: #007aff;
+  --prio-low: #12b886;
+
+  --danger: #e5484d;
+  --ok: #10b981;
+
+  --dock-bg: rgba(255, 255, 255, 0.72);
+  --dock-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 248, 252, 0.88));
+  --dock-lens-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 3px 10px rgba(24,34,58,0.08), 0 1px 2px rgba(24,34,58,0.05);
+  --input-bg: rgba(255, 255, 255, 0.72);
+  --chip-bg: rgba(255, 255, 255, 0.66);
+  --sheet-overlay: rgba(15, 23, 42, 0.26);
+  --radius-xl: 30px;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+
+  /* ── Motion tokens (v2.1.5 · motionin.design 원칙) ──
+     빠르게 출발해 길게 감속하며 안착한다. 과한 오버슈트(바운스)는 쓰지 않는다.
+     transform · opacity 전용, 시트는 열림(느린 안착)과 닫힘(짧은 가라앉기)을 분리한다. */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);      /* 기본 감속 — 대부분의 transform/opacity 전환 */
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);          /* 길게 미끄러지며 안착 — 시트·독 렌즈·인디케이터 */
+  --ease-spring-soft: cubic-bezier(0.22, 1.04, 0.36, 1); /* 아주 옅은 안착 — 튀지 않는 미세 스프링 */
+  --ease-in-soft: cubic-bezier(0.4, 0, 1, 1);            /* 닫힘·가라앉기 전용 가속 */
+  --dur-fast: 160ms;   /* 프레스 피드백·작은 상태 변화 */
+  --dur-base: 240ms;   /* 기본 전환 */
+  --dur-slow: 320ms;   /* 달력 슬라이드·인디케이터 이동 */
+  --dur-sheet: 420ms;  /* 시트·에디터 진입, 독 렌즈 이동 */
+  --dur-exit: 200ms;   /* 시트·에디터 닫힘 */
+  /* 기존 규칙이 참조하는 별칭 — 값은 위 토큰을 따른다 */
+  --spring: var(--ease-spring-soft);
+  --ease: var(--ease-out-quint);
+  --ease-out: var(--ease-out-quint);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-base: #0a0b0e;
+    --mesh-1: rgba(64, 102, 172, 0.15);
+    --mesh-2: rgba(94, 102, 132, 0.10);
+    --mesh-3: rgba(58, 100, 110, 0.08);
+    --mesh-4: rgba(86, 92, 110, 0.06);
+
+    /* Dark glass: 62% neutral smoked grey rgb(40,40,44) + crisp white rim */
+    --glass-bg: rgba(40, 40, 44, 0.62);
+    --glass-bg-strong: rgba(44, 44, 49, 0.80);
+    --glass-bg-soft: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --glass-border-subtle: rgba(255, 255, 255, 0.12);
+    --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -0.5px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.55);
+    --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), 0 1px 4px rgba(0, 0, 0, 0.22);
+    --glass-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.50), 0 3px 12px rgba(0, 0, 0, 0.30);
+
+    --text-primary: #f5f7fa;
+    --text-secondary: #b4bac6;
+    --text-muted: #7f8796;
+
+    --accent: #4c9aff;
+    --accent-soft: rgba(76, 154, 255, 0.18);
+    --accent-glow: rgba(76, 154, 255, 0.34);
+
+    --dock-bg: rgba(36, 36, 40, 0.68);
+    --dock-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.11));
+    --dock-lens-shadow: inset 0 1px 0 rgba(255,255,255,0.46), 0 3px 12px rgba(0,0,0,0.28);
+    --input-bg: rgba(255, 255, 255, 0.08);
+    --chip-bg: rgba(255, 255, 255, 0.09);
+    --sheet-overlay: rgba(0, 0, 0, 0.56);
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--font);
+  color: var(--text-primary);
+  background: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  position: relative;
+  min-height: 100dvh;
+  /* v2.0.3: SUIT tight tracking — 좁은 자간의 굵은 고딕 */
+  letter-spacing: -0.04em;
+}
+
+/* Ambient refractive backdrop */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 48% at 14% 8%, var(--mesh-1), transparent 72%),
+    radial-gradient(56% 46% at 88% 12%, var(--mesh-2), transparent 74%),
+    radial-gradient(58% 52% at 82% 88%, var(--mesh-3), transparent 74%),
+    radial-gradient(52% 44% at 16% 86%, var(--mesh-4), transparent 72%),
+    var(--bg-base);
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 108px);
+}
+
+/* ===== v2.0.9: Liquid Glass top scroll-edge progressive blur (IMG_0969) =====
+   iOS standalone PWA draws its own solid status-bar tone above the web view (~59pt) and ends it
+   with a hard edge — that was the "unnatural line" above the title. This fixed layer sits at the
+   very top (safe-area included) with a feathered blur + a veil that starts on the status-bar tone
+   and fades to transparent, so the seam becomes a soft gradient and scrolled cards melt into it.
+   Liquid Glass only — the retro iOS 6 sticky top bar is left untouched. */
+:root {
+  --top-veil: rgba(190, 198, 217, 0.94);
+  --top-veil-mid: rgba(202, 210, 226, 0.42);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --top-veil: rgba(24, 25, 31, 0.92);
+    --top-veil-mid: rgba(26, 27, 34, 0.40);
+  }
+}
+.top-blur { display: none; }
+html:not([data-theme="retro"]) .top-blur {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(env(safe-area-inset-top, 0px) + 34px);
+  z-index: 25;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    var(--top-veil) 0%,
+    var(--top-veil) calc(env(safe-area-inset-top, 0px) + 1px),
+    var(--top-veil-mid) calc(env(safe-area-inset-top, 0px) + 11px),
+    transparent 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-mask-image: linear-gradient(to bottom,
+    #000 0%,
+    #000 calc(env(safe-area-inset-top, 0px) + 1px),
+    rgba(0, 0, 0, 0.62) calc(env(safe-area-inset-top, 0px) + 11px),
+    rgba(0, 0, 0, 0.16) calc(env(safe-area-inset-top, 0px) + 22px),
+    transparent calc(env(safe-area-inset-top, 0px) + 34px));
+  mask-image: linear-gradient(to bottom,
+    #000 0%,
+    #000 calc(env(safe-area-inset-top, 0px) + 1px),
+    rgba(0, 0, 0, 0.62) calc(env(safe-area-inset-top, 0px) + 11px),
+    rgba(0, 0, 0, 0.16) calc(env(safe-area-inset-top, 0px) + 22px),
+    transparent calc(env(safe-area-inset-top, 0px) + 34px));
+}
+/* Slightly more headroom under the top edge so the feathered strip never washes the title glyphs */
+
+/* Liquid Glass primitives (liquidglass.onemorethink.dev v4.0, GPU-optimized v2.0.1) */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  contain: layout style;
+}
+
+.glass-strong {
+  position: relative;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--glass-shadow-lg);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  transform: translateZ(0);
+}
+
+/* Pointer-origin optical press light bloom (dock & sync-btn only to avoid per-card repaints) */
+.dock::after, .sync-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--bloom, 0);
+  background: radial-gradient(160px circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.45), transparent 68%);
+  transition: opacity var(--dur-base) var(--ease-out-quint);
+}
+
+@media (prefers-color-scheme: dark) {
+  .dock::after, .sync-btn::after {
+    background: radial-gradient(160px circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.16), transparent 68%);
+  }
+}
+
+.dock-wrap {
+  transform: translateZ(0);
+}
+
+.dock-btn {
+  transition: transform var(--dur-base) var(--ease-spring-soft), color var(--dur-fast) ease;
+}
+
+.dock-btn.active {
+  transform: scale(1.06) translateZ(0);
+}
+
+.dock-lens {
+  background: var(--dock-lens);
+  box-shadow: var(--dock-lens-shadow);
+  border: 0.5px solid rgba(255, 255, 255, 0.65);
+  transition: transform var(--dur-sheet) var(--ease-smooth);
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+@media (prefers-color-scheme: dark) {
+  .dock-lens {
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 2px 2px 0;
+}
+
+.title-group {
+  min-width: 0;
+}
+
+.app-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.version-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--chip-bg);
+  border: 1px solid var(--glass-border-subtle);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.sync-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.25s var(--spring), background 0.2s ease;
+}
+
+.sync-btn:active {
+  transform: scale(0.94);
+}
+
+/* v2.1.17: 톱니바퀴 아이콘 — 글자 색(currentColor)과 같은 색 */
+.sync-btn-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.sync-btn-ic svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+
+/* Panels — v2.1.2: 탭 전환 진입 애니메이션(panelIn) 제거, 탭을 옮기면 즉시 차분하게 표시 */
+.view-panel {
+  display: none;
+}
+
+.view-panel.active {
+  display: block;
+}
+
+/* D-day strip — generous vertical padding so Liquid Glass shadows never clip */
+.dday-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 16px 26px;
+  margin: -6px -16px -6px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dday-strip::-webkit-scrollbar { display: none; }
+
+.dday-card {
+  flex: 0 0 auto;
+  min-width: 142px;
+  max-width: 204px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  box-shadow: var(--glass-rim), 0 8px 20px rgba(31, 52, 92, 0.08);
+  transition: transform 0.24s var(--spring);
+}
+
+.dday-card:active { transform: scale(0.96); }
+
+.dday-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.dday-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+}
+
+.dday-cat {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.dday-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dday-date {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+

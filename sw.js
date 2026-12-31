@@ -1,16 +1,24 @@
-// 일정 PWA service worker — schedule-pwa-v47
-// build: 2026-12-31 (v2.1.25 · 할 일 우선순위 !!!/!!/!/없음 텍스트 표시 · 메모 색상 포인트 제거 · 유동적 모션 패스)
+// 일정 PWA service worker — schedule-pwa-v48
+// build: 2026-12-31 (v2.2.0 · CSS/JS 대청소·분리 · 공휴일 · 우선순위 정렬 · 되돌리기 토스트 · Cloudflare 이중 백업 · 테마 아이콘 색상 누수 수정)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
 // · Fonts: cache-first — SUIT(기본)는 install precache, 손글씨 7종은 runtime cache(처음 쓸 때 한 번만 다운로드)
 // · Icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v47';
+const CACHE = 'schedule-pwa-v48';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v5-192.png',
   './icon-v5-512.png',
   './fonts/SUIT-Variable.woff2',
-  './styles.css',
+  './css/base.css',
+  './css/layout.css',
+  './css/views.css',
+  './css/editor.css',
+  './css/themes.css',
+  './css/features.css',
+  './js/icons.js',
+  './js/holidays.js',
+  './js/cloud-backup.js',
   './app.js'
 ];
 const SHELL_ASSETS = ['./', './index.html', ...STATIC_ASSETS];
@@ -39,14 +47,14 @@ function isNavigation(request, url) {
     (request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(url.pathname));
 }
 
-// 버전 쿼리(?v=47)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
+// 버전 쿼리(?v=48)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
 function cacheKeyFor(url) {
   return new URL(url.pathname, self.location.origin).href;
 }
 
 function isCodeAsset(url) {
   const p = url.pathname;
-  return /\/styles\.css$/.test(p) || /\/app\.js$/.test(p) || /\/manifest\.json$/.test(p) || /\/sw\.js$/.test(p);
+  return /\.css$/.test(p) || /\.js$/.test(p) || /\/manifest\.json$/.test(p);
 }
 
 // 네트워크 응답을 돌려주고, 성공하면 정규화 키로 캐시에 덮어쓴다(오프라인 폴백용).

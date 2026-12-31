@@ -1,47 +1,8 @@
 (() => {
   // 일정 GitHub Pages 앱용 기본 Google OAuth Web Client ID (공개 값, 시크릿 아님)
   const DEFAULT_GOOGLE_CLIENT_ID = "428527213730-9iinun2navv7qeotapf03dupfkbvu6nm.apps.googleusercontent.com";
-  const ICONS = {
-    calendar: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="4.5"/><path d="M8 2.8v3.4M16 2.8v3.4M3.5 9.8h17"/><circle cx="8.5" cy="14" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg>`,
-    todo: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.4l2.4 2.4 4.8-5.1"/></svg>`,
-    diary: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5h11a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 0 5 22"/><path d="M5 7a2.5 2.5 0 0 1 2.5-2.5H19"/><path d="M5 7v12.5"/><path d="M9.5 10h6M9.5 13.8h4.5"/></svg>`,
-    notes: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5A2.5 2.5 0 0 1 8 3h8a2.5 2.5 0 0 1 2.5 2.5v8.8L13.8 19H8a2.5 2.5 0 0 1-2.5-2.5V5.5z"/><path d="M13.5 19v-3.2a1.5 1.5 0 0 1 1.5-1.5h3.5"/><path d="M9 8.5h6M9 12h4"/></svg>`,
-    plus: `<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
-    chevL: `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>`,
-    chevR: `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`,
-    close: `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`,
-    check: `<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.8 4.8L19 7.8"/></svg>`,
-    trash: `<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M7.5 7l.8 12.2a1.6 1.6 0 0 0 1.6 1.5h4.2a1.6 1.6 0 0 0 1.6-1.5L16.5 7"/></svg>`,
-    search: `<svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>`,
-    pin: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14.7 3.3a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1-.4 1.65l-3.15.9-3.6 3.6.7 3.25a1 1 0 0 1-1.7.92l-2.85-2.85-4.7 4.7a.85.85 0 0 1-1.2-1.2l4.7-4.7-2.85-2.85a1 1 0 0 1 .92-1.7l3.25.7 3.6-3.6.9-3.15a1 1 0 0 1 .28-.42z"/></svg>`,
-    // v2.0.10: outlined pin for un-pinned D-Day cards (filled pin = pinned) + notes folder/sort icons
-    pinOutline: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 3.6a.9.9 0 0 1 1.3 0l4.4 4.4a.9.9 0 0 1-.36 1.48l-3.05.87-3.45 3.45.67 3.1a.9.9 0 0 1-1.53.83l-2.73-2.73-4.5 4.5"/><path d="M10.55 14.95l-3.1-3.1 3.1.03 2.9-3.4.87-3.05a.9.9 0 0 1 .38-.48"/></svg>`,
-    folder: `<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5A2 2 0 0 1 5.5 4.5h3.6a2 2 0 0 1 1.5.68l1.05 1.2h7.35a2 2 0 0 1 2 2v9.12a2 2 0 0 1-2 2h-13.5a2 2 0 0 1-2-2V6.5z"/></svg>`,
-    inbox: `<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5l2.2-7.2a2 2 0 0 1 1.9-1.4h7.8a2 2 0 0 1 1.9 1.4L20 13.5"/><path d="M4 13.5h4.4l1 2.2h5.2l1-2.2H20v3.7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3.7z"/></svg>`,
-    sort: `<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5v15M8 19.5l-3-3M8 19.5l3-3M16 19.5v-15M16 4.5l-3 3M16 4.5l3 3"/></svg>`,
-    folderPlus: `<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5A2 2 0 0 1 5.5 4.5h3.6a2 2 0 0 1 1.5.68l1.05 1.2h7.35a2 2 0 0 1 2 2v9.12a2 2 0 0 1-2 2h-13.5a2 2 0 0 1-2-2V6.5z"/><path d="M12 11.2v5.2M9.4 13.8h5.2"/></svg>`,
-    // v2.0.11: 토글 블록 + 메모 컨텍스트 메뉴 아이콘
-    chevDown: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
-    pencil: `<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0 0-3L17.5 5.5a2.1 2.1 0 0 0-3 0L4 16v4z"/><path d="M13.8 5.8l4.4 4.4"/></svg>`,
-    copy: `<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.6"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>`,
-    repeat: `<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3.5 3.5L17 9.5"/><path d="M3.5 11.5V9a3 3 0 0 1 3-3h14"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 12.5V15a3 3 0 0 1-3 3h-14"/></svg>`,
-    settings: `<svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
-    apple: `<svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.8-3.5.8-.7 0-1.9-.8-3.1-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.4-.9-2.4-3.5zM14.2 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>`,
-    // v2.1.0: 애플 메모 스타일 편집기 아이콘
-    dots: `<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>`,
-    undo: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7.5L4.5 12 9 16.5"/><path d="M4.5 12h9.2a5.8 5.8 0 0 1 5.8 5.8v.7"/></svg>`,
-    checklist: `<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="7.5" r="2"/><circle cx="5" cy="16.5" r="2"/><path d="M10.5 7.5h9M10.5 16.5h9"/></svg>`,
-    // v2.1.14: 애플 메모 스타일 목록 아이콘 (구분점 · 숫자)
-    bulletList: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.6" cy="6.5" r="1.55" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.55" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1.55" fill="currentColor" stroke="none"/><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/></svg>`,
-    numberList: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><text x="1.2" y="7.6" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">1</text><text x="1.2" y="13.7" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">2</text><text x="1.2" y="19.8" font-size="6.4" font-family="SUIT, -apple-system, sans-serif" font-weight="800" fill="currentColor" stroke="none">3</text><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/></svg>`,
-    // v2.1.15: 키보드 포맷 바 — 키보드 숨기기 아이콘
-    keyboardDown: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12" rx="3"/><path d="M6.4 8h.01M9.5 8h.01M12.6 8h.01M15.7 8h.01M6.4 11.8h.01M17.6 11.8h.01M9.5 11.8h5"/><path d="M9 19.2l3 2.6 3-2.6"/></svg>`,
-    // v2.1.24: 메모 들여쓰기/내어쓰기 · 형광펜 · 링크
-    indent: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M10 12h10M10 18h10"/><path d="M4 9.5l3 2.5-3 2.5"/></svg>`,
-    outdent: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M10 12h10M10 18h10"/><path d="M7 9.5L4 12l3 2.5"/></svg>`,
-    highlight: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5-8.2 8.2-5.6.6.6-5.6z"/><path d="M4 20.5h16"/></svg>`,
-    link: `<svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4.4l2.2-2.2a4.5 4.5 0 0 0-6.4-6.4L11 7"/><path d="M14 10a4.5 4.5 0 0 0-6.4-.4l-2.2 2.2a4.5 4.5 0 0 0 6.4 6.4L13 17"/></svg>`
-  };
+  // v2.2.0: 아이콘 모음은 js/icons.js로 분리 (window.SCHEDULE_ICONS)
+  const ICONS = window.SCHEDULE_ICONS || {};
 
   const MOODS = [
     { id: "red", color: "#e66a4e" },
@@ -141,6 +102,7 @@
   // ===== v2.0.7: Sonner-style stacked toasts — up to 3 deep, spring enter/exit, tap to dismiss =====
   const TOAST_MAX = 3;
   const TOAST_MS = 2400;
+  const TOAST_UNDO_MS = 3800; // v2.2.0: 되돌리기 버튼이 있는 토스트는 3.8초간 머문다
   const toastItems = [];
   let toastSeq = 0;
 
@@ -176,22 +138,54 @@
     setTimeout(() => { if (item.el && item.el.parentNode) item.el.parentNode.removeChild(item.el); }, 240);
   }
 
-  function showToast(msg) {
+  // v2.2.0: opts = { actionLabel, onAction, duration } — onAction 이 있으면 ‘되돌리기’ 버튼이 붙은 토스트
+  function showToast(msg, opts) {
     const stack = document.getElementById("toastStack");
     if (!stack) return;
+    const o = opts || {};
+    const hasAction = typeof o.onAction === "function";
     while (toastItems.length >= TOAST_MAX) dismissToast(toastItems[0]); // max 3 visible
     const el = document.createElement("div");
-    el.className = "toast glass-strong";
+    el.className = `toast glass-strong${hasAction ? " has-action" : ""}`;
     el.setAttribute("role", "status");
-    el.textContent = String(msg ?? "");
+    const msgEl = document.createElement("span");
+    msgEl.className = "toast-msg";
+    msgEl.textContent = String(msg ?? "");
+    el.appendChild(msgEl);
     const item = { id: ++toastSeq, el, timer: null, leaving: false };
+    if (hasAction) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toast-action";
+      btn.textContent = o.actionLabel || "되돌리기";
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (item.leaving) return;
+        dismissToast(item);
+        try { o.onAction(); } catch (err) { console.warn("[undo] 되돌리기 실패:", err); }
+      });
+      el.appendChild(btn);
+    }
     el.addEventListener("click", () => dismissToast(item), { passive: true });
     stack.appendChild(el);
     toastItems.push(item);
     relayoutToasts();
     void el.offsetWidth;
     el.classList.add("show");
-    item.timer = setTimeout(() => dismissToast(item), TOAST_MS);
+    const ms = Number(o.duration) > 0 ? Number(o.duration) : (hasAction ? TOAST_UNDO_MS : TOAST_MS);
+    item.timer = setTimeout(() => dismissToast(item), ms);
+  }
+
+  function showUndoToast(msg, undoFn, opts) {
+    if (typeof undoFn !== "function") { showToast(msg); return; }
+    showToast(msg, Object.assign({ actionLabel: "되돌리기", onAction: undoFn }, opts || {}));
+  }
+  function undoDone(msg) { showToast(msg || "되돌렸어요", { duration: 1600 }); }
+  function restoreLocalRaw(key, raw) {
+    try {
+      if (raw === null || raw === undefined) localStorage.removeItem(key);
+      else localStorage.setItem(key, raw);
+    } catch (_) {}
   }
 
   // ===== v2.0.4: Trash (휴지통) — 30-day retention & auto-purge =====
@@ -316,7 +310,7 @@
     updateSyncUI();
   }
 
-  function restoreTrashItem(id) {
+  function restoreTrashItem(id, opts) {
     const raw = localStorage.getItem(`trash:${id}`);
     if (!raw) return;
     let item = null;
@@ -349,7 +343,16 @@
     updateTrashBadge();
     scheduleAutoGdriveBackup(); // v2.0.5: restored from trash
     triggerHaptic(14);
-    showToast("복원했어요");
+    if (!(opts && opts.silent)) showToast("복원했어요");
+  }
+
+  // v2.2.0: 삭제 되돌리기 토스트 버튼 — 휴지통 항목을 그대로 복원한다
+  function trashUndo(trashId) {
+    return () => {
+      if (!localStorage.getItem(`trash:${trashId}`)) return;
+      restoreTrashItem(trashId, { silent: true });
+      undoDone("삭제를 되돌렸어요");
+    };
   }
 
   // ===== v2.0.4: Reusable confirm-delete modal (red destructive button LEFT, 취소 RIGHT) =====
@@ -418,6 +421,7 @@
   let selectedMood = "green";
   let editingEventId = null;
   let editingNoteId = null;
+  let noteSessionPrevRaw = null; // v2.2.0: 메모 편집을 열 때의 원본 (저장 되돌리기용)
   // v2.1.25: 메모 ‘색상 포인트’ 제거로 선택 상태 변수도 삭제
   let evAllDay = false;
   let ntPinned = false;
@@ -1250,6 +1254,7 @@
     if (unl) unl.style.display = connected ? "block" : "none";
     updateGdriveAutoUI();
     updateGoogleSyncUI(); // v2.0.7: Calendar / Tasks toggles + scope-upgrade hint
+    updateCloudBackupUI(); // v2.2.0: Cloudflare 이중 백업 배지
   }
 
   function setGdriveConnected(on) {
@@ -1524,7 +1529,13 @@
   const CAL_BAR_LANES = 2;
   const CAL_SKY_CATS = { "공식": 1, "여가": 1, "대한민국 공휴일": 1 };
 
+  // v2.2.0: 한국 법정 공휴일 — 날짜 숫자를 빨간색으로, 그 아래에 작은 공휴일 이름을 붙인다
+  function holidayOf(key) {
+    return window.ScheduleHolidays ? window.ScheduleHolidays.get(key) : null;
+  }
+
   function buildDayCell(c, mode) {
+    const hol = holidayOf(c.key);
     const cls = [
       "day-cell",
       mode === "twoweek" ? "twoweek-cell" : "",
@@ -1532,10 +1543,13 @@
       c.dow === 0 ? "sun" : "",
       c.dow === 6 ? "sat" : "",
       c.key === todayKey ? "today" : "",
-      c.key === selectedDateKey ? "selected" : ""
+      c.key === selectedDateKey ? "selected" : "",
+      hol ? "has-holiday" : ""
     ].filter(Boolean).join(" ");
-    return `<button type="button" class="${cls}" data-date="${c.key}">
+    const aria = hol ? ` aria-label="${c.num}일 ${esc(hol.name)}" title="${esc(hol.name)}"` : "";
+    return `<button type="button" class="${cls}" data-date="${c.key}"${aria}>
         <span class="day-num">${c.num}</span>
+        ${hol ? `<span class="day-holiday">${esc(hol.label)}</span>` : ""}
       </button>`;
   }
 
@@ -1614,7 +1628,8 @@
       }
     }
 
-    return `<div class="cal-week">
+    const weekHasHoliday = cells.some((c) => !!holidayOf(c.key));
+    return `<div class="cal-week${weekHasHoliday ? " has-holiday" : ""}">
         ${cells.map((c) => buildDayCell(c, mode)).join("")}
         <div class="cal-bars">${barsHtml.join("")}</div>
       </div>`;
@@ -2013,7 +2028,9 @@
       syncToApple: "pending"
     };
     if (prevEvent && prevEvent.gcalId) obj.gcalId = prevEvent.gcalId; // v2.0.7: keep the Google Calendar link on edit
-    localStorage.setItem(`ev:${id}`, JSON.stringify(obj));
+    const evKey = `ev:${id}`;
+    const prevRaw = localStorage.getItem(evKey); // v2.2.0: 되돌리기용 직전 상태
+    localStorage.setItem(evKey, JSON.stringify(obj));
     scheduleAutoGdriveBackup(); // v2.0.5: event saved
     syncEventToGoogle(id); // v2.0.7: push to Google Calendar (silent unless a scoped cached token exists)
     selectedDateKey = editingOccurrenceDate || startDate;
@@ -2022,7 +2039,19 @@
     viewMonth = m - 1;
     closeSheet("eventSheet");
     renderCalendarAll();
-    showToast(editingEventId ? "일정을 수정했어요" : "일정을 추가했어요");
+    const wasEdit = !!editingEventId;
+    showUndoToast(wasEdit ? "일정을 수정했어요" : "일정을 추가했어요", () => {
+      if (prevRaw === null) {
+        try { const cur = JSON.parse(localStorage.getItem(evKey) || "null"); if (cur && cur.gcalId) deleteEventFromGoogle(cur.gcalId); } catch (_) {}
+        localStorage.removeItem(evKey);
+      } else {
+        restoreLocalRaw(evKey, prevRaw);
+        syncEventToGoogle(id);
+      }
+      scheduleAutoGdriveBackup();
+      renderCalendarAll();
+      undoDone(wasEdit ? "일정 수정을 되돌렸어요" : "일정 추가를 되돌렸어요");
+    });
   });
 
   document.getElementById("evDeleteBtn").addEventListener("click", () => {
@@ -2036,12 +2065,12 @@
         let title = "";
         let gcalId = "";
         try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gcalId = old.gcalId || ""; } catch (_) {}
-        moveToTrash(key, "event", title);
+        const trashed = moveToTrash(key, "event", title);
         if (gcalId) deleteEventFromGoogle(gcalId); // v2.0.7: moving to trash also deletes it in Google Calendar
         closeSheet("eventSheet");
         renderCalendarAll();
         triggerHaptic(14);
-        showToast("일정을 삭제했어요");
+        showUndoToast("일정을 삭제했어요", trashed ? trashUndo(trashed.id) : null);
       }
     });
   });
@@ -2374,9 +2403,13 @@
       createdAt: prevCreated
     };
     if (prevGtaskId) todoObj.gtaskId = prevGtaskId;
-    localStorage.setItem(`todo:${id}`, JSON.stringify(todoObj));
+    const tdKey = `todo:${id}`;
+    const tdPrevRaw = localStorage.getItem(tdKey); // v2.2.0: 되돌리기용 직전 상태
+    const tdWasEdit = !!editingTodoId;
+    localStorage.setItem(tdKey, JSON.stringify(todoObj));
     scheduleAutoGdriveBackup(); // v2.0.5: todo saved
     syncTodoToGoogle(id); // v2.0.7: push to Google Tasks (silent unless a scoped cached token exists)
+    let createdRepeatId = "";
     // v2.1.24: 이 편집에서 처음 ‘완료’로 바뀐 반복 할 일이면 다음 반복 항목을 만든다(예전 목록 동그라미 토글과 같은 규칙)
     if (tdDone && !prevDone && todoObj.repeat && todoObj.repeat !== "none") {
       const base = todoObj.due || todayKey;
@@ -2391,12 +2424,26 @@
       delete nextItem.gtaskId;
       localStorage.setItem(`todo:${newRepeatId}`, JSON.stringify(nextItem));
       syncTodoToGoogle(newRepeatId);
+      createdRepeatId = newRepeatId;
       showToast(`다음 반복 일정(${formatKoreanDate(nextDue)})을 만들었어요`);
     }
     closeSheet("todoSheet");
     renderTodos();
     triggerHaptic(14);
-    showToast(editingTodoId ? "할 일을 수정했어요" : "할 일을 추가했어요");
+    const doneToggleMsg = tdWasEdit && prevDone !== tdDone ? (tdDone ? "할 일을 완료했어요" : "할 일을 되돌렸어요") : null;
+    showUndoToast(doneToggleMsg || (tdWasEdit ? "할 일을 수정했어요" : "할 일을 추가했어요"), () => {
+      if (createdRepeatId) localStorage.removeItem(`todo:${createdRepeatId}`);
+      if (tdPrevRaw === null) {
+        try { const cur = JSON.parse(localStorage.getItem(tdKey) || "null"); if (cur && cur.gtaskId) deleteTodoFromGoogle(cur.gtaskId); } catch (_) {}
+        localStorage.removeItem(tdKey);
+      } else {
+        restoreLocalRaw(tdKey, tdPrevRaw);
+        syncTodoToGoogle(id);
+      }
+      scheduleAutoGdriveBackup();
+      renderTodos();
+      undoDone(tdWasEdit ? "할 일 수정을 되돌렸어요" : "할 일 추가를 되돌렸어요");
+    });
   });
 
   document.getElementById("deleteTodoBtn").addEventListener("click", () => {
@@ -2410,17 +2457,42 @@
         let title = "";
         let gtaskId = "";
         try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gtaskId = old.gtaskId || ""; } catch (_) {}
-        moveToTrash(key, "todo", title);
+        const trashed = moveToTrash(key, "todo", title);
         if (gtaskId) deleteTodoFromGoogle(gtaskId); // v2.0.7: moving to trash also deletes it in Google Tasks
         closeSheet("todoSheet");
         renderTodos();
         triggerHaptic(14);
-        showToast("할 일을 삭제했어요");
+        showUndoToast("할 일을 삭제했어요", trashed ? trashUndo(trashed.id) : null);
       }
     });
   });
 
+  // v2.2.0: 할 일 우선순위 정렬 (기본순 / 우선순위순 !!! → !! → ! → 없음)
+  const TODO_SORT_KEY = "cfg:todoSort";
+  function getTodoSort() {
+    try { return localStorage.getItem(TODO_SORT_KEY) === "priority" ? "priority" : "default"; } catch (_) { return "default"; }
+  }
+  function syncTodoSortUI() {
+    const on = getTodoSort() === "priority";
+    const btn = document.getElementById("todoSortBtn");
+    if (btn) {
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", String(on));
+      btn.setAttribute("aria-label", on ? "우선순위순 정렬 (켜짐) — 누르면 기본순" : "기본순 정렬 — 누르면 우선순위순");
+    }
+    const lbl = document.getElementById("todoSortLabel");
+    if (lbl) lbl.textContent = on ? "우선순위순" : "기본순";
+  }
+  function setTodoSort(mode) {
+    try { localStorage.setItem(TODO_SORT_KEY, mode === "priority" ? "priority" : "default"); } catch (_) {}
+    syncTodoSortUI();
+    renderTodos();
+    playRise(document.getElementById("todoList"), 900);
+    triggerHaptic(10);
+  }
+
   function renderTodos() {
+    syncTodoSortUI();
     const { local, apple } = getAllTodos();
     let rows = [...apple, ...local];
     rows.sort((a, b) => {
@@ -2429,6 +2501,18 @@
       if ((a.due || "9999") !== (b.due || "9999")) return (a.due || "9999").localeCompare(b.due || "9999");
       return (b.createdAt || 0) - (a.createdAt || 0);
     });
+    if (getTodoSort() === "priority") {
+      const rank = { high: 0, mid: 1, low: 2, none: 3 };
+      const rk = (t) => (Object.prototype.hasOwnProperty.call(rank, t.priority) ? rank[t.priority] : 1);
+      rows.sort((a, b) => {
+        if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+        const pr = rk(a) - rk(b);
+        if (pr) return pr;
+        if (!!a.flagged !== !!b.flagged) return a.flagged ? -1 : 1;
+        if ((a.due || "9999") !== (b.due || "9999")) return (a.due || "9999").localeCompare(b.due || "9999");
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+    }
     if (todoFilter === "open") rows = rows.filter((t) => !t.done);
     else if (todoFilter === "flagged") rows = rows.filter((t) => !!t.flagged);
     else if (todoFilter === "done") rows = rows.filter((t) => t.done);
@@ -2486,11 +2570,11 @@
             let title = "";
             let gtaskId = "";
             try { const old = JSON.parse(localStorage.getItem(key) || "{}"); title = old.title || ""; gtaskId = old.gtaskId || ""; } catch (_) {}
-            moveToTrash(key, "todo", title);
+            const trashed = moveToTrash(key, "todo", title);
             if (gtaskId) deleteTodoFromGoogle(gtaskId); // v2.0.7: moving to trash also deletes it in Google Tasks
             renderTodos();
             triggerHaptic(14);
-            showToast("할 일을 삭제했어요");
+            showUndoToast("할 일을 삭제했어요", trashed ? trashUndo(trashed.id) : null);
           }
         });
       });
@@ -2569,6 +2653,19 @@
       triggerHaptic(8);
     });
   });
+
+  // v2.2.0: 우선순위 정렬 토글 버튼
+  (function bindTodoSortBtn() {
+    const btn = document.getElementById("todoSortBtn");
+    if (!btn) return;
+    const ic = document.getElementById("todoSortIcon");
+    if (ic && ICONS.sort) ic.innerHTML = ICONS.sort;
+    btn.addEventListener("click", () => {
+      iosHapticPulse();
+      setTodoSort(getTodoSort() === "priority" ? "default" : "priority");
+    });
+    syncTodoSortUI();
+  })();
 
   // Diary
   function renderMoodButtons() {
@@ -2649,12 +2746,12 @@
       message: "삭제한 항목은 휴지통에 30일간 보관된 후 영구 삭제돼요.",
       confirmText: "삭제",
       onConfirm: () => {
-        moveToTrash(key, "diary", title);
+        const trashed = moveToTrash(key, "diary", title);
         if (diaryEditorOpen) setDiaryEditorOpen(false);
         else loadDiaryDate(document.getElementById("diaryDateInput").value || todayKey);
         renderDiary();
         triggerHaptic(14);
-        showToast("일기를 삭제했어요");
+        showUndoToast("일기를 삭제했어요", trashed ? trashUndo(trashed.id) : null);
       }
     });
   }
@@ -3002,13 +3099,21 @@
     const body = document.getElementById("diaryBodyInput").value.trim();
     const tags = document.getElementById("diaryTagsInput").value.split(",").map((s) => s.trim()).filter(Boolean);
     if (!title && !body) { showToast("제목이나 내용을 입력해 주세요"); return; }
-    localStorage.setItem(`diary:${dateKey}`, JSON.stringify({
+    const diaryKey = `diary:${dateKey}`;
+    const diaryPrevRaw = localStorage.getItem(diaryKey); // v2.2.0: 되돌리기용 직전 상태
+    localStorage.setItem(diaryKey, JSON.stringify({
       mood: selectedMood, title, body, tags, updatedAt: Date.now()
     }));
     scheduleAutoGdriveBackup(); // v2.0.5: diary saved
     renderDiary();
     setDiaryEditorOpen(false);
-    showToast("일기를 저장했어요");
+    showUndoToast("일기를 저장했어요", () => {
+      restoreLocalRaw(diaryKey, diaryPrevRaw);
+      scheduleAutoGdriveBackup();
+      renderDiary();
+      loadDiaryDate(document.getElementById("diaryDateInput").value || todayKey);
+      undoDone("일기 저장을 되돌렸어요");
+    });
   });
 
   document.getElementById("diaryDeleteBtn").addEventListener("click", () => {
@@ -3708,11 +3813,17 @@
       showToast(nextFolder ? `'${noteFolderName(nextFolder)}'에 이미 있어요` : "이미 미분류에 있어요");
       return false;
     }
+    const prevRaw = localStorage.getItem(key); // v2.2.0: 되돌리기용 직전 상태
     data.folderId = nextFolder;
     localStorage.setItem(key, JSON.stringify(data));
     if (typeof scheduleAutoGdriveBackup === "function") scheduleAutoGdriveBackup();
     triggerHaptic(14);
-    showToast(`'${nextFolder ? noteFolderName(nextFolder) : "미분류"}'에 옮겼어요`);
+    showUndoToast(`'${nextFolder ? noteFolderName(nextFolder) : "미분류"}'에 옮겼어요`, () => {
+      restoreLocalRaw(key, prevRaw);
+      scheduleAutoGdriveBackup();
+      renderNotes();
+      undoDone("폴더 이동을 되돌렸어요");
+    });
     if (activeTab === "notes") renderNotes();
     return true;
   }
@@ -3932,9 +4043,9 @@
         title: "삭제할까요?",
         leaveEl: document.querySelector(`.note-card[data-noteid="${id}"]`),
         onConfirm: () => {
-          moveToTrash(key, "note", title);
+          const trashed = moveToTrash(key, "note", title);
           triggerHaptic(14);
-          showToast("메모를 삭제했어요");
+          showUndoToast("메모를 삭제했어요", trashed ? trashUndo(trashed.id) : null);
           renderNotes();
         }
       });
@@ -5156,6 +5267,7 @@
 
   function openNoteSheet(id = null, data = null) {
     editingNoteId = id;
+    noteSessionPrevRaw = id ? localStorage.getItem(`note:${id}`) : null; // v2.2.0: 저장 되돌리기 기준점
     document.getElementById("noteSheetTitle").textContent = id ? "메모 편집" : "새 메모";
     document.getElementById("ntTitle").value = data ? (data.title || "") : "";
     // v2.1.0: 가운데 작은 날짜·시각 (새 메모는 지금, 기존 메모는 마지막 저장 시각)
@@ -5210,12 +5322,21 @@
     const draft = noteEditorDraft();
     if (!noteDraftHasContent(draft)) { showToast("제목이나 내용을 입력해 주세요"); return false; }
     const wasNew = !editingNoteId;
+    const prevRaw = noteSessionPrevRaw; // v2.2.0: 편집을 열 때의 원본
     writeNoteDraft(draft);
+    const savedId = editingNoteId;
     setNoteOptionsOpen(false);
     closeSheet("noteSheet");
     renderNotes();
     triggerHaptic(12);
-    showToast(wasNew ? "메모를 저장했어요" : "메모를 수정했어요");
+    showUndoToast(wasNew ? "메모를 저장했어요" : "메모를 수정했어요", () => {
+      const nk = `note:${savedId}`;
+      if (wasNew) localStorage.removeItem(nk);
+      else restoreLocalRaw(nk, prevRaw);
+      scheduleAutoGdriveBackup();
+      renderNotes();
+      undoDone(wasNew ? "메모 저장을 되돌렸어요" : "메모 수정을 되돌렸어요");
+    });
     return true;
   }
 
@@ -5236,13 +5357,13 @@
         noteDraftBaseline = noteDraftKey(noteEditorDraft()); // 닫힐 때 flush 재저장 방지
         let title = "";
         try { title = JSON.parse(localStorage.getItem(key) || "{}").title || ""; } catch (_) {}
-        moveToTrash(key, "note", title);
+        const trashed = moveToTrash(key, "note", title);
         editingNoteId = null;
         setNoteOptionsOpen(false);
         closeSheet("noteSheet");
         renderNotes();
         triggerHaptic(14);
-        showToast("메모를 삭제했어요");
+        showUndoToast("메모를 삭제했어요", trashed ? trashUndo(trashed.id) : null);
       }
     });
   });
@@ -6769,18 +6890,7 @@
   }
 
   // 현재 기기(localStorage)의 항목 개수.
-  function countLocalData() {
-    const out = { ev: 0, todo: 0, diary: 0, note: 0, total: 0 };
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      const m = k && /^(ev|todo|diary|note):/.exec(k);
-      if (!m) continue;
-      out[m[1]] += 1;
-      out.total += 1;
-    }
-    return out;
-  }
-
+  // v2.2.0: 사용하지 않던 countLocalData() 제거 (현재 기기 항목 수는 getBackupPayload()+countBackupCounts()로 센다)
   function backupCountText(c) {
     return `일정 ${c.ev} · 할 일 ${c.todo} · 일기 ${c.diary} · 메모 ${c.note}`;
   }
@@ -7043,6 +7153,7 @@
     try {
       const doneAt = await uploadGdriveBackup(token);
       gStatus(`자동 저장됨 ${pad(doneAt.getHours())}:${pad(doneAt.getMinutes())}`);
+      cloudAutoBackup(); // v2.2.0: Google Drive 저장 성공 시 Cloudflare에도 조용히 이중 저장
     } catch (err) {
       if (err && err.unauthorized) {
         clearGdriveTokenCache();
@@ -7069,6 +7180,7 @@
       const token = await ensureGdriveToken();
       const doneAt = await uploadGdriveBackup(token, { manual: true }); // v2.1.12: 수동 백업 — 빈 기기 덮어쓰기 확인
       gStatus("Google Drive 백업 완료! " + doneAt.toLocaleTimeString("ko-KR"));
+      cloudAutoBackup(); // v2.2.0: 수동 백업도 Cloudflare에 이중 저장
       triggerHaptic(18);
       showToast("Google Drive에 백업했어요!");
     } catch (err) {
@@ -7339,6 +7451,196 @@
       if (gdriveHistoryBtn) gdriveHistoryBtn.setAttribute("aria-expanded", "false");
     } catch (err) {
       gStatus((err && err.message) || "이 버전은 복원하지 못했어요");
+    }
+  });
+
+  // ===== v2.2.0: Cloudflare 이중 자동 백업 (Google Drive와 별도 · 최근 30일 스냅샷) =====
+  // Worker의 기존 OAuth 세션(session_id)을 그대로 보안 자격으로 쓴다. refresh_token은 여전히 Worker KV에만 있다.
+  // Worker가 아직 재배포 전이면 404/미지원 응답 → 조용히 ‘서버 업데이트 대기’ 상태로만 표시하고 절대 오류를 띄우지 않는다.
+  let cloudBackupUnsupported = false;
+  let cloudBackupSaving = false;
+  let cloudSnapshots = [];
+  let cloudSelected = -1;
+  let cloudListBusy = false;
+
+  function cloudAutoBackup(opts) {
+    const api = window.ScheduleCloudBackup;
+    const sid = getGdriveSessionId();
+    if (!api || !sid) { updateCloudBackupUI(); return Promise.resolve(false); }
+    if (cloudBackupUnsupported && !(opts && opts.retry)) return Promise.resolve(false);
+    if (cloudBackupSaving) return Promise.resolve(false);
+    cloudBackupSaving = true;
+    return api.save(sid, getBackupPayload(), { force: !!(opts && opts.force) }).then((res) => {
+      if (res && res.unsupported) {
+        cloudBackupUnsupported = true;
+        updateCloudBackupUI();
+        return false;
+      }
+      if (res && res.ok) {
+        cloudBackupUnsupported = false;
+        try { localStorage.setItem("cfg:cloudLastBackup", formatBackupStamp(new Date())); } catch (_) {}
+        updateCloudBackupUI();
+        return true;
+      }
+      if (res && (res.error === "empty_rejected" || res.error === "backup_shrunk")) {
+        console.warn("[cloud] 스냅샷 보호로 저장을 건너뜀:", res.error);
+      }
+      return false;
+    }).catch(() => false).then((v) => { cloudBackupSaving = false; return v; });
+  }
+
+  function updateCloudBackupUI() {
+    const badge = document.getElementById("cloudBackupBadge");
+    const txt = document.getElementById("cloudBackupBadgeText");
+    const note = document.getElementById("cloudBackupNote");
+    if (!badge || !txt) return;
+    const hasSession = !!getGdriveSessionId();
+    badge.classList.toggle("on", hasSession && !cloudBackupUnsupported);
+    badge.classList.toggle("off", !hasSession || cloudBackupUnsupported);
+    txt.textContent = !hasSession ? "대기" : (cloudBackupUnsupported ? "업데이트 대기" : "이중 저장 중");
+    if (note) {
+      note.textContent = !hasSession
+        ? "Google을 상시 연결하면 Google Drive와 별도로 최근 30일 스냅샷을 조용히 이중 저장해요."
+        : (cloudBackupUnsupported
+          ? "Worker가 아직 새 백업 기능으로 재배포되지 않았어요 — 재배포되면 자동으로 켜져요."
+          : "Google Drive와 별도로 최근 30일 스냅샷을 조용히 이중 저장해요.");
+    }
+  }
+
+  const cloudBackupListBtn = document.getElementById("cloudBackupListBtn");
+  const cloudBackupPanel = document.getElementById("cloudBackupPanel");
+  const cloudBackupListEl = document.getElementById("cloudBackupList");
+  const cloudBackupRestoreBtn = document.getElementById("cloudBackupRestoreBtn");
+  const cloudBackupCloseBtn = document.getElementById("cloudBackupCloseBtn");
+
+  function setCloudListEmpty(text) {
+    if (!cloudBackupListEl) return;
+    cloudBackupListEl.innerHTML = "";
+    const el = document.createElement("div");
+    el.className = "gdrive-history-empty";
+    el.textContent = text;
+    cloudBackupListEl.appendChild(el);
+  }
+
+  function renderCloudSnapshots() {
+    if (!cloudBackupListEl) return;
+    cloudBackupListEl.innerHTML = "";
+    cloudSelected = -1;
+    if (cloudBackupRestoreBtn) { cloudBackupRestoreBtn.hidden = true; cloudBackupRestoreBtn.disabled = true; }
+    cloudSnapshots.forEach((s, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gdrive-rev-item";
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", "false");
+      const head = document.createElement("span");
+      head.className = "gdrive-rev-head";
+      const time = document.createElement("span");
+      time.className = "gdrive-rev-time";
+      time.textContent = formatRevisionTime(new Date(s.createdAt || 0).toISOString());
+      head.appendChild(time);
+      const counts = document.createElement("span");
+      counts.className = "gdrive-rev-counts";
+      counts.textContent = backupCountText(s.counts || {});
+      btn.appendChild(head);
+      btn.appendChild(counts);
+      btn.addEventListener("click", () => selectCloudSnapshot(idx));
+      cloudBackupListEl.appendChild(btn);
+    });
+  }
+
+  function selectCloudSnapshot(idx) {
+    const v = cloudSnapshots[idx];
+    if (!v || !cloudBackupListEl) return;
+    cloudSelected = idx;
+    Array.from(cloudBackupListEl.querySelectorAll(".gdrive-rev-item")).forEach((el, i) => {
+      const on = i === idx;
+      el.classList.toggle("selected", on);
+      el.setAttribute("aria-selected", String(on));
+    });
+    if (cloudBackupRestoreBtn) {
+      cloudBackupRestoreBtn.hidden = false;
+      cloudBackupRestoreBtn.disabled = false;
+      cloudBackupRestoreBtn.textContent = "이 스냅샷으로 복원";
+    }
+    triggerHaptic(8);
+  }
+
+  async function loadCloudSnapshots() {
+    if (cloudListBusy) return;
+    cloudListBusy = true;
+    if (cloudBackupPanel) cloudBackupPanel.hidden = false;
+    if (cloudBackupListBtn) { cloudBackupListBtn.disabled = true; cloudBackupListBtn.setAttribute("aria-expanded", "true"); }
+    cloudSnapshots = [];
+    cloudSelected = -1;
+    if (cloudBackupRestoreBtn) { cloudBackupRestoreBtn.hidden = true; cloudBackupRestoreBtn.disabled = true; }
+    setCloudListEmpty("Cloudflare에 저장된 스냅샷을 찾는 중…");
+    try {
+      const api = window.ScheduleCloudBackup;
+      const sid = getGdriveSessionId();
+      if (!api || !sid) {
+        setCloudListEmpty("Google을 상시 연결하면 Cloudflare 백업 스냅샷을 볼 수 있어요");
+        updateCloudBackupUI();
+        return;
+      }
+      const res = await api.list(sid);
+      if (res && res.unsupported) {
+        cloudBackupUnsupported = true;
+        updateCloudBackupUI();
+        renderCloudSnapshots();
+        setCloudListEmpty("Cloudflare 백업 서버가 아직 업데이트 전이에요 — Worker를 재배포하면 여기에 스냅샷이 표시돼요");
+        return;
+      }
+      if (!res || !res.ok) {
+        renderCloudSnapshots();
+        setCloudListEmpty(res && res.error === "reauth_required" ? "Cloudflare 세션이 만료됐어요 — Google을 다시 연결해 주세요" : "지금은 Cloudflare 스냅샷을 불러오지 못했어요");
+        return;
+      }
+      cloudBackupUnsupported = false;
+      updateCloudBackupUI();
+      cloudSnapshots = res.snapshots || [];
+      renderCloudSnapshots();
+      if (!cloudSnapshots.length) setCloudListEmpty("아직 Cloudflare에 저장된 스냅샷이 없어요");
+      triggerHaptic(12);
+    } catch (_) {
+      cloudSnapshots = [];
+      renderCloudSnapshots();
+      setCloudListEmpty("지금은 Cloudflare 스냅샷을 불러오지 못했어요");
+    } finally {
+      cloudListBusy = false;
+      if (cloudBackupListBtn) cloudBackupListBtn.disabled = false;
+    }
+  }
+
+  if (cloudBackupListBtn) cloudBackupListBtn.addEventListener("click", () => { loadCloudSnapshots(); });
+  if (cloudBackupCloseBtn) cloudBackupCloseBtn.addEventListener("click", () => {
+    if (cloudBackupPanel) cloudBackupPanel.hidden = true;
+    if (cloudBackupListBtn) cloudBackupListBtn.setAttribute("aria-expanded", "false");
+  });
+  if (cloudBackupRestoreBtn) cloudBackupRestoreBtn.addEventListener("click", async () => {
+    const meta = cloudSnapshots[cloudSelected];
+    const api = window.ScheduleCloudBackup;
+    const sid = getGdriveSessionId();
+    if (!meta || !api || !sid) return;
+    cloudBackupRestoreBtn.disabled = true;
+    try {
+      const res = await api.get(sid, meta.id);
+      const payload = res && res.ok && res.snapshot ? res.snapshot.payload : null;
+      if (!isRestorableBackupPayload(payload)) {
+        setCloudListEmpty("이 스냅샷은 내용이 비어 있어 복원할 수 없어요");
+        return;
+      }
+      const stats = applyBackupPayload(payload, { mergeOnly: true }); // 기존 데이터는 지우지 않고 없는 항목만 추가
+      const msg = formatRestoreFeedback(stats);
+      triggerHaptic(stats.added > 0 ? 18 : 12);
+      showToast(msg);
+      if (stats.added > 0) autoSyncGoogle("restore");
+      if (cloudBackupPanel) cloudBackupPanel.hidden = true;
+      if (cloudBackupListBtn) cloudBackupListBtn.setAttribute("aria-expanded", "false");
+    } catch (_) {
+      setCloudListEmpty("이 스냅샷은 복원하지 못했어요");
+    } finally {
+      cloudBackupRestoreBtn.disabled = false;
     }
   });
 
@@ -8260,6 +8562,7 @@
         gStatus(`${uploadPrefix}${calPart} · ${taskPart} — ${allErrors[0]}${diagSuffix}`);
       } else {
         gStatus(`${uploadPrefix}${calPart} · ${taskPart}${doneSuffix} 동기화됨${backedUp ? " · Drive 백업 완료" : (backupNote ? ` · ${backupNote}` : "")}${diagSuffix}`);
+        if (backedUp) cloudAutoBackup(); // v2.2.0: 동기화 후 백업도 Cloudflare에 이중 저장
         triggerHaptic(18);
         const reuploadCount = (res.calReuploaded || 0) + (res.taskReuploaded || 0);
         showToast(reuploadCount > 0 ? `사라진 Google 연동 ${reuploadCount}건을 복구해 다시 올렸어요`
@@ -8495,15 +8798,19 @@
       for (let i = 0; i < 7; i++) {
         const dt = new Date(wkStart.getFullYear(), wkStart.getMonth(), wkStart.getDate() + i);
         const key = localDateKey(dt);
+        const hol = holidayOf(key); // v2.2.0: 주 뷰 날짜 타일에도 공휴일 이름
         const cls = [
           "week-day-tile",
           key === selectedDateKey ? "selected" : "",
           i === 5 ? "sat" : "",
-          i === 6 ? "sun" : ""
+          i === 6 ? "sun" : "",
+          hol ? "has-holiday" : ""
         ].filter(Boolean).join(" ");
-        html += `<button type="button" class="${cls}" data-wkday="${key}">
+        const wkAria = hol ? ` aria-label="${labels[i]} ${dt.getDate()}일 ${esc(hol.name)}" title="${esc(hol.name)}"` : "";
+        html += `<button type="button" class="${cls}" data-wkday="${key}"${wkAria}>
           <span class="wd-label">${labels[i]}</span>
           <span class="wd-num">${dt.getDate()}</span>
+          ${hol ? `<span class="wd-holiday">${esc(hol.label)}</span>` : ""}
         </button>`;
       }
       strip.innerHTML = html;

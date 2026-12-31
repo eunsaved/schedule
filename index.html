@@ -11,7 +11,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="일정">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="./styles.css?v=47">
+<link rel="stylesheet" href="./css/base.css?v=48">
+<link rel="stylesheet" href="./css/layout.css?v=48">
+<link rel="stylesheet" href="./css/views.css?v=48">
+<link rel="stylesheet" href="./css/editor.css?v=48">
+<link rel="stylesheet" href="./css/themes.css?v=48">
+<link rel="stylesheet" href="./css/features.css?v=48">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
@@ -25,7 +30,7 @@
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.1.25</span>
+        <span class="version-pill" id="versionPill">v2.2.0</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -109,6 +114,14 @@
       <button type="button" class="seg-btn" data-filter="open">진행 중</button>
       <button type="button" class="seg-btn" data-filter="flagged">깃발</button>
       <button type="button" class="seg-btn" data-filter="done">완료</button>
+    </div>
+
+    <!-- v2.2.0: 우선순위 정렬 토글 (기본순 / 우선순위순 !!!→!!→!→없음) -->
+    <div class="todo-sort-row">
+      <button type="button" class="todo-sort-btn" id="todoSortBtn" aria-pressed="false" aria-label="우선순위 정렬">
+        <span class="todo-sort-ic" id="todoSortIcon" aria-hidden="true"></span>
+        <span id="todoSortLabel">기본순</span>
+      </button>
     </div>
 
     <div class="card-stack" id="todoList"></div>
@@ -741,6 +754,26 @@
         <button type="button" id="gdriveUnlinkBtn" class="link-btn" style="display:none;">연결 해제</button>
       </div>
 
+      <!-- v2.2.0: Cloudflare 이중 자동 백업 (Google Drive와 별도 · 최근 30일 스냅샷 · Worker 재배포 전에도 조용히 대기) -->
+      <div class="backup-box cloud-backup-card" aria-labelledby="cloudBackupTitle">
+        <div class="box-head">
+          <strong class="backup-card-title" id="cloudBackupTitle">Cloudflare 백업</strong>
+          <span id="cloudBackupBadge" class="conn-pill off"><span class="conn-dot"></span><span id="cloudBackupBadgeText">대기</span></span>
+        </div>
+        <p class="cloud-backup-note" id="cloudBackupNote">Google Drive와 별도로 최근 스냅샷을 조용히 이중 저장해요.</p>
+        <button type="button" class="gdrive-history-btn" id="cloudBackupListBtn" aria-expanded="false" aria-controls="cloudBackupPanel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.49-6.01"/><path d="M3.5 4.5V10H9"/><path d="M12 7.8V12l2.9 1.8"/></svg><span>Cloudflare 백업 복원</span>
+        </button>
+        <div id="cloudBackupPanel" class="gdrive-history" hidden>
+          <div class="gdrive-history-head">
+            <span class="gdrive-history-title">최근 30일 스냅샷</span>
+            <button type="button" class="gdrive-history-close" id="cloudBackupCloseBtn">닫기</button>
+          </div>
+          <div id="cloudBackupList" class="gdrive-history-list" role="listbox" aria-label="Cloudflare 백업 스냅샷"></div>
+          <button type="button" class="primary-btn gdrive-history-restore" id="cloudBackupRestoreBtn" hidden disabled>이 스냅샷으로 복원</button>
+        </div>
+      </div>
+
       <div class="backup-box file-backup-card" aria-labelledby="fileBackupTitle">
         <strong class="backup-card-title" id="fileBackupTitle">파일 백업</strong>
         <div class="file-backup-row">
@@ -778,7 +811,7 @@
       <div class="settings-group glass">
         <div class="settings-row" style="cursor:default;">
           <span>버전</span>
-          <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.1.25</span>
+          <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.2.0</span>
         </div>
       </div>
     </section>
@@ -938,7 +971,10 @@
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
-<script src="./app.js?v=47" defer></script>
+<script src="./js/icons.js?v=48" defer></script>
+<script src="./js/holidays.js?v=48" defer></script>
+<script src="./js/cloud-backup.js?v=48" defer></script>
+<script src="./app.js?v=48" defer></script>
 <script>
   // v2.0.11: 새 서비스 워커가 제어를 넘겨받으면(예: 예전 캐시 → network-first SW) 한 번 새로고침해
   // HTML·CSS·JS의 버전이 어긋난 채 화면에 남지 않게 한다.
