@@ -1,10 +1,10 @@
-// 일정 PWA service worker — schedule-pwa-v48
-// build: 2026-12-31 (v2.2.0 · CSS/JS 대청소·분리 · 공휴일 · 우선순위 정렬 · 되돌리기 토스트 · Cloudflare 이중 백업 · 테마 아이콘 색상 누수 수정)
+// 일정 PWA service worker — schedule-pwa-v49
+// build: 2026-12-31 (v2.2.1 · 설정 폰트 카드 슬림화 + 폰트 선택 시트 분리)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
 // · Fonts: cache-first — SUIT(기본)는 install precache, 손글씨 7종은 runtime cache(처음 쓸 때 한 번만 다운로드)
 // · Icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v48';
+const CACHE = 'schedule-pwa-v49';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon-v5-192.png',
@@ -47,7 +47,7 @@ function isNavigation(request, url) {
     (request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(url.pathname));
 }
 
-// 버전 쿼리(?v=48)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
+// 버전 쿼리(?v=49)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
 function cacheKeyFor(url) {
   return new URL(url.pathname, self.location.origin).href;
 }

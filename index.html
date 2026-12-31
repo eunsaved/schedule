@@ -11,12 +11,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="일정">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="stylesheet" href="./css/base.css?v=48">
-<link rel="stylesheet" href="./css/layout.css?v=48">
-<link rel="stylesheet" href="./css/views.css?v=48">
-<link rel="stylesheet" href="./css/editor.css?v=48">
-<link rel="stylesheet" href="./css/themes.css?v=48">
-<link rel="stylesheet" href="./css/features.css?v=48">
+<link rel="stylesheet" href="./css/base.css?v=49">
+<link rel="stylesheet" href="./css/layout.css?v=49">
+<link rel="stylesheet" href="./css/views.css?v=49">
+<link rel="stylesheet" href="./css/editor.css?v=49">
+<link rel="stylesheet" href="./css/themes.css?v=49">
+<link rel="stylesheet" href="./css/features.css?v=49">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true"></div>
@@ -30,7 +30,7 @@
     <div class="title-group">
       <div class="app-title-row">
         <h1 class="app-title" id="headerTitle">일정</h1>
-        <span class="version-pill" id="versionPill">v2.2.0</span>
+        <span class="version-pill" id="versionPill">v2.2.1</span>
       </div>
       <p class="date-subtitle" id="todaySubtitle"></p>
     </div>
@@ -659,42 +659,15 @@
           </button>
         </div>
       </div>
+      <!-- v2.2.1: 폰트는 한 줄 카드(현재 폰트 이름 + 변경)만 두고, 8종 목록은 전용 시트(#fontSheet)에서 고른다 -->
       <div class="backup-box settings-card font-card-box">
-        <strong class="backup-card-title" id="fontBoxTitle">폰트</strong>
-        <div class="font-list" role="radiogroup" aria-labelledby="fontBoxTitle">
-          <button type="button" class="font-option" data-font-opt="polfairness" role="radio" aria-checked="false">
-            <span class="font-option-name font-face-polfairness">그리운 경찰공평체</span>
-            <span class="font-option-check" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="font-option" data-font-opt="mongtori" role="radio" aria-checked="false">
-            <span class="font-option-name font-face-mongtori">그리운 몽토리체</span>
-            <span class="font-option-check" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="font-option" data-font-opt="sejonggeulggot" role="radio" aria-checked="false">
-            <span class="font-option-name font-face-sejonggeulggot">세종글꽃체</span>
-            <span class="font-option-check" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="font-option" data-font-opt="omyu" role="radio" aria-checked="false">
-            <span class="font-option-name font-face-omyu">오뮤 다예쁨체</span>
-            <span class="font-option-check" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="font-option" data-font-opt="parkdahyun" role="radio" aria-checked="false">
-            <span class="font-option-name font-face-parkdahyun">온글잎 박다현체</span>
-            <span class="font-option-check" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="font-option" data-font-opt="corncorn" role="radio" aria-checked="false">
-            <span class="font-option-name font-face-corncorn">온글잎 콘콘체</span>
-            <span class="font-option-check" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="font-option" data-font-opt="rixwatermelon" role="radio" aria-checked="false">
-            <span class="font-option-name font-face-rixwatermelon">Rix X 수박양</span>
-            <span class="font-option-check" aria-hidden="true"></span>
-          </button>
-          <button type="button" class="font-option selected" data-font-opt="suit" role="radio" aria-checked="true">
-            <span class="font-option-name font-face-suit">SUIT</span>
-            <span class="font-option-check" aria-hidden="true"></span>
-          </button>
-        </div>
+        <button type="button" class="font-card-btn" id="fontPickBtn" aria-haspopup="dialog" aria-controls="fontSheet">
+          <strong class="backup-card-title font-card-label" id="fontBoxTitle">폰트</strong>
+          <span class="font-card-value">
+            <span class="font-card-current font-face-suit" id="fontCurrentName">SUIT</span>
+            <span class="font-card-change" aria-hidden="true">변경</span>
+          </span>
+        </button>
       </div>
     </section>
 
@@ -811,11 +784,56 @@
       <div class="settings-group glass">
         <div class="settings-row" style="cursor:default;">
           <span>버전</span>
-          <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.2.0</span>
+          <span style="color:var(--text-muted);font-variant-numeric:tabular-nums;">v2.2.1</span>
         </div>
       </div>
     </section>
     </div><!-- /.settings-body -->
+  </div>
+</div>
+
+<!-- v2.2.1: 폰트 선택 시트 — 설정의 '폰트' 카드(변경)에서 열리는 8종 목록 (즉시 적용 · 닫기는 X/백드롭/ESC/드래그) -->
+<div class="sheet-backdrop" id="fontSheet">
+  <div class="sheet glass-strong font-sheet" role="dialog" aria-modal="true" aria-labelledby="fontSheetTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="fontSheetTitle">폰트</h2>
+      <button type="button" class="icon-btn" data-close="fontSheet" aria-label="폰트 닫기"></button>
+    </div>
+    <div class="font-list" role="radiogroup" aria-labelledby="fontSheetTitle">
+      <button type="button" class="font-option" data-font-opt="polfairness" role="radio" aria-checked="false">
+        <span class="font-option-name font-face-polfairness">그리운 경찰공평체</span>
+        <span class="font-option-check" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="font-option" data-font-opt="mongtori" role="radio" aria-checked="false">
+        <span class="font-option-name font-face-mongtori">그리운 몽토리체</span>
+        <span class="font-option-check" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="font-option" data-font-opt="sejonggeulggot" role="radio" aria-checked="false">
+        <span class="font-option-name font-face-sejonggeulggot">세종글꽃체</span>
+        <span class="font-option-check" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="font-option" data-font-opt="omyu" role="radio" aria-checked="false">
+        <span class="font-option-name font-face-omyu">오뮤 다예쁨체</span>
+        <span class="font-option-check" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="font-option" data-font-opt="parkdahyun" role="radio" aria-checked="false">
+        <span class="font-option-name font-face-parkdahyun">온글잎 박다현체</span>
+        <span class="font-option-check" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="font-option" data-font-opt="corncorn" role="radio" aria-checked="false">
+        <span class="font-option-name font-face-corncorn">온글잎 콘콘체</span>
+        <span class="font-option-check" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="font-option" data-font-opt="rixwatermelon" role="radio" aria-checked="false">
+        <span class="font-option-name font-face-rixwatermelon">Rix X 수박양</span>
+        <span class="font-option-check" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="font-option selected" data-font-opt="suit" role="radio" aria-checked="true">
+        <span class="font-option-name font-face-suit">SUIT</span>
+        <span class="font-option-check" aria-hidden="true"></span>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -971,10 +989,10 @@
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
-<script src="./js/icons.js?v=48" defer></script>
-<script src="./js/holidays.js?v=48" defer></script>
-<script src="./js/cloud-backup.js?v=48" defer></script>
-<script src="./app.js?v=48" defer></script>
+<script src="./js/icons.js?v=49" defer></script>
+<script src="./js/holidays.js?v=49" defer></script>
+<script src="./js/cloud-backup.js?v=49" defer></script>
+<script src="./app.js?v=49" defer></script>
 <script>
   // v2.0.11: 새 서비스 워커가 제어를 넘겨받으면(예: 예전 캐시 → network-first SW) 한 번 새로고침해
   // HTML·CSS·JS의 버전이 어긋난 채 화면에 남지 않게 한다.

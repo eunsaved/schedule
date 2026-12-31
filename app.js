@@ -585,7 +585,8 @@
   // v2.1.21: 설정 시트 본문(#syncSheet .settings-body)의 전체 폭 목록 행(.font-option · .theme-card · button.settings-row)도 제외.
   //   그 위에 네이티브 switch 오버레이(input)를 깔면 iOS WebKit 이 행에서 시작한 세로 드래그를 가로채 스크롤이 안 된다(v2.0.10 날짜 타일과 같은 원인).
   //   대신 목록 탭 가드 + 클릭 핸들러의 iosHapticPulse() 로 탭 햅틱을 처리한다.
-  const NO_HAPTIC_OVERLAY_SELECTOR = ".day-cell, .week-day-tile, .mood-day, .font-option, .theme-card, button.settings-row";
+  // v2.2.1: 폰트 카드 행(.font-card-btn)도 같은 이유로 제외 — 탭 시 iosHapticPulse() + triggerHaptic()
+  const NO_HAPTIC_OVERLAY_SELECTOR = ".day-cell, .week-day-tile, .mood-day, .font-option, .theme-card, .font-card-btn, button.settings-row";
 
   let lastHapticAt = 0;
   function triggerHaptic(pattern = 10) {
@@ -8716,10 +8717,26 @@
       b.classList.toggle("selected", on);
       b.setAttribute("aria-checked", String(on));
     });
-    return FONT_OPTIONS.find((f) => f.id === id) || FONT_OPTIONS[0];
+    const chosen = FONT_OPTIONS.find((f) => f.id === id) || FONT_OPTIONS[0];
+    // v2.2.1: 설정 '폰트' 카드의 현재 폰트 이름도 즉시 갱신(텍스트 + 그 폰트의 글꼴 클래스)
+    const cur = document.getElementById("fontCurrentName");
+    if (cur) {
+      cur.textContent = chosen.name;
+      FONT_OPTIONS.forEach((o) => cur.classList.remove(`font-face-${o.id}`));
+      cur.classList.add(`font-face-${chosen.id}`);
+    }
+    return chosen;
   }
   document.querySelectorAll(".font-option-check").forEach((el) => { el.innerHTML = ICONS.check; });
   try { applyFont(localStorage.getItem(FONT_STORAGE_KEY) || "suit"); } catch (_) { applyFont("suit"); }
+  // v2.2.1: 설정 '폰트' 카드(변경) → 8종 폰트 선택 시트를 연다 (목록은 #fontSheet 안)
+  const fontPickBtn = document.getElementById("fontPickBtn");
+  if (fontPickBtn) fontPickBtn.addEventListener("click", () => {
+    if (isTapGuardBlocking()) return; // 설정 목록 스크롤 드래그 끝의 클릭 무시
+    iosHapticPulse(); // .font-card-btn 은 햅틱 오버레이에서 제외 → 탭 햅틱 대체 경로
+    document.getElementById("fontSheet").classList.add("open");
+    refreshHapticOverlays();
+  });
   document.querySelectorAll("[data-font-opt]").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (isTapGuardBlocking()) return; // v2.1.21: 폰트 목록 스크롤 드래그 끝의 클릭 무시
