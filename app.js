@@ -53,13 +53,7 @@
   const MOOD_ALIAS = { happy: "green", calm: "green", excited: "green", bright: "green", tired: "yellow", sad: "red", cloudy: "red" };
   function normalizeMood(id) { return MOOD_ALIAS[id] || (MOODS.some((m) => m.id === id) ? id : "green"); }
 
-  const NOTE_TINTS = [
-    { id: "blue", color: "var(--note-tint-blue, #4124B2)" },
-    { id: "violet", color: "var(--note-tint-violet, #94D5E9)" },
-    { id: "mint", color: "#14b89a" },
-    { id: "coral", color: "#f2556b" },
-    { id: "amber", color: "#f59e0b" }
-  ];
+  // v2.1.25: 메모 ‘색상 포인트’ 기능 제거 — 기존 메모(localStorage note:<id>)에 남아 있는 tint 필드는 읽지 않고 그대로 보존한다
 
   const CAT_COLORS = {
     "개인": "var(--cat-personal)",
@@ -76,11 +70,19 @@
     "내 일정": "ev-cat-local"
   };
 
+  // v2.1.25: 우선순위는 색 동그라미 대신 텍스트 기호로 표시한다 — 보통(!!) → 높음(!!!) → 낮음(!) → 없음(없음)
   const PRIO_META = [
-    { key: "mid", label: "보통", color: "var(--prio-mid)" },
-    { key: "high", label: "높음", color: "var(--prio-high)" },
-    { key: "low", label: "낮음", color: "var(--prio-low)" }
+    { key: "mid", label: "!!", name: "보통" },
+    { key: "high", label: "!!!", name: "높음" },
+    { key: "low", label: "!", name: "낮음" },
+    { key: "none", label: "없음", name: "없음" }
   ];
+  const PRIO_MARK = { mid: "!!", high: "!!!", low: "!", none: "없음" };
+  const PRIO_NAME = { mid: "보통", high: "높음", low: "낮음", none: "없음" };
+  function prioMarkHtml(key) {
+    const k = PRIO_MARK[key] ? key : "mid";
+    return `<span class="prio-mark prio-mark-${k}" role="img" aria-label="우선순위 ${PRIO_NAME[k]}">${PRIO_MARK[k]}</span>`;
+  }
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
@@ -358,6 +360,19 @@
     document.getElementById("confirmDeleteSub").textContent = o.message || "삭제한 항목은 휴지통에 30일간 보관된 후 영구 삭제돼요.";
     document.getElementById("confirmDeleteOkBtn").textContent = o.confirmText || "삭제";
     confirmAction = typeof o.onConfirm === "function" ? o.onConfirm : null;
+    // v2.1.25: leaveEl 이 있으면 확인 창이 닫히는 동안 항목이 부드럽게 줄어든 뒤 삭제를 실행한다
+    if (confirmAction && o.leaveEl) {
+      const fn = confirmAction;
+      const leaveEl = o.leaveEl;
+      confirmAction = () => {
+        if (leaveEl && leaveEl.isConnected && !leaveEl.classList.contains("row-leaving")) {
+          leaveEl.classList.add("row-leaving");
+          setTimeout(fn, 190);
+        } else {
+          fn();
+        }
+      };
+    }
     document.getElementById("confirmDeleteModal").classList.add("open");
     refreshHapticOverlays();
     iosHapticPulse(); // v2.1.22: 확인 창이 열릴 때 가벼운 햅틱
@@ -403,7 +418,7 @@
   let selectedMood = "green";
   let editingEventId = null;
   let editingNoteId = null;
-  let selectedNoteTint = "blue";
+  // v2.1.25: 메모 ‘색상 포인트’ 제거로 선택 상태 변수도 삭제
   let evAllDay = false;
   let ntPinned = false;
   // v2.0.8 state
@@ -476,6 +491,18 @@
     if (tab === "calendar") renderCalendarAll();
   }
 
+  // ===== v2.1.25: 물 흐르듯 등장하는 미세 스태거(motion-rise) =====
+  // 탭·필터·보기 방식이 바뀌는 순간에만 컨테이너에 잠깐 붙였다 스스로 지운다.
+  // (타이핑 검색·재렌더링에는 붙지 않으므로 입력 버벅임이 없다)
+  function playRise(el, holdMs) {
+    if (!el) return;
+    el.classList.remove("motion-rise");
+    void el.offsetWidth;
+    el.classList.add("motion-rise");
+    clearTimeout(el.__riseTimer);
+    el.__riseTimer = setTimeout(() => el.classList.remove("motion-rise"), holdMs || 900);
+  }
+
   function switchTab(tab) {
     activeTab = tab;
     const idx = Math.max(0, TAB_ORDER.indexOf(tab));
@@ -488,6 +515,7 @@
     document.querySelectorAll(".dock-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tab}`));
     document.getElementById("headerTitle").textContent = TAB_TITLES[tab];
+    playRise(document.getElementById(`panel-${tab}`), 1000); // v2.1.25: 탭이 바뀌면 셸 위에서 목록이 물결처럼 떠오른다
 
     const fab = document.getElementById("fabBtn");
     fab.classList.toggle("hidden", tab === "diary");
@@ -524,7 +552,7 @@
     ".cal-view-btn", ".today-pill", ".seg-btn", ".add-circle-btn", ".diary-write-toggle",
     ".diary-more-btn", ".diary-menu-item", ".confirm-danger-btn", ".confirm-cancel-btn", ".trash-restore-btn",
     ".trash-purge-btn", ".trash-empty-btn", ".check-ring", ".mini-del-btn",
-    ".mood-btn", ".sec-add-btn", ".cat-chip", ".tint-opt", ".toggle",
+    ".mood-btn", ".sec-add-btn", ".cat-chip", ".toggle",
     ".ios-switch", ".prio-cycle-btn",
     // v2.0.10: date tiles (.day-cell, .week-day-tile, .mood-day) are deliberately NOT covered anymore —
     // the native switch input swallowed vertical scroll gestures on iOS. Scrolling wins; tiles use tap-only guard.
@@ -2003,6 +2031,7 @@
     // v2.1.22: 바로 삭제하지 않고 ‘삭제할까요?’ 확인 창을 거친다
     openConfirmDelete({
       title: "삭제할까요?",
+      leaveEl: (() => { const c = document.querySelector(`#dayEventsList [data-evid="${editingEventId}"]`) || document.querySelector(`#weekTimeline [data-tlev="${editingEventId}"]`); return c || null; })(),
       onConfirm: () => {
         let title = "";
         let gcalId = "";
@@ -2169,7 +2198,7 @@
   let tdList = "개인";
   let tdSubtasks = [];
 
-  const PRIO_COLOR = { none: "var(--prio-dot-none, #94a3b8)", low: "var(--prio-dot-low, #94D5E9)", mid: "var(--prio-dot-mid, #4124B2)", high: "var(--prio-dot-high, #D92D4B)" };
+  // v2.1.25: 우선순위 색 동그라미(PRIO_COLOR) 제거 — 목록에는 prioMarkHtml()의 텍스트 배지(!!! / !! / ! / 없음)로 표시
   const REPEAT_LABEL = { none: "", daily: "매일", weekly: "매주", monthly: "매월" };
   const FLAG_ICON = `<svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="#ff3b5c" stroke="#ff3b5c" stroke-width="2" stroke-linejoin="round"><path d="M5 3v18M5 4h12l-2.8 4L17 12H5"/></svg>`;
 
@@ -2376,6 +2405,7 @@
     // v2.1.22: 바로 삭제하지 않고 ‘삭제할까요?’ 확인 창을 거친다
     openConfirmDelete({
       title: "삭제할까요?",
+      leaveEl: (() => { const b = document.querySelector(`[data-todobody="${editingTodoId}"]`); return b ? b.closest(".todo-row") : null; })(),
       onConfirm: () => {
         let title = "";
         let gtaskId = "";
@@ -2416,7 +2446,7 @@
       const pKey = t.priority || "mid";
       const badge = t.source === "apple"
         ? `<span class="source-badge">${ICONS.apple} ${esc(t.list || "미리알림")}</span>`
-        : `<span class="source-badge"><span class="prio-dot" style="background:${PRIO_COLOR[pKey] || "#007aff"}"></span>${esc(t.list || "개인")}</span>`;
+        : `${prioMarkHtml(pKey)}<span class="source-badge">${esc(t.list || "개인")}</span>`;
       const due = t.due ? `<span>${esc(formatKoreanDate(t.due))}${t.dueTime ? " " + esc(t.dueTime) : ""}</span>` : "";
       const rep = t.repeat && t.repeat !== "none" ? `<span class="source-badge">${REPEAT_LABEL[t.repeat]}</span>` : "";
       const stCount = Array.isArray(t.subtasks) && t.subtasks.length
@@ -2451,6 +2481,7 @@
         // v2.1.22: 목록 카드의 휴지통 아이콘도 바로 삭제하지 않고 ‘삭제할까요?’ 확인 창을 거친다
         openConfirmDelete({
           title: "삭제할까요?",
+          leaveEl: btn.closest(".todo-row"),
           onConfirm: () => {
             let title = "";
             let gtaskId = "";
@@ -2509,8 +2540,17 @@
     triggerHaptic(10);
     quickPrioIdx = (quickPrioIdx + 1) % PRIO_META.length;
     const pm = PRIO_META[quickPrioIdx];
-    document.getElementById("quickPrioDot").style.background = pm.color;
-    document.getElementById("quickPrioLabel").textContent = pm.label;
+    const lbl = document.getElementById("quickPrioLabel");
+    // v2.1.25: 색 동그라미 대신 텍스트(!! → !!! → ! → 없음)로 표시 + 바뀔 때 부드럽게 롤
+    lbl.textContent = pm.label;
+    lbl.className = `prio-mark prio-mark-${pm.key}`;
+    void lbl.offsetWidth;
+    lbl.classList.add("prio-swap");
+    clearTimeout(lbl.__swapTimer);
+    lbl.__swapTimer = setTimeout(() => lbl.classList.remove("prio-swap"), 260);
+    lbl.setAttribute("aria-label", `우선순위 ${pm.name}`);
+    const btn = document.getElementById("quickPrioBtn");
+    if (btn) btn.setAttribute("aria-label", `우선순위: ${pm.name} (${pm.label})`);
   });
 
   const TODO_FILTERS = ["all", "open", "flagged", "done"];
@@ -2521,6 +2561,7 @@
     if (thumb) thumb.style.transform = `translateX(${idx * 100}%)`;
     document.querySelectorAll("#todoFilter .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.filter === todoFilter));
     renderTodos();
+    playRise(document.getElementById("todoList"), 900); // v2.1.25: 필터가 바뀌면 할 일 목록이 물결처럼 다시 흐른다
   }
   document.querySelectorAll("#todoFilter .seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2711,6 +2752,7 @@
     if (writeToggle) writeToggle.hidden = isMood;
     if (editorWrap) editorWrap.hidden = isMood ? true : !diaryEditorOpen;
     renderDiary();
+    playRise(isMood ? document.getElementById("moodView") : document.getElementById("diaryHistoryList"), 950); // v2.1.25: 일기 보기 방식 전환에도 부드러운 등장
     refreshHapticOverlays();
   }
 
@@ -2975,22 +3017,7 @@
   });
 
   // Notes
-  function renderNoteTints() {
-    const row = document.getElementById("noteTintRow");
-    row.innerHTML = NOTE_TINTS.map((t) => `
-      <button type="button" class="tint-opt ${selectedNoteTint === t.id ? "selected" : ""}" data-tint="${t.id}" style="background:${t.color}" aria-label="${t.id}"></button>
-    `).join("");
-    row.querySelectorAll("[data-tint]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedNoteTint = btn.dataset.tint;
-        renderNoteTints();
-        scheduleNoteAutosave(); // v2.1.3: 색상 변경도 자동저장
-        triggerHaptic(8);
-      });
-    });
-    if (typeof renderNoteQuickMeta === "function") renderNoteQuickMeta();
-    refreshHapticOverlays();
-  }
+  // v2.1.25: 색상 포인트 선택 UI(renderNoteTints)는 제거됨 — 메모 색상 포인트 기능을 없앴다
 
   // ===== v2.0.10: 메모 폴더 · 정렬 · 길게 눌러 옮기기 =====
   const NOTE_FOLDER_KEY = "cfg:noteFolders";
@@ -3132,6 +3159,7 @@
         iosHapticPulse(); // v2.1.3: 전체·미분류·폴더 칩 탭 햅틱(Android 진동 + iOS 펄스)
         triggerHaptic(8);
         renderNotes();
+        playRise(document.getElementById("notesGrid"), 950); // v2.1.25: 폴더를 바꾸면 메모 카드가 물결처럼 올라온다
       });
       el.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
@@ -3503,6 +3531,7 @@
     setNoteViewMenu(false);
     setNoteSortMenu(false);
     renderNotes();
+    playRise(document.getElementById("notesGrid"), 950); // v2.1.25: 보기 방식이 바뀌면 메모 카드가 물결처럼 올라온다
     triggerHaptic(10);
   }
   document.querySelectorAll("#noteViewMenu .notes-sort-opt").forEach((b) => {
@@ -3545,7 +3574,6 @@
     }
 
     grid.innerHTML = notes.map((n) => {
-      const tint = (NOTE_TINTS.find((t) => t.id === n.tint) || NOTE_TINTS[0]).color;
       const d = new Date(n.updatedAt || Date.now());
       const timeStr = `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       const folderName = n.folderId ? noteFolderName(n.folderId) : "";
@@ -3553,7 +3581,6 @@
       const pinHtml = n.pinned ? `<span class="note-pin-ic" style="color:var(--accent);display:inline-flex;">${ICONS.pin}</span>` : "";
       const moreBtn = `<button type="button" class="note-card-more" data-notemore="${esc(n.id)}" aria-label="메모 옵션" aria-haspopup="menu" aria-controls="noteCtxMenu">${ICONS.dots}</button>`;
       const titleHtml = `<div class="note-title-wrap">
-              <span class="note-tint-dot" style="background:${tint}"></span>
               <span class="note-title">${esc(noteDisplayTitle(n))}</span>
             </div>`;
       // v2.1.24: 제목만 보기 — 제목 + 시각만 한 줄로
@@ -3745,8 +3772,6 @@
     const bd = document.getElementById("noteCtxBackdrop");
     if (!menu || !bd) return false;
     clearTimeout(noteCtxCloseTimer);
-    const tint = (NOTE_TINTS.find((t) => t.id === data.tint) || NOTE_TINTS[0]).color;
-    document.getElementById("noteCtxDot").style.background = tint;
     const flat = String(data.body || "").replace(/\s+/g, " ").trim();
     document.getElementById("noteCtxTitle").textContent = data.title || (flat ? flat.slice(0, 18) : noteDisplayTitle(data));
     document.getElementById("noteCtxPinLabel").textContent = data.pinned ? "상단 고정 해제" : "상단 고정";
@@ -3905,6 +3930,7 @@
       // v2.1.22: 메모 컨텍스트 메뉴 삭제도 ‘삭제할까요?’ 확인 창을 거친다
       openConfirmDelete({
         title: "삭제할까요?",
+        leaveEl: document.querySelector(`.note-card[data-noteid="${id}"]`),
         onConfirm: () => {
           moveToTrash(key, "note", title);
           triggerHaptic(14);
@@ -4225,7 +4251,6 @@
     return {
       title: t ? t.value : "",
       body: s.body,
-      tint: selectedNoteTint,
       pinned: ntPinned,
       folderId: selectedNoteFolderId || null,
       toggles: s.toggles.map((x) => ({ id: x.id || "", title: String(x.title || ""), body: String(x.body || ""), open: x.open !== false })),
@@ -4269,17 +4294,19 @@
     const toggles = blocks
       .filter((b) => b.type === "toggle")
       .map((b) => ({ id: b.id, title: b.title, body: b.body, open: b.open, marks: b.marks || [], links: b.links || [] }));
-    localStorage.setItem(`note:${id}`, JSON.stringify({
+    // v2.1.25: 색상 포인트 제거 — 새 메모에는 tint를 쓰지 않는다. 예전에 저장된 tint 값이 있으면 지우지 않고 그대로 보존
+    const noteRecord = {
       title: String(draft.title || "").trim(),
       body: String(draft.body || "").trim(),
-      tint: draft.tint,
       pinned: !!draft.pinned,
       folderId: draft.folderId || null,
       toggles,
       blocks,
       createdAt: (prev && Number(prev.createdAt)) || nowTs,
       updatedAt: nowTs
-    }));
+    };
+    if (prev && Object.prototype.hasOwnProperty.call(prev, "tint")) noteRecord.tint = prev.tint;
+    localStorage.setItem(`note:${id}`, JSON.stringify(noteRecord));
     editingNoteId = id;
     noteDraftBaseline = noteDraftKey(draft);
     noteDirty = false;
@@ -4342,8 +4369,6 @@
   }
 
   function renderNoteQuickMeta() {
-    const dot = document.getElementById("ntColorQuickDot");
-    if (dot) dot.style.background = (NOTE_TINTS.find((t) => t.id === selectedNoteTint) || NOTE_TINTS[0]).color;
     const lbl = document.getElementById("ntFolderQuickLabel");
     if (lbl) lbl.textContent = selectedNoteFolderId ? noteFolderName(selectedNoteFolderId) : "미분류";
   }
@@ -5137,7 +5162,6 @@
     noteEditingStamp = data ? (Number(data.updatedAt) || Number(data.createdAt) || Date.now()) : Date.now();
     const dateLbl = document.getElementById("ntDateLabel");
     if (dateLbl) dateLbl.textContent = formatNoteStamp(noteEditingStamp);
-    selectedNoteTint = data && data.tint ? data.tint : "blue";
     selectedNoteFolderId = data && data.folderId && getNoteFolders().some((f) => f.id === data.folderId) ? data.folderId : null;
     setNotePin(data ? !!data.pinned : false);
     // v2.1.16: n.blocks 가 있으면 그 순서 그대로, 없으면 구형 n.body + n.toggles 를 블록으로 변환
@@ -5146,7 +5170,6 @@
     else if (editingBlocks[editingBlocks.length - 1].type === "toggle") editingBlocks.push(noteNewTextBlock("")); // 토글 아래 빈 탭 영역(진짜 1줄)
     noteCaretMemo = null;
     document.getElementById("ntDeleteBtn").style.display = id ? "block" : "none";
-    renderNoteTints();
     renderNoteFolderPicker();
     renderNoteBlocks();
     setNoteOptionsOpen(false);
@@ -5343,11 +5366,6 @@
     const folderQuick = document.getElementById("ntFolderQuickBtn");
     if (folderQuick) folderQuick.addEventListener("click", () => {
       setNoteOptionsOpen(true, "folder");
-      triggerHaptic(8);
-    });
-    const colorQuick = document.getElementById("ntColorQuickBtn");
-    if (colorQuick) colorQuick.addEventListener("click", () => {
-      setNoteOptionsOpen(true);
       triggerHaptic(8);
     });
     const bd = document.getElementById("ntOptionsBackdrop");
@@ -8300,7 +8318,19 @@
   }
   function applyTheme(theme) {
     const th = normalizeTheme(theme);
-    document.documentElement.setAttribute("data-theme", th);
+    const root = document.documentElement;
+    const prevTheme = root.getAttribute("data-theme");
+    root.setAttribute("data-theme", th);
+    // v2.1.25: 테마가 실제로 바뀔 때만 새 배경 베일이 부드럽게 걷히는 크로스페이드 (테마 색값은 그대로)
+    let reduceMotion = false;
+    try { reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (_) {}
+    if (prevTheme && prevTheme !== th && !reduceMotion) {
+      root.classList.remove("theme-fade");
+      void root.offsetWidth;
+      root.classList.add("theme-fade");
+      clearTimeout(applyTheme._fadeTimer);
+      applyTheme._fadeTimer = setTimeout(() => root.classList.remove("theme-fade"), 300);
+    }
     try { localStorage.setItem("cfg:theme", th); } catch (_) {}
     document.querySelectorAll("[data-theme-opt]").forEach((b) => {
       const on = b.dataset.themeOpt === th;
@@ -8563,6 +8593,8 @@
       }
       updateCalNavLabels();
       renderCalendarAll();
+      // v2.1.25: 월 · 2주 · 주 보기를 바꿀 때 새 보기 요소가 물결처럼 떠오른다
+      playRise(document.getElementById(calView === "month" ? "monthViewWrap" : calView === "twoweek" ? "twoWeekWrap" : "weekViewWrap"), 950);
       triggerHaptic(8);
     });
   });
@@ -8687,6 +8719,18 @@
       }
     }, true);
   }
+
+  // ===== v2.1.25: ‘지금 동기화’ 아이콘 감속 회전 (Tiny Motions #22 Refresh) =====
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest(".sync-now-btn") : null;
+    if (!btn) return;
+    const ic = btn.querySelector("svg");
+    if (!ic) return;
+    ic.classList.remove("spin-fx");
+    void ic.getBoundingClientRect();
+    ic.classList.add("spin-fx");
+    ic.addEventListener("animationend", () => ic.classList.remove("spin-fx"), { once: true });
+  });
 })();
 
 if ('serviceWorker' in navigator) {
