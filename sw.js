@@ -1,14 +1,14 @@
-// 일정 PWA service worker — schedule-pwa-v50
-// build: 2026-12-31 (v2.2.2 · 앱 아이콘 v6 교체 — 파란 바탕 · 빨간 헤더 캘린더 + 4색 도트)
+// 일정 PWA service worker — schedule-pwa-v51
+// build: 2026-12-31 (v2.2.3 · 앱 아이콘 v7 교체 — 순백 플랫 신호등 · #E5E7EB)
 // · HTML navigation: network-first (cache: 'no-store'), falls back to the cached shell offline
 // · CSS / JS / manifest: network-first (cache: 'no-store') — HTML과 버전이 어긋난 채 섞여 로드되는 사고를 원천 차단
 // · Fonts: cache-first — SUIT(기본)는 install precache, 손글씨 7종은 runtime cache(처음 쓸 때 한 번만 다운로드)
 // · Icons: cache-first (instant, offline-safe)
-const CACHE = 'schedule-pwa-v50';
+const CACHE = 'schedule-pwa-v51';
 const STATIC_ASSETS = [
   './manifest.json',
-  './icon-v6-192.png',
-  './icon-v6-512.png',
+  './icon-v7-192.png',
+  './icon-v7-512.png',
   './fonts/SUIT-Variable.woff2',
   './css/base.css',
   './css/layout.css',
@@ -47,7 +47,7 @@ function isNavigation(request, url) {
     (request.mode === 'navigate' && !/\.[a-z0-9]+$/i.test(url.pathname));
 }
 
-// 버전 쿼리(?v=50)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
+// 버전 쿼리(?v=51)를 떼어낸 정규화 캐시 키 — 오프라인 폴백이 항상 최신 저장본을 찾도록
 function cacheKeyFor(url) {
   return new URL(url.pathname, self.location.origin).href;
 }
